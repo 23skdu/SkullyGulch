@@ -1,0 +1,64 @@
+name: Publish Web Build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Verify and export web build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install Godot 4.7.2
+        run: |
+          set -euo pipefail
+          VERSION="4.7.2-stable"
+          BINARY="Godot_v${VERSION}_linux.x86_64.zip"
+          curl -fsSL -o /tmp/godot.zip \
+            "https://github.com/godotengine/godot/releases/download/${VERSION}/${BINARY}"
+          unzip -q -o /tmp/godot.zip -d /tmp/godot
+          chmod +x "/tmp/godot/Godot_v${VERSION}_linux.x86_64"
+          sudo mv "/tmp/godot/Godot_v${VERSION}_linux.x86_64" /usr/local/bin/godot
+          godot --version
+
+      - name: Verify project and export Web preset
+        run: |
+          set -euo pipefail
+          make check
+          make build-web
+          test -f build/web/index.html
+          test -f build/web/coi-serviceworker.js
+          touch build/web/.nojekyll
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy Pages artifact
+        id: deployment
+        uses: actions/deploy-pages@v4

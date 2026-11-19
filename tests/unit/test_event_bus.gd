@@ -14,7 +14,7 @@ func after_each() -> void:
 
 func test_all_cross_cutting_signals_emit() -> void:
 	bus.damage_dealt.emit(12, self)
-	bus.enemy_defeated.emit(&"enemy.dust_devil")
+	bus.enemy_defeated.emit(&"enemy.sand_rat")
 	bus.room_entered.emit(&"mine_shaft")
 	bus.snek_phase_changed.emit(&"burrow")
 	bus.scene_transition_requested.emit(&"snek_lair", {"from": &"snek_approach"})
@@ -26,3 +26,20 @@ func test_all_cross_cutting_signals_emit() -> void:
 	assert_signal_emitted(bus, "scene_transition_requested")
 	assert_signal_emitted(bus, "state_reset")
 	assert_eq(get_signal_emit_count(bus, "damage_dealt"), 1)
+
+func test_combat_and_sidekick_signals_emit() -> void:
+	bus.revolver_fired.emit(5)
+	bus.revolver_dry_fired.emit()
+	bus.revolver_reload_started.emit(6)
+	bus.revolver_reload_finished.emit(6)
+	bus.macaroni_meowed.emit()
+	bus.day_phase_changed.emit(&"dusk", 18.5)
+	bus.sun_event.emit(&"sunset")
+	assert_signal_emitted(bus, "revolver_fired")
+	assert_signal_emitted(bus, "revolver_dry_fired")
+	assert_signal_emitted(bus, "revolver_reload_started")
+	assert_signal_emitted(bus, "revolver_reload_finished")
+	assert_signal_emitted(bus, "macaroni_meowed")
+	assert_signal_emitted(bus, "day_phase_changed")
+	assert_signal_emitted(bus, "sun_event")
+	assert_eq(get_signal_emit_count(bus, "macaroni_meowed"), 1)

@@ -1,3 +1,148 @@
-[gd_scene format=3]
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://scripts/actors/player_2d.gd" id="1_player"]
+[ext_resource type="Script" path="res://scripts/actors/macaroni.gd" id="2_mac"]
+[ext_resource type="Script" path="res://scripts/components/revolver_component.gd" id="3_gun"]
+[ext_resource type="Script" path="res://scripts/actors/wanderer.gd" id="4_wanderer"]
+[ext_resource type="Script" path="res://scripts/actors/tumbleweed.gd" id="5_tumbleweed"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/skully_gulch.png" id="6_skully"]
+[ext_resource type="Texture2D" path="res://assets/sprites/sidekicks/macaroni.png" id="7_mac"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/sand_rat.png" id="8_rat"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/sneklet.png" id="9_sneklet"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/tumbleweed.png" id="10_tumbleweed"]
+[ext_resource type="Script" path="res://scripts/world/day_cycle_controller.gd" id="11_day_cycle"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_skully"]
+size = Vector2(52, 96)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_mac"]
+size = Vector2(40, 34)
 
 [node name="Trail01" type="Node2D"]
+
+[node name="DayTint" type="CanvasModulate" parent="."]
+color = Color(1, 0.96, 0.85, 1)
+
+[node name="DayCycleController" type="Node" parent="."]
+script = ExtResource("11_day_cycle")
+leader_path = NodePath("../DepthSorted/Skully")
+tint_path = NodePath("../DayTint")
+progress_start_x = 220.0
+progress_end_x = 4200.0
+
+[node name="Ground" type="Node2D" parent="."]
+
+[node name="DepthSorted" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Skully" type="CharacterBody2D" parent="DepthSorted"]
+position = Vector2(220, 192)
+motion_mode = 1
+collision_layer = 2
+collision_mask = 1
+script = ExtResource("1_player")
+
+[node name="Sprite2D" type="Sprite2D" parent="DepthSorted/Skully"]
+texture = ExtResource("6_skully")
+scale = Vector2(0.32, 0.32)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DepthSorted/Skully"]
+shape = SubResource("RectangleShape2D_skully")
+
+[node name="Revolver" type="Node" parent="DepthSorted/Skully"]
+script = ExtResource("3_gun")
+
+[node name="Macaroni" type="CharacterBody2D" parent="DepthSorted"]
+position = Vector2(168, 96)
+motion_mode = 1
+collision_layer = 2
+collision_mask = 1
+script = ExtResource("2_mac")
+
+[node name="Sprite2D" type="Sprite2D" parent="DepthSorted/Macaroni"]
+texture = ExtResource("7_mac")
+scale = Vector2(0.24, 0.24)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DepthSorted/Macaroni"]
+shape = SubResource("RectangleShape2D_mac")
+
+[node name="MeowBubble" type="Label" parent="DepthSorted/Macaroni"]
+visible = false
+offset_left = -28.0
+offset_top = -74.0
+offset_right = 40.0
+offset_bottom = -42.0
+text = "meow!"
+horizontal_alignment = 1
+
+[node name="SandRatA" type="Node2D" parent="DepthSorted"]
+position = Vector2(560, 96)
+script = ExtResource("4_wanderer")
+patrol_width = 90.0
+speed = 58.0
+seed_value = 11
+
+[node name="Sprite2D" type="Sprite2D" parent="DepthSorted/SandRatA"]
+texture = ExtResource("8_rat")
+scale = Vector2(0.2, 0.2)
+
+[node name="SandRatB" type="Node2D" parent="DepthSorted"]
+position = Vector2(840, 0)
+script = ExtResource("4_wanderer")
+patrol_width = 120.0
+speed = 47.0
+seed_value = 19
+
+[node name="Sprite2D" type="Sprite2D" parent="DepthSorted/SandRatB"]
+texture = ExtResource("8_rat")
+scale = Vector2(0.2, 0.2)
+
+[node name="SnekletA" type="Node2D" parent="DepthSorted"]
+position = Vector2(720, 192)
+script = ExtResource("4_wanderer")
+patrol_width = 140.0
+speed = 36.0
+seed_value = 23
+
+[node name="Sprite2D" type="Sprite2D" parent="DepthSorted/SnekletA"]
+texture = ExtResource("9_sneklet")
+scale = Vector2(0.26, 0.26)
+
+[node name="SnekletB" type="Node2D" parent="DepthSorted"]
+position = Vector2(1040, 96)
+script = ExtResource("4_wanderer")
+patrol_width = 110.0
+speed = 31.0
+seed_value = 31
+
+[node name="Sprite2D" type="Sprite2D" parent="DepthSorted/SnekletB"]
+texture = ExtResource("9_sneklet")
+scale = Vector2(0.26, 0.26)
+
+[node name="TumbleweedA" type="Node2D" parent="DepthSorted"]
+position = Vector2(-48, 168)
+script = ExtResource("5_tumbleweed")
+start_x = -48.0
+base_y = 168.0
+roll_speed = 165.0
+seed_value = 5
+
+[node name="Sprite2D" type="Sprite2D" parent="DepthSorted/TumbleweedA"]
+texture = ExtResource("10_tumbleweed")
+scale = Vector2(0.22, 0.22)
+
+[node name="TumbleweedB" type="Node2D" parent="DepthSorted"]
+position = Vector2(1320, 48)
+script = ExtResource("5_tumbleweed")
+start_x = 1320.0
+base_y = 48.0
+roll_speed = -110.0
+seed_value = 9
+
+[node name="Sprite2D" type="Sprite2D" parent="DepthSorted/TumbleweedB"]
+texture = ExtResource("10_tumbleweed")
+scale = Vector2(0.18, 0.18)
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(640, 96)
+enabled = true

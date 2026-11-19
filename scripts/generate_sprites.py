@@ -45,6 +45,35 @@ GREEN = (78, 116, 72)
 GREEN_DARK = (43, 70, 46)
 AMBER = (176, 111, 54)
 VOID = (18, 16, 19)
+TABBY = (27, 28, 32)
+TABBY_LIGHT = (58, 58, 63)
+TABBY_STRIPE = (45, 45, 49)
+TABBY_PINK = (126, 84, 84)
+CAT_EYE = (188, 196, 92)
+BANDANA_RED = (136, 48, 40)
+RODENT_FUR = (150, 126, 92)
+RODENT_LIGHT = (196, 172, 130)
+RODENT_PINK = (178, 130, 118)
+TWIG = (128, 96, 60)
+TWIG_DARK = (92, 68, 44)
+TWIG_LIGHT = (174, 142, 92)
+SUNSET_HIGH = (68, 46, 82)
+SUNSET_MID = (182, 84, 70)
+SUNSET_LOW = (238, 148, 82)
+SUN_GLOW = (246, 176, 96)
+MESA_FAR = (122, 74, 68)
+MESA_NEAR = (82, 54, 52)
+DUNE_FAR = (204, 156, 100)
+DUNE_NEAR = (172, 120, 72)
+CACTUS_MAIN = (56, 94, 62)
+CACTUS_LIGHT = (94, 134, 78)
+SKULL_SHADOW = (92, 62, 48)
+
+
+def mix_color(a: Color, b: Color, t: float) -> Color:
+    """Linear blend used for the sunset sky gradient."""
+    ratio = max(0.0, min(1.0, t))
+    return tuple(int(a[i] + (b[i] - a[i]) * ratio) for i in range(3))
 
 
 def clamp(value: float, low: int = 0, high: int = 255) -> int:
@@ -284,11 +313,26 @@ def draw_skully(c: Canvas, seed: int) -> None:
     c.line(635, 470, 690, 640, 62, (48, 44, 47), shade=dark_shade)
     c.ellipse(356, 670, 34, 26, BONE, shade=bright_shade)
     c.ellipse(694, 654, 34, 26, BONE, shade=bright_shade)
-    # Revolver.
-    c.rect(682, 610, 105, 26, IRON, shade=dark_shade)
-    c.rect(742, 594, 62, 16, SILVER, shade=bright_shade)
-    c.ellipse(703, 624, 25, 27, (58, 56, 60), shade=dark_shade)
-    c.line(792, 592, 844, 578, 10, BRASS, alpha=220)
+    # Single-action six-shooter: barrel, visible six-chamber cylinder, hammer,
+    # trigger guard, and worn wooden grip.
+    c.rect(690, 604, 120, 24, IRON, shade=dark_shade)
+    c.rect(758, 590, 62, 14, SILVER, shade=bright_shade)
+    c.ellipse(716, 616, 35, 31, (64, 62, 66), shade=light_shade)
+    for i in range(6):
+        angle = 2 * math.pi * i / 6
+        c.ellipse(
+            716 + math.cos(angle) * 21,
+            616 + math.sin(angle) * 18,
+            5,
+            5,
+            (24, 23, 26),
+            shade=None,
+        )
+    c.ellipse(716, 616, 7, 7, BRASS, shade=bright_shade)
+    c.line(700, 600, 688, 578, 8, SILVER, shade=bright_shade)
+    c.line(692, 632, 670, 688, 12, (72, 52, 38), shade=dark_shade)
+    c.line(670, 688, 704, 698, 10, (58, 42, 32), shade=dark_shade)
+    c.line(800, 590, 852, 576, 9, BRASS, alpha=220)
     # Sheriff star over the ribs.
     c.star(514, 520, 46, 20, 5, SILVER)
     c.star(514, 520, 22, 10, 5, CHARCOAL, shade=dark_shade)
@@ -505,8 +549,303 @@ def draw_snek(c: Canvas, seed: int) -> None:
         c.ellipse(x, 376 + math.sin(i) * 6, 8, 10, BONE, shade=bright_shade)
 
 
+def draw_macaroni(c: Canvas, seed: int) -> None:
+    """Macaroni: a black tabby with faint stripes and a dusty red bandana."""
+    # Tail curls behind the sitting body.
+    c.line(600, 690, 706, 660, 26, TABBY, shade=dark_shade)
+    c.line(706, 660, 780, 580, 22, TABBY, shade=dark_shade)
+    c.line(780, 580, 742, 498, 18, TABBY_LIGHT, shade=dark_shade)
+    c.line(742, 498, 690, 506, 14, TABBY, shade=dark_shade)
+    for i in range(9):
+        t = i / 8
+        x = 620 + t * 150
+        y = 686 - t * 100 + math.sin(t * 4.0) * 30
+        c.line(x - 6, y - 10, x + 6, y + 10, 4, TABBY_STRIPE, alpha=200, shade=None)
+    # Haunches, torso, and flank stripes.
+    c.ellipse(548, 676, 152, 122, TABBY, shade=dark_shade)
+    c.ellipse(488, 538, 122, 178, TABBY, shade=dark_shade)
+    c.ellipse(468, 556, 74, 142, TABBY_LIGHT, alpha=70, shade=bright_shade)
+    for i in range(7):
+        y = 450 + i * 42
+        c.line(410, y, 520, y + 22, 9, TABBY_STRIPE, alpha=210, shade=None)
+    # Front paws with toe lines.
+    c.ellipse(432, 812, 42, 22, TABBY_LIGHT, shade=bright_shade)
+    c.ellipse(536, 814, 42, 22, TABBY_LIGHT, shade=bright_shade)
+    for x in (432, 536):
+        c.line(x - 12, 816, x - 12, 826, 3, TABBY_STRIPE, shade=None)
+        c.line(x, 816, x, 828, 3, TABBY_STRIPE, shade=None)
+        c.line(x + 12, 816, x + 12, 826, 3, TABBY_STRIPE, shade=None)
+    # Ears and head.
+    c.fill_polygon([(372, 296), (396, 202), (448, 276)], TABBY, shade=dark_shade)
+    c.fill_polygon([(520, 272), (574, 200), (586, 300)], TABBY, shade=dark_shade)
+    c.fill_polygon([(390, 280), (404, 228), (436, 274)], TABBY_PINK, alpha=200, shade=dark_shade)
+    c.fill_polygon([(532, 272), (562, 228), (570, 282)], TABBY_PINK, alpha=200, shade=dark_shade)
+    c.ellipse(478, 330, 112, 96, TABBY, shade=dark_shade)
+    c.ellipse(462, 352, 76, 58, TABBY_LIGHT, alpha=90, shade=bright_shade)
+    # Forehead tabby M.
+    c.line(430, 300, 452, 276, 7, TABBY_STRIPE, shade=None)
+    c.line(452, 276, 478, 302, 7, TABBY_STRIPE, shade=None)
+    c.line(478, 302, 506, 276, 7, TABBY_STRIPE, shade=None)
+    c.line(506, 276, 528, 300, 7, TABBY_STRIPE, shade=None)
+    # Amber eyes with slit pupils.
+    for ex in (438, 520):
+        c.ellipse(ex, 334, 25, 20, CAT_EYE, shade=bright_shade)
+        c.ellipse(ex, 334, 6, 15, VOID, shade=None)
+        c.ellipse(ex - 7, 326, 5, 4, (236, 236, 206), alpha=180, shade=None)
+    # Muzzle, nose, and whiskers.
+    c.ellipse(478, 378, 32, 22, TABBY_LIGHT, shade=bright_shade)
+    c.fill_polygon([(468, 368), (488, 368), (478, 382)], TABBY_PINK, shade=None)
+    for side in (-1, 1):
+        for dy in (-10, 0, 10):
+            c.line(478 + side * 26, 378 + dy, 478 + side * 116, 366 + dy * 2,
+                   3, TABBY_LIGHT, alpha=190, shade=None)
+    # Bandana and brass tag: the spaghetti-western sidekick tell.
+    c.fill_polygon([(404, 442), (546, 442), (514, 508), (478, 482), (440, 508)],
+                   BANDANA_RED, shade=dark_shade)
+    c.line(412, 452, 538, 452, 5, (190, 96, 62), alpha=200, shade=None)
+    c.ellipse(478, 498, 12, 14, BRASS, shade=bright_shade)
+
+
+def draw_sand_rat(c: Canvas, seed: int) -> None:
+    """A small dusty rodent: long tail, round ears, and buck teeth."""
+    c.line(626, 628, 736, 700, 16, RODENT_PINK, shade=dark_shade)
+    c.line(736, 700, 838, 646, 13, RODENT_PINK, shade=dark_shade)
+    c.line(838, 646, 880, 690, 10, RODENT_FUR, shade=dark_shade)
+    c.ellipse(520, 620, 224, 132, RODENT_FUR, shade=light_shade)
+    c.ellipse(486, 650, 160, 92, RODENT_LIGHT, alpha=160, shade=bright_shade)
+    c.ellipse(610, 738, 62, 20, RODENT_LIGHT, shade=bright_shade)
+    c.ellipse(380, 736, 44, 18, RODENT_LIGHT, shade=bright_shade)
+    c.ellipse(456, 736, 40, 18, RODENT_LIGHT, shade=bright_shade)
+    c.ellipse(330, 540, 110, 90, RODENT_FUR, shade=bright_shade)
+    c.ellipse(286, 456, 52, 54, RODENT_FUR, shade=bright_shade)
+    c.ellipse(286, 456, 30, 32, RODENT_PINK, shade=dark_shade)
+    c.ellipse(392, 462, 46, 48, RODENT_FUR, shade=bright_shade)
+    c.ellipse(392, 462, 26, 28, RODENT_PINK, shade=dark_shade)
+    c.ellipse(244, 566, 64, 40, RODENT_LIGHT, shade=bright_shade)
+    c.ellipse(188, 558, 12, 10, RODENT_PINK, shade=None)
+    c.ellipse(306, 520, 19, 19, VOID, shade=None)
+    c.ellipse(300, 514, 6, 6, (238, 232, 206), alpha=200, shade=None)
+    c.rect(198, 580, 22, 26, (232, 224, 196), shade=bright_shade)
+    c.rect(224, 580, 22, 26, (232, 224, 196), shade=bright_shade)
+    for dy in (-12, 0, 12):
+        c.line(216, 578, 120, 560 + dy, 3, RODENT_LIGHT, alpha=190, shade=None)
+    for x, y in seeded_points(seed, 40, 360, 700, 500, 720):
+        c.line(x, y, x + 12, y - 10, 3, RODENT_LIGHT, alpha=130, shade=None)
+
+
+def draw_sneklet(c: Canvas, seed: int) -> None:
+    """A hatchling Snek: the boss silhouette shrunk to a wandering monster."""
+    segments = 96
+    points: list[tuple[float, float]] = []
+    for i in range(segments + 1):
+        t = i / segments
+        angle = -math.pi / 2 + t * math.pi * 3.4
+        radius = 236 - t * 150
+        points.append((512 + math.cos(angle) * radius, 636 + math.sin(angle) * radius * 0.62))
+    for i in range(len(points) - 1):
+        x1, y1 = points[i]
+        x2, y2 = points[i + 1]
+        thickness = 58 - i / len(points) * 34
+        color = AMBER if i % 7 < 5 else (104, 78, 54)
+        c.line(x1, y1, x2, y2, thickness, color, shade=light_shade)
+        if i % 5 == 0:
+            c.ellipse(
+                (x1 + x2) / 2,
+                (y1 + y2) / 2,
+                thickness * 0.26,
+                thickness * 0.16,
+                (214, 166, 96),
+                alpha=130,
+                shade=bright_shade,
+            )
+    c.fill_polygon(
+        [(404, 366), (468, 300), (538, 322), (562, 386), (508, 438), (430, 428)],
+        (158, 102, 56),
+        shade=bright_shade,
+    )
+    c.ellipse(510, 352, 14, 12, (238, 188, 78), shade=bright_shade)
+    c.ellipse(514, 352, 5, 9, VOID, shade=None)
+    c.line(430, 404, 342, 418, 6, VOID, shade=None)
+    c.line(342, 418, 306, 400, 4, RUST, shade=None)
+    c.line(342, 418, 304, 438, 4, RUST, shade=None)
+    for i in range(5):
+        c.ellipse(442 + i * 20, 408 + math.sin(i) * 5, 6, 8, BONE, shade=bright_shade)
+
+
+def draw_tumbleweed(c: Canvas, seed: int) -> None:
+    """An open lattice of dry twigs; a rolling prop with no combat role."""
+    cx = cy = 512
+    for i in range(76):
+        angle = 2 * math.pi * i / 76 + (noise2(i, 2, seed) - 0.5) * 0.22
+        inner = 34 + noise2(i, 4, seed) * 88
+        outer = 138 + noise2(i, 6, seed) * 120
+        sweep = (noise2(i, 8, seed) - 0.5) * 0.85
+        color = TWIG if i % 3 else TWIG_DARK
+        c.line(
+            cx + math.cos(angle) * inner,
+            cy + math.sin(angle) * inner,
+            cx + math.cos(angle + sweep) * outer,
+            cy + math.sin(angle + sweep) * outer,
+            4 + int(noise2(i, 9, seed) * 4),
+            color,
+            alpha=225,
+            shade=dark_shade,
+        )
+    for ring in (96, 150, 206):
+        for i in range(30):
+            a1 = 2 * math.pi * i / 30 + ring * 0.01
+            a2 = 2 * math.pi * (i + 1) / 30 + ring * 0.01
+            if noise2(i, ring, seed) < 0.28:
+                continue
+            c.line(
+                cx + math.cos(a1) * ring,
+                cy + math.sin(a1) * ring,
+                cx + math.cos(a2) * (ring + 16),
+                cy + math.sin(a2) * (ring + 16),
+                5,
+                TWIG_LIGHT,
+                alpha=170,
+                shade=dark_shade,
+            )
+    for x, y in seeded_points(seed, 90, 300, 724, 300, 724):
+        radius_sq = (x - cx) ** 2 + (y - cy) ** 2
+        if 70 < radius_sq < 250 ** 2:
+            color = TWIG_LIGHT if noise2(x, y, seed) > 0.5 else TWIG
+            c.ellipse(x, y, 5, 3, color, alpha=200, shade=None)
+
+
+def draw_main_menu_background(c: Canvas, seed: int) -> None:
+    """Sunset desert plate: mesas, saguaros, tumbleweeds, and a cow skull."""
+    # Sunset sky, brightest at the horizon.
+    for y in range(0, 640, 2):
+        t = y / 640
+        color = (
+            mix_color(SUNSET_HIGH, SUNSET_MID, t / 0.62)
+            if t < 0.62
+            else mix_color(SUNSET_MID, SUNSET_LOW, (t - 0.62) / 0.38)
+        )
+        c.rect(0, y, 1024, 2, color, shade=None)
+    for radius, alpha in ((246, 26), (184, 38), (126, 56)):
+        c.ellipse(690, 506, radius, radius * 0.78, SUN_GLOW, alpha=alpha, shade=None)
+    c.ellipse(690, 506, 66, 66, (255, 222, 158), shade=bright_shade)
+    for i in range(10):
+        x = int(noise2(i, 11, seed) * 980) - 60
+        y = 130 + i * 34 + int(noise2(i, 12, seed) * 26)
+        c.ellipse(x, y, 200 + noise2(i, 13, seed) * 120, 14 + noise2(i, 14, seed) * 12,
+                  (76, 50, 70), alpha=62, shade=None)
+
+    # Layered mesas and dunes.
+    c.fill_polygon(
+        [(0, 566), (110, 474), (268, 474), (336, 540), (492, 540),
+         (566, 452), (762, 452), (838, 548), (1024, 516), (1024, 660), (0, 660)],
+        MESA_FAR, alpha=228, shade=dark_shade,
+    )
+    c.fill_polygon(
+        [(0, 608), (164, 526), (318, 548), (420, 596), (612, 570),
+         (720, 508), (892, 540), (1024, 586), (1024, 700), (0, 700)],
+        MESA_NEAR, alpha=238, shade=dark_shade,
+    )
+
+    def dune_band(base_y: int, amplitude: float, color: Color, phase: float) -> None:
+        points = [(0, base_y + math.sin(phase) * amplitude)]
+        for x in range(64, 1025, 64):
+            y = base_y + math.sin(x / 210 + phase) * amplitude + noise2(x, 15, seed) * 12
+            points.append((x, y))
+        points.extend([(1024, 1024), (0, 1024)])
+        c.fill_polygon(points, color, shade=dark_shade)
+
+    dune_band(636, 26, DUNE_FAR, 0.4)
+    dune_band(714, 34, DUNE_NEAR, 1.8)
+
+    def saguaro(x: int, base_y: int, height: int, width: int, arms: bool) -> None:
+        top = base_y - height
+        c.line(x, base_y, x, top, width, CACTUS_MAIN, shade=dark_shade)
+        c.ellipse(x, top, width * 0.5, width * 0.5, CACTUS_MAIN, shade=dark_shade)
+        if arms:
+            elbow_y = top + height * 0.48
+            c.line(x, elbow_y, x - 56, elbow_y - 26, width * 0.72, CACTUS_MAIN, shade=dark_shade)
+            c.line(x - 56, elbow_y - 26, x - 56, top + height * 0.18,
+                   width * 0.72, CACTUS_MAIN, shade=dark_shade)
+            c.ellipse(x - 56, top + height * 0.18, width * 0.36, width * 0.36,
+                      CACTUS_MAIN, shade=dark_shade)
+            right_y = top + height * 0.62
+            c.line(x, right_y, x + 62, right_y - 18, width * 0.64, CACTUS_MAIN, shade=dark_shade)
+            c.line(x + 62, right_y - 18, x + 62, top + height * 0.34,
+                   width * 0.64, CACTUS_MAIN, shade=dark_shade)
+            c.ellipse(x + 62, top + height * 0.34, width * 0.32, width * 0.32,
+                      CACTUS_MAIN, shade=dark_shade)
+        for rib in range(3):
+            offset = (rib - 1) * width * 0.24
+            c.line(x + offset, base_y - 8, x + offset, top + 16, 2,
+                   CACTUS_LIGHT, alpha=160, shade=None)
+        for i in range(24):
+            px = x + int((noise2(i, 21, seed) - 0.5) * width * 1.6)
+            py = top + int(noise2(i, 22, seed) * height)
+            c.line(px, py, px + (4 if i % 2 else -4), py - 3, 2,
+                   CACTUS_LIGHT, alpha=150, shade=None)
+
+    saguaro(158, 806, 306, 30, True)
+    saguaro(884, 790, 248, 25, True)
+    saguaro(344, 742, 132, 17, False)
+
+    def small_tumbleweed(cx: int, cy: int, radius: int, plant_seed: int) -> None:
+        for i in range(36):
+            angle = 2 * math.pi * i / 36 + (noise2(i, 31, plant_seed) - 0.5) * 0.24
+            inner = radius * (0.12 + noise2(i, 32, plant_seed) * 0.34)
+            outer = radius * (0.82 + noise2(i, 33, plant_seed) * 0.28)
+            sweep = (noise2(i, 34, plant_seed) - 0.5) * 0.9
+            c.line(
+                cx + math.cos(angle) * inner,
+                cy + math.sin(angle) * inner,
+                cx + math.cos(angle + sweep) * outer,
+                cy + math.sin(angle + sweep) * outer,
+                2,
+                TWIG if i % 3 else TWIG_DARK,
+                alpha=215,
+                shade=dark_shade,
+            )
+        c.ellipse(cx, cy, radius * 0.36, radius * 0.32, TWIG_DARK, alpha=120, shade=None)
+
+    small_tumbleweed(438, 744, 54, seed + 1)
+    small_tumbleweed(772, 770, 38, seed + 2)
+    small_tumbleweed(654, 690, 26, seed + 3)
+
+    for x, y in seeded_points(seed + 4, 180, 0, 1024, 650, 940):
+        if noise2(x, y, seed + 5) > 0.76:
+            c.line(x, y, x + 5, y - 12, 2, CACTUS_LIGHT, alpha=140, shade=None)
+        else:
+            c.ellipse(x, y, 3, 2, BONE_DARK, alpha=120, shade=None)
+
+    # Weathered cow skull half-buried in the near sand.
+    c.ellipse(560, 762, 118, 26, SKULL_SHADOW, alpha=120, shade=None)
+    c.line(504, 692, 432, 650, 18, BONE_DARK, shade=dark_shade)
+    c.line(432, 650, 352, 670, 14, BONE, shade=bright_shade)
+    c.line(352, 670, 318, 698, 9, BONE_DARK, shade=dark_shade)
+    c.line(616, 692, 688, 650, 18, BONE_DARK, shade=dark_shade)
+    c.line(688, 650, 768, 670, 14, BONE, shade=bright_shade)
+    c.line(768, 670, 802, 698, 9, BONE_DARK, shade=dark_shade)
+    c.ellipse(560, 708, 78, 52, BONE, shade=bright_shade)
+    c.fill_polygon(
+        [(518, 744), (602, 744), (594, 786), (560, 800), (526, 786)],
+        BONE, shade=bright_shade,
+    )
+    c.ellipse(530, 704, 21, 17, SKULL_SHADOW, shade=None)
+    c.ellipse(590, 704, 21, 17, SKULL_SHADOW, shade=None)
+    c.fill_polygon([(544, 762), (576, 762), (560, 784)], SKULL_SHADOW, shade=None)
+    for x in range(538, 584, 10):
+        c.line(x, 786, x, 798, 3, BONE_DARK, shade=None)
+    c.line(498, 674, 522, 686, 4, BONE_DARK, alpha=180, shade=None)
+    c.line(520, 736, 510, 752, 3, BONE_DARK, alpha=170, shade=None)
+    c.line(624, 728, 638, 740, 4, BONE_DARK, alpha=160, shade=None)
+
+
 RENDERERS: dict[str, Callable[[Canvas, int], None]] = {
     "player.skully": draw_skully,
+    "sidekick.macaroni": draw_macaroni,
+    "enemy.sand_rat": draw_sand_rat,
+    "enemy.sneklet": draw_sneklet,
+    "environment.tumbleweed": draw_tumbleweed,
+    "ui.main_menu_background": draw_main_menu_background,
     "enemy.dust_devil": draw_dust_devil,
     "enemy.grave_hound": draw_grave_hound,
     "enemy.cactus_goolem": draw_cactus_goolem,

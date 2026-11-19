@@ -11,7 +11,10 @@ func test_all_routes_exist() -> void:
 	assert_eq(SceneRoute.path_for(&"nowhere"), "")
 
 func test_transition_rules() -> void:
+	assert_true(SceneRoute.can_transition(&"boot", &"main_menu"))
 	assert_true(SceneRoute.can_transition(&"boot", &"trail_01"))
+	assert_true(SceneRoute.can_transition(&"main_menu", &"trail_01"))
+	assert_false(SceneRoute.can_transition(&"main_menu", &"boot"))
 	assert_true(SceneRoute.can_transition(&"trail_02", &"mine_shaft"))
 	assert_false(SceneRoute.can_transition(&"boot", &"snek_lair"))
 	assert_false(SceneRoute.can_transition(&"trail_01", &"trail_01"))

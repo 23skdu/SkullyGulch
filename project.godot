@@ -45,6 +45,10 @@ draw={
 "deadzone": 0.5,
 "events": [Object(InputEventMouseButton,"button_index":1), Object(InputEventKey,"physical_keycode":32)]
 }
+reload={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":82)]
+}
 interact={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"physical_keycode":69)]
@@ -58,4 +62,5 @@ pause={
 
 renderer/rendering_method="forward_plus"
 renderer/rendering_method.mobile="mobile"
+renderer/rendering_method.web="gl_compatibility"
 textures/canvas_textures/default_texture_filter=1

@@ -5,6 +5,7 @@ extends RefCounted
 
 const ROUTES: Dictionary = {
 	&"boot": "res://scenes/boot/boot.tscn",
+	&"main_menu": "res://scenes/ui/main_menu.tscn",
 	&"trail_01": "res://scenes/trail/segments/trail_01.tscn",
 	&"trail_02": "res://scenes/trail/segments/trail_02.tscn",
 	&"trail_03": "res://scenes/trail/segments/trail_03.tscn",
@@ -19,7 +20,8 @@ const ROUTES: Dictionary = {
 }
 
 const ADJACENT: Dictionary = {
-	&"boot": [&"trail_01"],
+	&"boot": [&"main_menu", &"trail_01"],
+	&"main_menu": [&"trail_01"],
 	&"trail_01": [&"trail_02"],
 	&"trail_02": [&"trail_03", &"mine_shaft"],
 	&"mine_shaft": [&"trail_02"],

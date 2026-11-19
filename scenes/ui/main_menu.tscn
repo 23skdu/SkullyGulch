@@ -1,0 +1,214 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1_menu"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/main_menu_background.png" id="2_backdrop"]
+[ext_resource type="Script" path="res://scripts/actors/tumbleweed.gd" id="3_tumbleweed"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/tumbleweed.png" id="4_weed_tex"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.07, 0.055, 0.06, 0.94)
+border_color = Color(0.72, 0.52, 0.28, 0.85)
+border_width_left = 2
+border_width_right = 2
+border_width_top = 2
+border_width_bottom = 2
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_left = 10
+corner_radius_bottom_right = 10
+content_margin_left = 24.0
+content_margin_right = 24.0
+content_margin_top = 22.0
+content_margin_bottom = 22.0
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_menu")
+
+[node name="Backdrop" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_backdrop")
+expand_mode = 1
+stretch_mode = 4
+
+[node name="Tumbleweeds" type="Node2D" parent="."]
+
+[node name="TumbleweedA" type="Node2D" parent="Tumbleweeds"]
+position = Vector2(-60, 620)
+script = ExtResource("3_tumbleweed")
+start_x = -60.0
+base_y = 620.0
+roll_speed = 105.0
+view_left = 0.0
+view_width = 1280.0
+spin_radius = 32.0
+seed_value = 17
+
+[node name="Sprite2D" type="Sprite2D" parent="Tumbleweeds/TumbleweedA"]
+texture = ExtResource("4_weed_tex")
+scale = Vector2(0.09, 0.09)
+modulate = Color(0.78, 0.56, 0.36, 0.85)
+
+[node name="TumbleweedB" type="Node2D" parent="Tumbleweeds"]
+position = Vector2(1340, 684)
+script = ExtResource("3_tumbleweed")
+start_x = 1340.0
+base_y = 684.0
+roll_speed = -82.0
+view_left = 0.0
+view_width = 1280.0
+spin_radius = 26.0
+seed_value = 29
+
+[node name="Sprite2D" type="Sprite2D" parent="Tumbleweeds/TumbleweedB"]
+texture = ExtResource("4_weed_tex")
+scale = Vector2(0.07, 0.07)
+modulate = Color(0.66, 0.46, 0.32, 0.8)
+
+[node name="Shade" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.05, 0.03, 0.04, 0.42)
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 1
+anchor_right = 1.0
+offset_top = 34.0
+offset_bottom = 132.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.97, 0.87, 0.68, 1)
+theme_override_colors/font_shadow_color = Color(0.12, 0.06, 0.05, 0.85)
+theme_override_constants/shadow_offset_x = 3
+theme_override_constants/shadow_offset_y = 4
+theme_override_font_sizes/font_size = 62
+text = "SKULLY GULCH"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Subtitle" type="Label" parent="."]
+layout_mode = 1
+anchor_right = 1.0
+offset_top = 130.0
+offset_bottom = 172.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.92, 0.72, 0.5, 0.95)
+theme_override_font_sizes/font_size = 17
+text = "A SUNSET WESTERN  •  THE SKY TURNS AS YOU RIDE"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Menu" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 148.0
+offset_top = -176.0
+offset_right = 468.0
+offset_bottom = 208.0
+theme_override_constants/separation = 12
+
+[node name="Play" type="Button" parent="Menu"]
+layout_mode = 2
+custom_minimum_size = Vector2(300, 58)
+theme_override_font_sizes/font_size = 24
+text = "PLAY"
+
+[node name="Controls" type="Button" parent="Menu"]
+layout_mode = 2
+custom_minimum_size = Vector2(300, 58)
+theme_override_font_sizes/font_size = 22
+text = "GAME KEYS"
+
+[node name="Story" type="Button" parent="Menu"]
+layout_mode = 2
+custom_minimum_size = Vector2(300, 58)
+theme_override_font_sizes/font_size = 22
+text = "STORY"
+
+[node name="About" type="Button" parent="Menu"]
+layout_mode = 2
+custom_minimum_size = Vector2(300, 58)
+theme_override_font_sizes/font_size = 22
+text = "ABOUT THE AUTHOR"
+
+[node name="Exit" type="Button" parent="Menu"]
+layout_mode = 2
+custom_minimum_size = Vector2(300, 58)
+theme_override_font_sizes/font_size = 22
+text = "EXIT"
+
+[node name="Footer" type="Label" parent="."]
+layout_mode = 1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -52.0
+offset_bottom = -14.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.86, 0.7, 0.52, 0.8)
+theme_override_font_sizes/font_size = 14
+text = "SIX SHOTS  •  R TO RELOAD  •  MACARONI APPROVES"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="InfoPanel" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -430.0
+offset_top = -286.0
+offset_right = 430.0
+offset_bottom = 286.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="Margin" type="MarginContainer" parent="InfoPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_bottom = 20
+
+[node name="Stack" type="VBoxContainer" parent="InfoPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="InfoPanel/Margin/Stack"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.97, 0.83, 0.6, 1)
+theme_override_font_sizes/font_size = 34
+text = "CONTROLS"
+
+[node name="Body" type="RichTextLabel" parent="InfoPanel/Margin/Stack"]
+layout_mode = 2
+custom_minimum_size = Vector2(760, 390)
+size_flags_vertical = 3
+bbcode_enabled = true
+scroll_active = true
+selection_enabled = true
+fit_content = false
+
+[node name="Back" type="Button" parent="InfoPanel/Margin/Stack"]
+layout_mode = 2
+custom_minimum_size = Vector2(150, 46)
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 20
+text = "BACK"

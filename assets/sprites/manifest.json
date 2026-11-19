@@ -2,7 +2,7 @@
   "schema_version": 1,
   "style_guide": "Painterly realism, three-quarter isometric view, upper-left key light, dusty bone/ochre/rust/charcoal palette with Gothic silver and brass accents. Isolated character, transparent background, no text, no watermark, centered with generous padding, 1024x1024 source canvas.",
   "generation_status": "generated_by_script",
-  "note": "Raster stand-ins are generated deterministically by scripts/generate_sprites.py (make sprites). They are readable, alpha-matted, correctly sized concept sprites with the specified palette and lighting direction; the prompts below remain the art brief for a final painted pass.",
+  "note": "Raster stand-ins are generated deterministically by scripts/generate_sprites.py (make sprites). They are readable, alpha-matted, correctly sized concept sprites with the specified palette and lighting direction; the prompts below remain the art brief for a final painted pass. Level 1 wanderers are small rodents and hatchling Sneks; tumbleweeds are harmless scenery.",
   "assets": [
     {
       "id": "player.skully",
@@ -12,12 +12,62 @@
       "expected_height": 1024,
       "requires_alpha": true,
       "status": "generated",
-      "prompt": "Game-ready realistic 2D character sprite of Skully Gulch, a skeleton sheriff gunslinger in a Wild West meets Gothic Victorian wasteland. Full body, standing neutral idle pose, three-quarter isometric/dimeric view facing slightly camera-right, centered with generous padding. Weathered black cavalry hat, long cracked leather duster coat with ornate Victorian brass filigree, tarnished silver sheriff star, high collar and string tie, bone hands near a single-action revolver in a worn holster, aged ivory skull with subtle cracks. Painterly semi-realistic concept-art finish, believable fabric and bone textures, dramatic readable upper-left lighting, muted desert bone/ochre/rust/charcoal palette with cold Gothic silver. Fully transparent background, no ground, no shadow, no border, no text, no logo, no watermark."
+      "prompt": "Game-ready realistic 2D character sprite of Skully Gulch, a skeleton sheriff gunslinger in a Wild West meets Gothic Victorian wasteland. Full body, standing neutral idle pose, three-quarter isometric/dimeric view facing slightly camera-right, centered with generous padding. Weathered black cavalry hat, long cracked leather duster coat with ornate Victorian brass filigree, tarnished silver sheriff star, high collar and string tie, bone hands near a single-action six-shooter revolver with a clearly visible six-chamber cylinder and worn wooden grip in a worn holster, aged ivory skull with subtle cracks. Painterly semi-realistic concept-art finish, believable fabric and bone textures, dramatic readable upper-left lighting, muted desert bone/ochre/rust/charcoal palette with cold Gothic silver. Fully transparent background, no ground, no shadow, no border, no text, no logo, no watermark."
+    },
+    {
+      "id": "sidekick.macaroni",
+      "path": "assets/sprites/sidekicks/macaroni.png",
+      "role": "sidekick",
+      "expected_width": 1024,
+      "expected_height": 1024,
+      "requires_alpha": true,
+      "status": "generated",
+      "prompt": "Game-ready realistic 2D character sprite of Macaroni, a small black tabby cat sidekick to a skeleton sheriff in a spaghetti-western wasteland. Full body sitting neutral idle pose with a long curved tail, three-quarter isometric view, faint charcoal tabby stripes, amber eyes with slit pupils, small dusty red bandana with a brass tag around the neck, believable short fur texture, same upper-left key light and bone/ochre/rust/charcoal palette as Skully, isolated on fully transparent background, no ground, no shadow, no border, no text, no watermark, centered with generous padding, 1024x1024."
+    },
+    {
+      "id": "enemy.sand_rat",
+      "path": "assets/sprites/enemies/sand_rat.png",
+      "role": "wandering_monster",
+      "expected_width": 1024,
+      "expected_height": 1024,
+      "requires_alpha": true,
+      "status": "generated",
+      "prompt": "Game-ready realistic 2D enemy sprite of a small desert rodent, a dusty sand rat with sandy tan fur, oversized round ears, a long pink naked tail, bright buck teeth, tiny paws and fine whiskers, three-quarter isometric view, neutral idle pose, painterly semi-realistic fur texture, same upper-left key light and bone/ochre/rust palette as a skeleton sheriff gunslinger, isolated on fully transparent background, no ground, no shadow, no border, no text, no watermark, centered with generous padding, 1024x1024."
+    },
+    {
+      "id": "enemy.sneklet",
+      "path": "assets/sprites/enemies/sneklet.png",
+      "role": "wandering_monster",
+      "expected_width": 1024,
+      "expected_height": 1024,
+      "requires_alpha": true,
+      "status": "generated",
+      "prompt": "Game-ready realistic 2D enemy sprite of a Sneklet, a small hatchling version of the giant desert serpent boss: a tightly coiled juvenile serpent with amber and charcoal scales, pale belly plates, an alert forked tongue and a tiny broken sheriff badge caught in its coils, three-quarter isometric view, neutral coil pose, painterly semi-realistic scale texture, same upper-left key light and bone/ochre/rust/charcoal palette as a skeleton sheriff gunslinger, isolated on fully transparent background, no ground, no shadow, no border, no text, no watermark, centered with generous padding, 1024x1024."
+    },
+    {
+      "id": "environment.tumbleweed",
+      "path": "assets/sprites/environment/tumbleweed.png",
+      "role": "harmless_prop",
+      "expected_width": 1024,
+      "expected_height": 1024,
+      "requires_alpha": true,
+      "status": "generated",
+      "prompt": "Game-ready realistic 2D prop sprite of a dry desert tumbleweed, an open spherical lattice of intertwined brittle twigs in ochre, rust and dusty tan with a few remaining seed pods, three-quarter isometric view, neutral pose, painterly semi-realistic dry plant texture, same upper-left key light and bone/ochre/rust palette as a skeleton sheriff gunslinger, isolated on fully transparent background, no ground, no shadow, no border, no text, no watermark, centered with generous padding, 1024x1024."
+    },
+    {
+      "id": "ui.main_menu_background",
+      "path": "assets/sprites/ui/main_menu_background.png",
+      "role": "main_menu_background",
+      "expected_width": 1024,
+      "expected_height": 1024,
+      "requires_alpha": true,
+      "status": "generated",
+      "prompt": "Game-ready painterly 2D background plate for a western title screen: a desert scene at sunset, low sun glowing orange above layered mesas, dusty dunes in bone and ochre, tall saguaro cacti silhouetted at both edges, several dry tumbleweeds rolling across the sand, and a weathered cow skull half-buried in the foreground with long curved horns and empty eye sockets. Spaghetti-western meets Gothic frontier mood, dramatic warm backlight, dusty painterly realism, bone/ochre/rust/charcoal palette, no characters, no text, no logo, no watermark, composed with the horizon in the upper half so UI can sit over it, 1024x1024."
     },
     {
       "id": "enemy.dust_devil",
       "path": "assets/sprites/enemies/dust_devil.png",
-      "role": "wandering_monster",
+      "role": "later_level_monster",
       "expected_width": 1024,
       "expected_height": 1024,
       "requires_alpha": true,
@@ -27,7 +77,7 @@
     {
       "id": "enemy.grave_hound",
       "path": "assets/sprites/enemies/grave_hound.png",
-      "role": "wandering_monster",
+      "role": "later_level_monster",
       "expected_width": 1024,
       "expected_height": 1024,
       "requires_alpha": true,
@@ -37,7 +87,7 @@
     {
       "id": "enemy.cactus_goolem",
       "path": "assets/sprites/enemies/cactus_goolem.png",
-      "role": "wandering_monster",
+      "role": "later_level_monster",
       "expected_width": 1024,
       "expected_height": 1024,
       "requires_alpha": true,
@@ -47,7 +97,7 @@
     {
       "id": "enemy.gilded_vulture",
       "path": "assets/sprites/enemies/gilded_vulture.png",
-      "role": "wandering_monster",
+      "role": "later_level_monster",
       "expected_width": 1024,
       "expected_height": 1024,
       "requires_alpha": true,

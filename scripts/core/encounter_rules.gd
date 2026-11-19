@@ -2,18 +2,25 @@ class_name EncounterRules
 extends RefCounted
 
 ## Deterministic level-1 encounter and boss phase rules.
+##
+## Level 1's wandering monsters are deliberately small: desert rodents and
+## hatchling Sneks. The larger cast is reserved for later levels.
 
 const LEVEL1_MARKERS: Array[StringName] = [&"iron", &"brass", &"bone"]
+const RODENT_ID: StringName = &"enemy.sand_rat"
+const MINI_SNEK_ID: StringName = &"enemy.sneklet"
+const LEVEL1_MONSTERS: Array[StringName] = [RODENT_ID, MINI_SNEK_ID]
+const TUMBLEWEED_ID: StringName = &"environment.tumbleweed"
 
 const ZONE_TABLES: Dictionary = {
-	&"mesa": {"pool": [&"enemy.dust_devil"], "cap": 2},
-	&"railcut": {"pool": [&"enemy.grave_hound"], "cap": 3},
+	&"mesa": {"pool": [RODENT_ID], "cap": 3},
+	&"railcut": {"pool": [RODENT_ID, MINI_SNEK_ID], "cap": 3},
 	&"cactus_graveyard": {
-		"pool": [&"enemy.cactus_goolem", &"enemy.gilded_vulture"],
+		"pool": [MINI_SNEK_ID, RODENT_ID],
 		"cap": 3,
 	},
 	&"sinkhole": {
-		"pool": [&"enemy.dust_devil", &"enemy.grave_hound", &"enemy.cactus_goolem"],
+		"pool": [MINI_SNEK_ID, RODENT_ID, MINI_SNEK_ID],
 		"cap": 4,
 	},
 }
@@ -64,3 +71,6 @@ static func zone_caps() -> Dictionary:
 	for zone: StringName in ZONE_TABLES.keys():
 		caps[zone] = int((ZONE_TABLES[zone] as Dictionary).get("cap", 0))
 	return caps
+
+static func is_level1_monster(enemy_id: StringName) -> bool:
+	return LEVEL1_MONSTERS.has(enemy_id)
