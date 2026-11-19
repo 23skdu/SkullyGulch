@@ -157,3 +157,21 @@ func test_snek_reference_fight_fits_under_four_minutes() -> void:
 	)
 	assert_lt(estimated_seconds, 240.0, "reference Snek fight must fit under 4 minutes")
 
+func test_ui_atlas_texture_sprite_animator_and_props() -> void:
+	var atlas: AtlasTexture = load("res://resources/ui/hud_frame_atlas.tres") as AtlasTexture
+	assert_not_null(atlas)
+	assert_not_null(atlas.atlas)
+	var anim := SpriteAnimator.new()
+	add_child_autofree(anim)
+	watch_signals(anim)
+	anim.play_state(&"walk")
+	assert_eq(anim.current_state, &"walk")
+	assert_signal_emitted_with_parameters(anim, "animation_state_changed", [&"walk"])
+	for path: String in [
+		"res://scenes/props/cactus_prop.tscn",
+		"res://scenes/props/rubble_prop.tscn",
+	]:
+		var prop: Node = (load(path) as PackedScene).instantiate()
+		add_child_autofree(prop)
+		assert_not_null(prop)
+

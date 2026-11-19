@@ -21,6 +21,6 @@ telegraph_duration = 0.3
 bounty_reward = 2
 can_change_lanes = false
 sprite_texture = ExtResource("2_tex")
-sprite_scale = Vector2(0.2, 0.2)
+sprite_scale = Vector2(0.1, 0.1)
 loot_table = ExtResource("3_loot")
 

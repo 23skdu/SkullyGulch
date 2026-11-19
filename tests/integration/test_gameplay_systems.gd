@@ -181,7 +181,65 @@ func test_level_two_features_the_ghost_rat_hooch() -> void:
 	assert_true(boss.visible)
 	var director: Node = level_two.get_node("TrailDirector")
 	assert_eq(director.total_screens, 3)
-	assert_eq(director.next_scene_key, StringName("main_menu"))
+	assert_eq(director.next_scene_key, StringName("level_03"))
+
+func test_levels_three_four_five_have_themed_bosses_and_scenery() -> void:
+	var specs: Array[Dictionary] = [
+		{
+			"path": "res://scenes/trail/segments/level_03.tscn",
+			"boss_node": "DepthSorted/Ironjaw",
+			"boss_id": &"boss.ironjaw",
+			"next": &"level_04",
+		},
+		{
+			"path": "res://scenes/trail/segments/level_04.tscn",
+			"boss_node": "DepthSorted/ElVesper",
+			"boss_id": &"boss.el_vesper",
+			"next": &"level_05",
+		},
+		{
+			"path": "res://scenes/trail/segments/level_05.tscn",
+			"boss_node": "DepthSorted/PaleMarshal",
+			"boss_id": &"boss.pale_marshal",
+			"next": &"main_menu",
+		},
+	]
+	for spec: Dictionary in specs:
+		var packed: PackedScene = load(String(spec["path"])) as PackedScene
+		var lvl: Node = packed.instantiate()
+		add_child_autofree(lvl)
+		var boss: Node2D = lvl.get_node(String(spec["boss_node"])) as Node2D
+		assert_not_null(boss)
+		assert_eq(boss.get("boss_id"), spec["boss_id"])
+		assert_false(boss.visible)
+		var director: Node = lvl.get_node("TrailDirector")
+		assert_eq(director.next_scene_key, spec["next"])
+		var scenery: Node = lvl.get_node_or_null("DesertScenery")
+		assert_not_null(scenery)
+		assert_gt(int(scenery.get("prop_count")), 0)
+
+func test_visible_bullet_and_skully_animations() -> void:
+	_make_trail()
+	var shooting: Node2D = trail.get_node("ShootingComponent") as Node2D
+	shooting.fire_hitscan()
+	var bullet: Bullet2D = shooting.get("last_bullet") as Bullet2D
+	assert_not_null(bullet, "firing must spawn a visible Bullet2D projectile")
+	var start_x: float = bullet.global_position.x
+	bullet._process(0.05)
+	assert_gt(bullet.global_position.x, start_x, "bullet must fly forward toward target")
+	var skully: Node2D = trail.get_node("DepthSorted/Skully") as Node2D
+	var anim: SkullyAnimator = skully.get_node("SkullyAnimator") as SkullyAnimator
+	assert_not_null(anim)
+	anim.update_motion(Vector2.ZERO, 0.016)
+	assert_eq(anim.current_anim, &"idle")
+	anim.update_motion(Vector2(200.0, 0.0), 0.016)
+	assert_eq(anim.current_anim, &"walk")
+	EventBus.revolver_fired.emit(5)
+	assert_eq(anim.current_anim, &"shoot")
+	EventBus.revolver_reload_started.emit(1)
+	assert_eq(anim.current_anim, &"reload")
+	EventBus.revolver_reload_finished.emit(1)
+	assert_eq(anim.current_anim, &"idle")
 
 func test_defeating_snek_requests_legal_transition_to_level_two() -> void:
 	watch_signals(SceneDirector)

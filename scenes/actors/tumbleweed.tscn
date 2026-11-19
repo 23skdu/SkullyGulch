@@ -8,5 +8,5 @@ script = ExtResource("1_tumbleweed")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
 texture = ExtResource("2_tex")
-scale = Vector2(0.13, 0.13)
+scale = Vector2(0.065, 0.065)
 

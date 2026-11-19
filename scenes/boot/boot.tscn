@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/boot.gd" id="1_boot"]
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="2_hud"]
@@ -7,22 +7,20 @@
 [ext_resource type="Script" path="res://scripts/ui/touch_controls.gd" id="5_touch"]
 [ext_resource type="Script" path="res://scripts/world/hdr_controller.gd" id="6_hdr"]
 [ext_resource type="Script" path="res://scripts/ui/cylinder_widget.gd" id="7_cylinder"]
+[ext_resource type="Texture2D" path="res://resources/ui/hud_frame_atlas.tres" id="8_frame_atlas"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud"]
-bg_color = Color(0.06, 0.05, 0.06, 0.88)
-border_color = Color(0.72, 0.52, 0.28, 0.85)
-border_width_left = 2
-border_width_right = 2
-border_width_top = 2
-border_width_bottom = 2
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_left = 8
-corner_radius_bottom_right = 8
-content_margin_left = 14.0
-content_margin_right = 14.0
-content_margin_top = 10.0
-content_margin_bottom = 10.0
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_hud"]
+texture = ExtResource("8_frame_atlas")
+texture_margin_left = 24.0
+texture_margin_top = 24.0
+texture_margin_right = 24.0
+texture_margin_bottom = 24.0
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+content_margin_left = 18.0
+content_margin_top = 14.0
+content_margin_right = 18.0
+content_margin_bottom = 14.0
 
 [node name="Main" type="Node"]
 script = ExtResource("1_boot")
@@ -57,7 +55,7 @@ offset_top = 14.0
 offset_right = 470.0
 offset_bottom = 132.0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_hud")
+theme_override_styles/panel = SubResource("StyleBoxTexture_hud")
 
 [node name="Stack" type="VBoxContainer" parent="HUD/TopBar"]
 layout_mode = 2
@@ -135,7 +133,7 @@ offset_left = -190.0
 offset_top = -208.0
 offset_right = 190.0
 offset_bottom = 208.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_hud")
+theme_override_styles/panel = SubResource("StyleBoxTexture_hud")
 
 [node name="Stack" type="VBoxContainer" parent="HUD/PausePanel"]
 layout_mode = 2

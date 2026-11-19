@@ -133,6 +133,76 @@
       "requires_alpha": true,
       "status": "generated",
       "prompt": "Game-ready realistic 2D boss sprite of Hooch, a giant ghost rat haunting a desert frontier town: enormous hunched spectral body, long naked tail, oversized ragged ears, cold glowing green eyes with slit pupils, yellowed teeth, tattered burial shroud hanging from its shoulders, translucent blue-white spectral glow, three-quarter isometric view, neutral looming idle pose, painterly semi-realistic fur and ectoplasm textures with dramatic upper-left lighting, same bone/ochre/rust/charcoal palette as a skeleton sheriff gunslinger, isolated on fully transparent background, no ground, no shadow, no border, no text, no watermark, centered with generous padding, 1024x1024."
+    },
+    {
+      "id": "enemy.brimstone_scorpion",
+      "path": "assets/sprites/enemies/brimstone_scorpion.png",
+      "role": "later_level_monster",
+      "expected_width": 1024,
+      "expected_height": 1024,
+      "requires_alpha": true,
+      "status": "generated",
+      "prompt": "Game-ready realistic 2D enemy sprite of a Brimstone Scorpion, a desert scorpion with charred obsidian chitin and glowing ember stinger, three-quarter isometric view, upper-left key light, transparent background, 1024x1024."
+    },
+    {
+      "id": "enemy.cinder_coyote",
+      "path": "assets/sprites/enemies/cinder_coyote.png",
+      "role": "later_level_monster",
+      "expected_width": 1024,
+      "expected_height": 1024,
+      "requires_alpha": true,
+      "status": "generated",
+      "prompt": "Game-ready realistic 2D enemy sprite of a Cinder Coyote, a lean ash-furred spectral desert coyote with glowing amber eyes, three-quarter isometric view, upper-left key light, transparent background, 1024x1024."
+    },
+    {
+      "id": "enemy.clockwork_bandit",
+      "path": "assets/sprites/enemies/clockwork_bandit.png",
+      "role": "later_level_monster",
+      "expected_width": 1024,
+      "expected_height": 1024,
+      "requires_alpha": true,
+      "status": "generated",
+      "prompt": "Game-ready realistic 2D enemy sprite of a Clockwork Bandit, a brass-and-bone outlaw automaton with exposed cogwheel chest and revolver, three-quarter isometric view, upper-left key light, transparent background, 1024x1024."
+    },
+    {
+      "id": "enemy.ash_revenant",
+      "path": "assets/sprites/enemies/ash_revenant.png",
+      "role": "later_level_monster",
+      "expected_width": 1024,
+      "expected_height": 1024,
+      "requires_alpha": true,
+      "status": "generated",
+      "prompt": "Game-ready realistic 2D enemy sprite of an Ash Revenant, a hooded frontier wraith carrying a spectral green brass lantern, three-quarter isometric view, upper-left key light, transparent background, 1024x1024."
+    },
+    {
+      "id": "boss.ironjaw",
+      "path": "assets/sprites/boss/ironjaw.png",
+      "role": "boss",
+      "expected_width": 1024,
+      "expected_height": 1024,
+      "requires_alpha": true,
+      "status": "generated",
+      "prompt": "Game-ready realistic 2D boss sprite of Ironjaw, a cursed clockwork locomotive steed with glowing furnace ribs, brass smokestack, and iron cowcatcher horns, three-quarter isometric view, upper-left key light, transparent background, 1024x1024."
+    },
+    {
+      "id": "boss.el_vesper",
+      "path": "assets/sprites/boss/el_vesper.png",
+      "role": "boss",
+      "expected_width": 1024,
+      "expected_height": 1024,
+      "requires_alpha": true,
+      "status": "generated",
+      "prompt": "Game-ready realistic 2D boss sprite of El Vesper, a cathedral bell-wraith gunslinger draped in crimson and tarnished brass with dual gilded revolvers, three-quarter isometric view, upper-left key light, transparent background, 1024x1024."
+    },
+    {
+      "id": "boss.pale_marshal",
+      "path": "assets/sprites/boss/pale_marshal.png",
+      "role": "boss",
+      "expected_width": 1024,
+      "expected_height": 1024,
+      "requires_alpha": true,
+      "status": "generated",
+      "prompt": "Game-ready realistic 2D boss sprite of The Pale Marshal, a colossal gilded skeleton warlord in cathedral armor with a giant silver marshal star and wide-brim hat, three-quarter isometric view, upper-left key light, transparent background, 1024x1024."
     }
   ]
 }

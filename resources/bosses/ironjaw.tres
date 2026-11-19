@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="BossData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/boss_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/boss/ironjaw.png" id="2_tex"]
+[ext_resource type="Resource" path="res://resources/loot/boss_drops.tres" id="3_loot"]
+
+[resource]
+script = ExtResource("1_script")
+boss_id = &"boss.ironjaw"
+display_name = "IRONJAW"
+max_health = 32
+armor = 2
+resist_percent = 0.1
+attack_damage = 22
+attack_cooldown = 1.6
+bounty_reward = 150
+reward_level = 4
+next_scene_key = &"level_04"
+sprite_texture = ExtResource("2_tex")
+sprite_scale = Vector2(0.28, 0.28)
+loot_table = ExtResource("3_loot")

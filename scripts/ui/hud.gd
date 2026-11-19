@@ -147,7 +147,17 @@ func _on_screen_cleared(cleared: int, total: int) -> void:
 
 func _on_level_changed(level: int) -> void:
 	_total_screens = TrailProgress.screens_for_level(level)
-	_boss_state = "HOOCH AWAITS" if level >= 2 else "SNEK AWAITS"
+	match level:
+		1:
+			_boss_state = "SNEK AWAITS"
+		2:
+			_boss_state = "HOOCH AWAITS"
+		3:
+			_boss_state = "IRONJAW AWAITS"
+		4:
+			_boss_state = "EL VESPER AWAITS"
+		_:
+			_boss_state = "PALE MARSHAL AWAITS"
 	_refresh()
 
 func _on_boss_ready() -> void:

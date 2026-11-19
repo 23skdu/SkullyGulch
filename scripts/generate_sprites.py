@@ -957,6 +957,151 @@ def draw_aboot_boot(c: Canvas, seed: int) -> None:
                alpha=110, shade=None)
 
 
+def draw_brimstone_scorpion(c: Canvas, seed: int) -> None:
+    """Ember-shelled desert scorpion with curved glowing stinger tail."""
+    c.ellipse(500, 620, 178, 92, CHARCOAL, shade=dark_shade)
+    c.ellipse(500, 608, 152, 72, RUST, shade=bright_shade)
+    # Segmented tail arching up with ember stinger
+    tail = [(340, 580), (260, 460), (290, 310), (420, 220), (540, 240)]
+    for i in range(len(tail) - 1):
+        c.line(tail[i][0], tail[i][1], tail[i + 1][0], tail[i + 1][1], 56 - i * 8, CHARCOAL, shade=dark_shade)
+        c.ellipse(tail[i][0], tail[i][1], 32 - i * 4, 24 - i * 3, RUST, shade=bright_shade)
+    c.ellipse(558, 252, 26, 18, (255, 168, 52), shade=bright_shade)
+    # Front pincers & legs
+    c.line(620, 590, 760, 500, 32, CHARCOAL, shade=dark_shade)
+    c.ellipse(790, 480, 52, 34, RUST, shade=bright_shade)
+    c.line(620, 650, 770, 690, 30, CHARCOAL, shade=dark_shade)
+    c.ellipse(800, 700, 48, 30, RUST, shade=bright_shade)
+    for i in range(4):
+        lx = 410 + i * 52
+        c.line(lx, 680, lx - 28, 790, 18, CHARCOAL, shade=dark_shade)
+
+
+def draw_cinder_coyote(c: Canvas, seed: int) -> None:
+    """Ash-furred spectral coyote with smoldering amber eyes."""
+    c.ellipse(510, 590, 210, 96, CHARCOAL, shade=dark_shade)
+    c.ellipse(520, 576, 182, 74, (96, 86, 82), shade=light_shade)
+    # Head, pointed ears, snout
+    c.ellipse(710, 460, 86, 70, (82, 74, 72), shade=bright_shade)
+    c.fill_polygon([(666, 404), (692, 290), (734, 404)], CHARCOAL, shade=dark_shade)
+    c.fill_polygon([(728, 404), (766, 300), (788, 412)], CHARCOAL, shade=dark_shade)
+    c.fill_polygon([(756, 456), (868, 488), (760, 520)], (96, 86, 82), shade=bright_shade)
+    c.ellipse(748, 452, 16, 11, (255, 152, 42), shade=bright_shade)
+    # Four lean legs & smoky tail
+    for lx in (380, 450, 580, 648):
+        c.line(lx, 650, lx + (18 if lx > 500 else -18), 840, 28, CHARCOAL, shade=dark_shade)
+    c.line(316, 566, 194, 490, 42, (112, 98, 92), shade=light_shade)
+
+
+def draw_clockwork_bandit(c: Canvas, seed: int) -> None:
+    """Brass-and-bone outlaw automaton with cogwheel chest and twin irons."""
+    # Legs
+    c.line(450, 620, 420, 860, 44, CHARCOAL, shade=dark_shade)
+    c.line(574, 620, 604, 860, 44, CHARCOAL, shade=dark_shade)
+    # Brass-armored torso & duster
+    c.rect(404, 380, 216, 260, LEATHER_DARK, shade=dark_shade)
+    c.rect(428, 402, 168, 180, BRASS, shade=bright_shade)
+    c.star(512, 492, 62, 34, 8, CHARCOAL, shade=dark_shade)
+    c.ellipse(512, 492, 22, 22, RUST, shade=bright_shade)
+    # Skull-visor head + bowler/bandit hat
+    c.ellipse(512, 300, 74, 78, BONE, shade=bright_shade)
+    c.rect(456, 284, 112, 26, CHARCOAL, shade=None)
+    c.ellipse(486, 297, 12, 8, (255, 116, 42), shade=None)
+    c.ellipse(538, 297, 12, 8, (255, 116, 42), shade=None)
+    c.ellipse(512, 232, 142, 28, CHARCOAL, shade=dark_shade)
+    c.rect(442, 150, 140, 82, CHARCOAL, shade=dark_shade)
+    # Outstretched arms with pistols
+    c.line(600, 440, 760, 430, 34, BRASS, shade=bright_shade)
+    c.rect(748, 412, 96, 24, SILVER, shade=bright_shade)
+
+
+def draw_ash_revenant(c: Canvas, seed: int) -> None:
+    """Hooded frontier wraith carrying a pale green ghost lantern."""
+    # Tattered floating cloak
+    c.fill_polygon(
+        [(512, 180), (670, 340), (710, 820), (590, 760), (512, 860), (430, 760), (314, 820), (354, 340)],
+        CHARCOAL,
+        shade=dark_shade,
+    )
+    c.fill_polygon([(512, 220), (610, 360), (620, 720), (404, 720), (414, 360)], (64, 62, 74), shade=light_shade)
+    # Hollow hood & glowing eyes
+    c.ellipse(512, 292, 72, 78, VOID, shade=None)
+    c.ellipse(486, 292, 14, 10, (132, 244, 182), shade=None)
+    c.ellipse(538, 292, 14, 10, (132, 244, 182), shade=None)
+    # Brass lantern glowing spectral green
+    c.line(610, 450, 740, 490, 26, CHARCOAL, shade=dark_shade)
+    c.ellipse(760, 560, 74, 74, (124, 242, 178), alpha=96, shade=None)
+    c.rect(728, 514, 64, 92, BRASS, shade=bright_shade)
+    c.ellipse(760, 560, 24, 30, (190, 255, 220), shade=None)
+
+
+def draw_ironjaw(c: Canvas, seed: int) -> None:
+    """Level 3 Boss: Cursed clockwork locomotive steed with furnace ribs."""
+    # Heavy boiler body
+    c.ellipse(490, 540, 290, 170, CHARCOAL, shade=dark_shade)
+    c.rect(240, 410, 480, 230, (62, 56, 58), shade=dark_shade)
+    c.rect(260, 430, 440, 40, BRASS, shade=bright_shade)
+    # Glowing furnace grate
+    c.rect(350, 510, 240, 88, (242, 128, 38), shade=bright_shade)
+    for gx in range(370, 590, 32):
+        c.line(gx, 506, gx, 604, 10, CHARCOAL, shade=None)
+    # Iron bull-head cowcatcher & smokestack
+    c.rect(580, 210, 96, 210, CHARCOAL, shade=dark_shade)
+    c.rect(562, 196, 132, 34, BRASS, shade=bright_shade)
+    c.fill_polygon([(700, 420), (880, 510), (840, 680), (690, 640)], SILVER, shade=bright_shade)
+    c.ellipse(772, 504, 24, 18, (255, 184, 52), shade=None)
+    # Giant spoked iron wheels
+    for wx in (330, 550, 730):
+        c.ellipse(wx, 748, 86, 86, CHARCOAL, shade=dark_shade)
+        c.ellipse(wx, 748, 62, 62, RUST, shade=bright_shade)
+        c.ellipse(wx, 748, 22, 22, BRASS, shade=bright_shade)
+
+
+def draw_el_vesper(c: Canvas, seed: int) -> None:
+    """Level 4 Boss: Cathedral Bell-Wraith Gunslinger draped in crimson & brass."""
+    # Great cathedral bell silhouette as mantle
+    c.fill_polygon(
+        [(512, 150), (680, 260), (770, 780), (254, 780), (344, 260)],
+        (78, 26, 28),
+        shade=dark_shade,
+    )
+    c.fill_polygon([(512, 220), (630, 320), (680, 740), (344, 740), (394, 320)], BRASS, alpha=165, shade=bright_shade)
+    # Crowned skull head
+    c.ellipse(512, 290, 88, 92, BONE, shade=bright_shade)
+    c.star(512, 190, 76, 36, 7, BRASS, shade=bright_shade)
+    c.ellipse(478, 288, 18, 14, (255, 84, 48), shade=None)
+    c.ellipse(546, 288, 18, 14, (255, 84, 48), shade=None)
+    # Dual gilded revolvers
+    c.line(330, 480, 170, 440, 38, BRASS, shade=bright_shade)
+    c.line(694, 480, 854, 440, 38, BRASS, shade=bright_shade)
+    c.ellipse(512, 810, 62, 42, BRASS, shade=bright_shade)
+
+
+def draw_pale_marshal(c: Canvas, seed: int) -> None:
+    """Level 5 Finale Boss: Colossal gilded skeleton warlord in cathedral armor."""
+    # Sweeping pale cape & armored pauldrons
+    c.fill_polygon(
+        [(512, 220), (790, 340), (860, 880), (164, 880), (234, 340)],
+        (46, 40, 48),
+        shade=dark_shade,
+    )
+    c.rect(340, 330, 344, 390, BONE_DARK, shade=dark_shade)
+    c.ellipse(340, 360, 96, 68, BRASS, shade=bright_shade)
+    c.ellipse(684, 360, 96, 68, BRASS, shade=bright_shade)
+    # Giant silver-and-gold marshal star on breastplate
+    c.star(512, 490, 108, 46, 6, SILVER, shade=bright_shade)
+    c.ellipse(512, 490, 32, 32, BRASS, shade=bright_shade)
+    # Towering skull & grand marshal hat
+    c.ellipse(512, 240, 92, 98, BONE, shade=bright_shade)
+    c.ellipse(474, 236, 20, 16, VOID, shade=None)
+    c.ellipse(550, 236, 20, 16, VOID, shade=None)
+    c.ellipse(474, 236, 8, 8, (168, 244, 255), shade=None)
+    c.ellipse(550, 236, 8, 8, (168, 244, 255), shade=None)
+    c.ellipse(512, 162, 210, 36, CHARCOAL, shade=dark_shade)
+    c.rect(412, 74, 200, 92, CHARCOAL, shade=dark_shade)
+    c.rect(412, 134, 200, 20, BRASS, shade=bright_shade)
+
+
 RENDERERS: dict[str, Callable[[Canvas, int], None]] = {
     "player.skully": draw_skully,
     "sidekick.macaroni": draw_macaroni,
@@ -969,8 +1114,15 @@ RENDERERS: dict[str, Callable[[Canvas, int], None]] = {
     "enemy.grave_hound": draw_grave_hound,
     "enemy.cactus_goolem": draw_cactus_goolem,
     "enemy.gilded_vulture": draw_gilded_vulture,
+    "enemy.brimstone_scorpion": draw_brimstone_scorpion,
+    "enemy.cinder_coyote": draw_cinder_coyote,
+    "enemy.clockwork_bandit": draw_clockwork_bandit,
+    "enemy.ash_revenant": draw_ash_revenant,
     "boss.snek": draw_snek,
     "boss.hooch": draw_hooch,
+    "boss.ironjaw": draw_ironjaw,
+    "boss.el_vesper": draw_el_vesper,
+    "boss.pale_marshal": draw_pale_marshal,
 }
 
 

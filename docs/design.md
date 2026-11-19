@@ -12,7 +12,10 @@
 **Weather:** Rain, lightning, and desert heat are seeded from the current day phase  
 **Main menu:** Sunset desert title screen with Game Keys, Story, Aboot/GitHub, and Exit  
 **Level 1 finale:** Five cleared screens open the gate to **Snek**, a giant desert serpent  
-**Level 2 finale:** Three cleared screens open the gate to **Hooch**, a giant ghost rat
+**Level 2 finale:** Three cleared screens open the gate to **Hooch**, a giant ghost rat  
+**Level 3 finale:** Three cleared screens across Iron Mesa open the gate to **Ironjaw**, a cursed clockwork locomotive steed  
+**Level 4 finale:** Three cleared screens across Brimstone Canyon open the gate to **El Vesper**, a cathedral bell-wraith gunslinger  
+**Level 5 finale:** Three cleared screens across the Cathedral of Dust open the gate to **The Pale Marshal**, a gilded skeleton warlord
 
 ---
 
@@ -287,11 +290,13 @@ stateDiagram-v2
 
 ### 5.1 The crawl lens (2D)
 
-- Each playable scene (`trail_01.tscn`, `level_02.tscn`) is one long road built from five or three viewport-wide screens (1280 px each) with three depth lanes separated by 96 px on Y. `Road` draws the hard-packed center strip and dashed track marks procedurally.
-- `Player2D` is a `CharacterBody2D` with a capsule hitbox. Horizontal input moves along X; `lane_up`/`lane_down` tween between discrete lane Y targets.
+- Each playable level (`trail_01.tscn`, `level_02.tscn`..`level_05.tscn`) is an open desert stretch built from five (Level 1) or three (Levels 2–5) viewport-wide screens (1280 px each) with three depth lanes separated by 96 px on Y. All world sprites are authored at **half-scale** so the right-to-left desert vista feels wide and uncluttered.
+- `Road` draws a **winding hard-packed stagecoach road** (`road_y_at(x)`) meandering gently through the scene with dusty shoulders, wagon ruts, and curved center dashes.
+- `DesertScenery` scatters sparse, uncluttered Western landmarks well outside the road margins: **saguaro cacti**, sun-bleached **bison skulls**, and rare **wreckages of old stagecoaches**, complemented by rolling **tumbleweeds**.
+- `Player2D` is a `CharacterBody2D` driven by `SkullyAnimator` (`assets/sprites/characters/skully_gulch_sheet.png`, 4×4 sprite sheet), showing distinct **idle** (standing still), **walk** (striding), **shoot** (quick-draw + muzzle flash + recoil), and **reload** (open cylinder + brass cartridges) animations.
 - `Camera2D` follows X with smoothing; Y is clamped to the current lane band so the view never bobs vertically during lane changes.
-- Isometric readability comes from art direction, not from a rotated camera: sprites are painted in three-quarter view, props use diagonal base shadows, and `y_sort_enabled` on the shared `DepthSorted` parent handles occlusion. Every actor also refreshes `z_index = DepthSort.z_index_for_y(global_position.y)` each physics tick, so YSort, manual z-order, and hit tests all agree. Only actors in the same or adjacent lanes can interact (`DepthSort.can_interact_lanes()`), which keeps a sprite that *looks* behind another from hitting through it.
-- Level 1 wandering monsters are small desert rodents (`enemy.sand_rat`) and hatchling Sneks (`enemy.sneklet`); `Wanderer` gives each a seeded sine patrol in one lane. Sneklets on later screens start invisible and only wake when Skully reaches their authored `activation_x`. Level 2 substitutes Grave Hounds and Cactus Golems. Larger monsters in the manifest are reserved for later levels.
+- Isometric readability comes from art direction, not from a rotated camera: sprites are painted in three-quarter view, props use diagonal base shadows (`BaseShadow`), and `y_sort_enabled` on the shared `DepthSorted` parent handles occlusion. Every actor also refreshes `z_index = DepthSort.z_index_for_y(global_position.y)` each physics tick, so YSort, manual z-order, and hit tests all agree. Only actors in the same or adjacent lanes can interact (`DepthSort.can_interact_lanes()`), which keeps a sprite that *looks* behind another from hitting through it.
+- Each level features its own themed wandering monsters and boss: Level 1 (Sand Rats + Sneklets → **Snek**), Level 2 (Grave Hounds + Cactus Golems → **Hooch**), Level 3 (Dust Devils + Gilded Vultures → **Ironjaw**), Level 4 (Brimstone Scorpions + Cinder Coyotes → **El Vesper**), and Level 5 (Clockwork Bandits + Ash Revenants → **The Pale Marshal**).
 - Harmless tumbleweeds (`environment.tumbleweed`) roll across the view on deterministic wrap/spin/bob rules. They have no hurtbox, hitbox, or damage path — they only pass in front of or behind actors according to their Y.
 - Macaroni follows Skully's rightward progress: seeded targets land near and slightly ahead of him, stay inside the visible band and within the three lanes, and `EventBus.macaroni_meowed` plays the recorded audio one-shot on a 7–11 second seeded cadence.
 
@@ -349,9 +354,9 @@ Each monster's `StateMachine` is a `Node` with `State` resources. States are sma
 - Level 2: three screens (to x = 3840), then Hooch at x = 4100 becomes shootable.
 - Until all screens are cleared, `TrailDirector` clamps the rider to the gate so the boss cannot be skipped. `TrailProgress` owns the pure screen math; the scene only supplies node paths and authored counts.
 
-### 5.6 Hitscan shooting
+### 5.6 Bullet flight & shooting
 
-`ShootingComponent` listens to `EventBus.revolver_fired` and resolves a forward-only hitscan against nodes in the `shootable` group. It picks the nearest target ahead of Skully, rejects targets in non-adjacent lanes via `DepthSort.can_interact_lanes()`, calls `apply_damage(damage)`, and draws a short tracer. The revolver still owns chamber count, cadence, and reserve ammo; this component only turns a fired event into a hit and a visible line.
+`ShootingComponent` listens to `EventBus.revolver_fired`, resolves the nearest lane-reachable target ahead of Skully via 2D physics raycasting + `DamageMath.resolve()`, and spawns a visible `Bullet2D` projectile that streaks across the screen at high speed from Skully's revolver barrel to the target with a glowing brass slug, hot-core trail, and impact spark burst. The revolver still owns chamber count, cadence, and reserve ammo.
 
 ### 5.7 Weapon tiers (pistol → rifle → Gatling)
 
@@ -442,13 +447,19 @@ Art direction note: "realistic" here means believable materials, anatomy, and we
 | Boss | Scene | Position | HP | Reward level | Next scene |
 | --- | --- | --- | --- | --- | --- |
 | Snek (`boss.snek`) | `trail_01.tscn` | x = 6680 | 16 | 2 | `level_02` |
-| Hooch (`boss.hooch`) | `level_02.tscn` | x = 4100 | 24 | 3 | `main_menu` |
+| Hooch (`boss.hooch`) | `level_02.tscn` | x = 4100 | 24 | 3 | `level_03` |
+| Ironjaw (`boss.ironjaw`) | `level_03.tscn` | x = 4100 | 32 | 4 | `level_04` |
+| El Vesper (`boss.el_vesper`) | `level_04.tscn` | x = 4100 | 40 | 5 | `level_05` |
+| The Pale Marshal (`boss.pale_marshal`) | `level_05.tscn` | x = 4100 | 52 | 6 | `main_menu` |
 
-`tests/integration/test_gameplay_systems.gd` asserts that five cleared screens reveal Snek, that Hooch starts hidden and can be revealed, and that each boss carries the right reward and destination.
+`tests/integration/test_gameplay_systems.gd` asserts that five cleared screens reveal Snek, that every level boss starts hidden and can be revealed, and that each boss carries the right reward and destination.
 
-### 6.5 Level 2: the Hooch road
+### 6.5 Levels 2–5: the Frontier Gauntlet
 
-`level_02.tscn` is a shorter three-screen road. Entering it sets `GameState.level = 2`, which unlocks the repeater rifle immediately; clearing two of its three screens unlocks the Gatling. Its enemies are Grave Hounds and Cactus Golems, and the giant ghost rat Hooch waits behind the x = 3840 gate. Defeating Hooch advances to level 3 and returns to the main menu, ending the run.
+- **Level 2 (`level_02.tscn` — The Hooch Road):** 3 screens of Grave Hounds and Cactus Golems; unlocks the Repeater Rifle on entry and the Gatling after two cleared screens; ends with **Hooch** (`boss.hooch`) → `level_03`.
+- **Level 3 (`level_03.tscn` — Iron Mesa):** 3 screens of Dust Devils and Gilded Vultures; ends with **Ironjaw** (`boss.ironjaw`, cursed clockwork locomotive steed) → `level_04`.
+- **Level 4 (`level_04.tscn` — Brimstone Canyon):** 3 screens of Brimstone Scorpions and Cinder Coyotes; ends with **El Vesper** (`boss.el_vesper`, cathedral bell-wraith gunslinger) → `level_05`.
+- **Level 5 (`level_05.tscn` — Cathedral of Dust):** 3 screens of Clockwork Bandits and Ash Revenants; ends with **The Pale Marshal** (`boss.pale_marshal`, gilded skeleton warlord) → returns to `main_menu`, completing the campaign.
 
 Interiors (`mine_shaft.tscn`, `mission_house.tscn`, `snek_lair.tscn`) and later trail segments remain routed placeholders for future content; the shipped two-level loop is entirely 2D.
 

@@ -17,6 +17,6 @@ bounty_reward = 100
 reward_level = 3
 next_scene_key = &"main_menu"
 sprite_texture = ExtResource("2_tex")
-sprite_scale = Vector2(0.56, 0.56)
+sprite_scale = Vector2(0.28, 0.28)
 loot_table = ExtResource("3_loot")
 

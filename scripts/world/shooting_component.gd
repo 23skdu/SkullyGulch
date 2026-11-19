@@ -12,10 +12,12 @@ signal target_hit(target: Node2D, damage: int)
 @export var range: float = 900.0
 @export var damage: int = 4
 @export var stance_multiplier: float = 1.0
+@export var bullet_speed: float = 1650.0
 @export var tracer_lifetime: float = 0.09
 
 var shots_fired: int = 0
 var hits_landed: int = 0
+var last_bullet: Bullet2D = null
 
 var _shooter: Node2D = null
 var _target_parent: Node = null
@@ -58,10 +60,17 @@ func fire_hitscan() -> void:
 			target.call("apply_damage", resolved)
 			hits_landed += 1
 			target_hit.emit(target, resolved)
-	_tracer_from = from
+	_tracer_from = from + Vector2(22.0, -6.0)
 	_tracer_to = to
 	_tracer_timer = tracer_lifetime
+	_spawn_bullet(_tracer_from, _tracer_to)
 	queue_redraw()
+
+func _spawn_bullet(from: Vector2, to: Vector2) -> void:
+	var bullet := Bullet2D.new()
+	add_child(bullet)
+	bullet.launch(from, to, bullet_speed)
+	last_bullet = bullet
 
 func _find_target_physics(from: Vector2) -> Node2D:
 	var world: World2D = get_world_2d()

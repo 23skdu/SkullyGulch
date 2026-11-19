@@ -1,4 +1,4 @@
-[gd_scene load_steps=23 format=3]
+[gd_scene load_steps=24 format=3]
 
 [ext_resource type="Script" path="res://scripts/actors/player_2d.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/actors/macaroni.gd" id="2_mac"]
@@ -20,6 +20,7 @@
 [ext_resource type="Script" path="res://scripts/world/trail_director.gd" id="18_director"]
 [ext_resource type="Script" path="res://scripts/actors/boss.gd" id="19_boss"]
 [ext_resource type="Texture2D" path="res://assets/sprites/boss/hooch.png" id="20_hooch"]
+[ext_resource type="Script" path="res://scripts/world/desert_scenery.gd" id="21_scenery"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_skully"]
 size = Vector2(52, 96)
@@ -59,6 +60,12 @@ length = 4800.0
 center_y = 96.0
 width = 268.0
 
+[node name="DesertScenery" type="Node2D" parent="."]
+script = ExtResource("21_scenery")
+road_path = NodePath("../Road")
+length = 4800.0
+seed_value = 1882
+
 [node name="DepthSorted" type="Node2D" parent="."]
 y_sort_enabled = true
 
@@ -71,7 +78,7 @@ script = ExtResource("1_player")
 
 [node name="Sprite2D" type="Sprite2D" parent="DepthSorted/Skully"]
 texture = ExtResource("6_skully")
-scale = Vector2(0.32, 0.32)
+scale = Vector2(0.16, 0.16)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="DepthSorted/Skully"]
 shape = SubResource("RectangleShape2D_skully")
@@ -88,7 +95,7 @@ script = ExtResource("2_mac")
 
 [node name="Sprite2D" type="Sprite2D" parent="DepthSorted/Macaroni"]
 texture = ExtResource("7_mac")
-scale = Vector2(0.24, 0.24)
+scale = Vector2(0.12, 0.12)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="DepthSorted/Macaroni"]
 shape = SubResource("RectangleShape2D_mac")
@@ -109,7 +116,7 @@ seed_value = 71
 
 [node name="Sprite2D" type="Sprite2D" parent="DepthSorted/GraveHoundA"]
 texture = ExtResource("8_hound")
-scale = Vector2(0.22, 0.22)
+scale = Vector2(0.11, 0.11)
 
 [node name="CactusGolemB" type="Node2D" parent="DepthSorted"]
 position = Vector2(980, 0)
@@ -122,7 +129,7 @@ seed_value = 73
 
 [node name="Sprite2D" type="Sprite2D" parent="DepthSorted/CactusGolemB"]
 texture = ExtResource("9_goolem")
-scale = Vector2(0.24, 0.24)
+scale = Vector2(0.12, 0.12)
 
 [node name="GraveHoundC" type="Node2D" parent="DepthSorted"]
 position = Vector2(1900, 192)
@@ -136,7 +143,7 @@ seed_value = 79
 
 [node name="Sprite2D" type="Sprite2D" parent="DepthSorted/GraveHoundC"]
 texture = ExtResource("8_hound")
-scale = Vector2(0.22, 0.22)
+scale = Vector2(0.11, 0.11)
 
 [node name="CactusGolemD" type="Node2D" parent="DepthSorted"]
 position = Vector2(2300, 96)
@@ -150,7 +157,7 @@ seed_value = 83
 
 [node name="Sprite2D" type="Sprite2D" parent="DepthSorted/CactusGolemD"]
 texture = ExtResource("9_goolem")
-scale = Vector2(0.24, 0.24)
+scale = Vector2(0.12, 0.12)
 
 [node name="GraveHoundE" type="Node2D" parent="DepthSorted"]
 position = Vector2(3100, 0)
@@ -164,7 +171,7 @@ seed_value = 89
 
 [node name="Sprite2D" type="Sprite2D" parent="DepthSorted/GraveHoundE"]
 texture = ExtResource("8_hound")
-scale = Vector2(0.22, 0.22)
+scale = Vector2(0.11, 0.11)
 
 [node name="CactusGolemF" type="Node2D" parent="DepthSorted"]
 position = Vector2(3500, 192)
@@ -178,7 +185,7 @@ seed_value = 97
 
 [node name="Sprite2D" type="Sprite2D" parent="DepthSorted/CactusGolemF"]
 texture = ExtResource("9_goolem")
-scale = Vector2(0.24, 0.24)
+scale = Vector2(0.12, 0.12)
 
 [node name="Hooch" type="Node2D" parent="DepthSorted"]
 position = Vector2(4100, 192)
@@ -190,7 +197,7 @@ reward_level = 3
 
 [node name="Sprite2D" type="Sprite2D" parent="DepthSorted/Hooch"]
 texture = ExtResource("20_hooch")
-scale = Vector2(0.56, 0.56)
+scale = Vector2(0.28, 0.28)
 
 [node name="TumbleweedA" type="Node2D" parent="DepthSorted"]
 position = Vector2(-48, 168)
@@ -202,7 +209,7 @@ seed_value = 13
 
 [node name="Sprite2D" type="Sprite2D" parent="DepthSorted/TumbleweedA"]
 texture = ExtResource("10_tumbleweed")
-scale = Vector2(0.13, 0.13)
+scale = Vector2(0.065, 0.065)
 
 [node name="Camera2D" type="Camera2D" parent="."]
 position = Vector2(640, 96)
@@ -225,4 +232,4 @@ boss_path = NodePath("../DepthSorted/Hooch")
 enemy_parent_path = NodePath("../DepthSorted")
 total_screens = 3
 gate_x = 3840.0
-next_scene_key = "main_menu"
+next_scene_key = "level_03"

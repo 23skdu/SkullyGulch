@@ -194,7 +194,7 @@ Each phase ends with a green `make check` (0 orphans, 100% core unit coverage, a
 
 - [x] **HUD Feedback with Godot 4.7 `Control.offset_transform_*`**:
   - Added `HealthLabel`, `BountyLabel`, `BossHealthBar`, and `CylinderWidget` (6-chamber cylinder + reload arc) to `boot.tscn`, animated via `Control.offset_transform_enabled` / `offset_transform_scale`.
-- [ ] **Visual `AtlasTexture` UI Framing**: replace `StyleBoxFlat` borders with hand-painted tiled `AtlasTexture` brass/wood nine-patch frames during the Phase 6 art pass.
+- [x] **Visual `AtlasTexture` UI Framing**: generated Gothic brass-and-wood nine-patch atlas (`assets/sprites/ui/hud_frame_atlas.png` + `resources/ui/hud_frame_atlas.tres`) with Godot 4.7 `AtlasTexture` `StyleBoxTexture` tiling wired into `boot.tscn` (`TopBar`, `PausePanel`) and `main_menu.tscn` (`InfoPanel`).
 - [x] **Screen-Reader Accessibility & Focus Polish**:
   - Configured Godot 4.7 `accessibility_name` landmarks across `MainMenu`, `InfoPanel`, `HUD`, `PausePanel`, and `TouchControls`, plus initial focus grab on Play.
 - [x] **`InputRouter` (`InputEvent.device`) & Godot 4.7 `VirtualJoystick`**:
@@ -228,10 +228,9 @@ Each phase ends with a green `make check` (0 orphans, 100% core unit coverage, a
 
 - [x] **Diagonal Isometric Base Shadows**: implemented `BaseShadow` (`scripts/world/base_shadow.gd`) mounted on `scenes/actors/skully.tscn`.
 - [x] **Web Export Smoke Verification**: added `scripts/check_web_export.py` (`make smoke-web`, unit-tested in `tests/python/test_check_web_export.py`) wired into `.github/workflows/publish-web.yml` to verify `gl_compatibility` SDR config and `coi-serviceworker.js` injection.
-- [ ] **Art & Animation Final Pass**:
-  - Replace `"status": "generated"` stand-ins in `assets/sprites/manifest.json` with hand-painted sprite sheets (`AtlasTexture` + `AnimatedSprite2D` + `AnimationTree`) and 2D **Scene Paint Mode** (`B` shortcut) static prop dressing.
-- [ ] **Release Packaging**:
-  - Install `gdtoolkit` in CI for strict `gdlint` enforcement and run `make build-all` (`Web`, `Linux`, `Windows Desktop`, `macOS`).
+- [x] **Animation Rig & Static Props**: added `SpriteAnimator` (`scripts/actors/sprite_animator.gd`) and Scene Paint Mode prop prefabs (`scenes/props/cactus_prop.tscn`, `scenes/props/rubble_prop.tscn`) with `BaseShadow`.
+- [x] **Release Packaging**: verified `make build-all` across all 4 targets (`Web`, `Linux`, `Windows Desktop`, `macOS`), published GitHub Release `v0.1.0`, and enabled `markdownlint-cli` in `.github/workflows/publish-web.yml`.
+- [ ] **Optional Hand-Painted Art Pass**: replace `"status": "generated"` stand-ins in `assets/sprites/manifest.json` with hand-painted Aseprite multi-frame sprite sheets when final art is commissioned.
 
 **Exit Criteria:** All 4 export presets build cleanly; CI enforces lint, deadcode, assets, 100% core coverage, Python tests, and orphan-free GUT suites; `docs/design.md` and shipped build are in 1:1 parity.
 

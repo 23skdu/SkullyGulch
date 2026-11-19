@@ -1,4 +1,4 @@
-[gd_scene load_steps=23 format=3]
+[gd_scene load_steps=24 format=3]
 
 [ext_resource type="Script" path="res://scripts/actors/player_2d.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/actors/macaroni.gd" id="2_mac"]
@@ -20,6 +20,7 @@
 [ext_resource type="Script" path="res://scripts/world/weapon_upgrade_controller.gd" id="18_upgrades"]
 [ext_resource type="Script" path="res://scripts/world/trail_director.gd" id="19_director"]
 [ext_resource type="Script" path="res://scripts/actors/boss.gd" id="20_boss"]
+[ext_resource type="Script" path="res://scripts/world/desert_scenery.gd" id="21_scenery"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_skully"]
 size = Vector2(52, 96)
@@ -59,6 +60,12 @@ length = 7600.0
 center_y = 96.0
 width = 268.0
 
+[node name="DesertScenery" type="Node2D" parent="."]
+script = ExtResource("21_scenery")
+road_path = NodePath("../Road")
+length = 7600.0
+seed_value = 1881
+
 [node name="Ground" type="Node2D" parent="."]
 
 [node name="DepthSorted" type="Node2D" parent="."]
@@ -73,7 +80,7 @@ script = ExtResource("1_player")
 
 [node name="Sprite2D" type="Sprite2D" parent="DepthSorted/Skully"]
 texture = ExtResource("6_skully")
-scale = Vector2(0.32, 0.32)
+scale = Vector2(0.16, 0.16)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="DepthSorted/Skully"]
 shape = SubResource("RectangleShape2D_skully")
@@ -90,7 +97,7 @@ script = ExtResource("2_mac")
 
 [node name="Sprite2D" type="Sprite2D" parent="DepthSorted/Macaroni"]
 texture = ExtResource("7_mac")
-scale = Vector2(0.24, 0.24)
+scale = Vector2(0.12, 0.12)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="DepthSorted/Macaroni"]
 shape = SubResource("RectangleShape2D_mac")
@@ -111,7 +118,7 @@ seed_value = 11
 
 [node name="Sprite2D" type="Sprite2D" parent="DepthSorted/SandRatA"]
 texture = ExtResource("8_rat")
-scale = Vector2(0.2, 0.2)
+scale = Vector2(0.1, 0.1)
 
 [node name="SandRatB" type="Node2D" parent="DepthSorted"]
 position = Vector2(840, 0)
@@ -124,7 +131,7 @@ seed_value = 19
 
 [node name="Sprite2D" type="Sprite2D" parent="DepthSorted/SandRatB"]
 texture = ExtResource("8_rat")
-scale = Vector2(0.2, 0.2)
+scale = Vector2(0.1, 0.1)
 
 [node name="SnekletA" type="Node2D" parent="DepthSorted"]
 position = Vector2(1680, 192)
@@ -138,7 +145,7 @@ seed_value = 23
 
 [node name="Sprite2D" type="Sprite2D" parent="DepthSorted/SnekletA"]
 texture = ExtResource("9_sneklet")
-scale = Vector2(0.26, 0.26)
+scale = Vector2(0.13, 0.13)
 
 [node name="SandRatC" type="Node2D" parent="DepthSorted"]
 position = Vector2(2050, 96)
@@ -152,7 +159,7 @@ seed_value = 37
 
 [node name="Sprite2D" type="Sprite2D" parent="DepthSorted/SandRatC"]
 texture = ExtResource("8_rat")
-scale = Vector2(0.2, 0.2)
+scale = Vector2(0.1, 0.1)
 
 [node name="SnekletB" type="Node2D" parent="DepthSorted"]
 position = Vector2(2920, 96)
@@ -166,7 +173,7 @@ seed_value = 41
 
 [node name="Sprite2D" type="Sprite2D" parent="DepthSorted/SnekletB"]
 texture = ExtResource("9_sneklet")
-scale = Vector2(0.26, 0.26)
+scale = Vector2(0.13, 0.13)
 
 [node name="SandRatD" type="Node2D" parent="DepthSorted"]
 position = Vector2(3320, 192)
@@ -180,7 +187,7 @@ seed_value = 43
 
 [node name="Sprite2D" type="Sprite2D" parent="DepthSorted/SandRatD"]
 texture = ExtResource("8_rat")
-scale = Vector2(0.2, 0.2)
+scale = Vector2(0.1, 0.1)
 
 [node name="SnekletC" type="Node2D" parent="DepthSorted"]
 position = Vector2(4180, 0)
@@ -194,7 +201,7 @@ seed_value = 53
 
 [node name="Sprite2D" type="Sprite2D" parent="DepthSorted/SnekletC"]
 texture = ExtResource("9_sneklet")
-scale = Vector2(0.26, 0.26)
+scale = Vector2(0.13, 0.13)
 
 [node name="SandRatE" type="Node2D" parent="DepthSorted"]
 position = Vector2(4550, 96)
@@ -208,7 +215,7 @@ seed_value = 59
 
 [node name="Sprite2D" type="Sprite2D" parent="DepthSorted/SandRatE"]
 texture = ExtResource("8_rat")
-scale = Vector2(0.2, 0.2)
+scale = Vector2(0.1, 0.1)
 
 [node name="SnekletD" type="Node2D" parent="DepthSorted"]
 position = Vector2(5480, 192)
@@ -222,7 +229,7 @@ seed_value = 61
 
 [node name="Sprite2D" type="Sprite2D" parent="DepthSorted/SnekletD"]
 texture = ExtResource("9_sneklet")
-scale = Vector2(0.26, 0.26)
+scale = Vector2(0.13, 0.13)
 
 [node name="SandRatF" type="Node2D" parent="DepthSorted"]
 position = Vector2(5860, 96)
@@ -236,7 +243,7 @@ seed_value = 67
 
 [node name="Sprite2D" type="Sprite2D" parent="DepthSorted/SandRatF"]
 texture = ExtResource("8_rat")
-scale = Vector2(0.2, 0.2)
+scale = Vector2(0.1, 0.1)
 
 [node name="Snek" type="Node2D" parent="DepthSorted"]
 position = Vector2(6680, 192)
@@ -248,7 +255,7 @@ reward_level = 2
 
 [node name="Sprite2D" type="Sprite2D" parent="DepthSorted/Snek"]
 texture = ExtResource("13_snek")
-scale = Vector2(0.52, 0.52)
+scale = Vector2(0.26, 0.26)
 
 [node name="TumbleweedA" type="Node2D" parent="DepthSorted"]
 position = Vector2(-48, 168)
@@ -260,7 +267,7 @@ seed_value = 5
 
 [node name="Sprite2D" type="Sprite2D" parent="DepthSorted/TumbleweedA"]
 texture = ExtResource("10_tumbleweed")
-scale = Vector2(0.13, 0.13)
+scale = Vector2(0.065, 0.065)
 
 [node name="TumbleweedB" type="Node2D" parent="DepthSorted"]
 position = Vector2(1320, 48)
@@ -272,7 +279,7 @@ seed_value = 9
 
 [node name="Sprite2D" type="Sprite2D" parent="DepthSorted/TumbleweedB"]
 texture = ExtResource("10_tumbleweed")
-scale = Vector2(0.11, 0.11)
+scale = Vector2(0.055, 0.055)
 
 [node name="Camera2D" type="Camera2D" parent="."]
 position = Vector2(640, 96)

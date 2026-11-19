@@ -16,11 +16,17 @@ var camera: Camera2D = null
 
 var _motion: MotionComponent = null
 var _health: HealthComponent = null
+var _animator: SkullyAnimator = null
 
 func _ready() -> void:
 	camera = get_node_or_null(camera_path) as Camera2D
 	_motion = get_node_or_null("MotionComponent") as MotionComponent
 	_health = get_node_or_null("HealthComponent") as HealthComponent
+	_animator = get_node_or_null("SkullyAnimator") as SkullyAnimator
+	if _animator == null:
+		_animator = SkullyAnimator.new()
+		_animator.name = "SkullyAnimator"
+		add_child(_animator)
 	if _health != null:
 		_health.configure(GameState.max_health)
 		_health.health = GameState.health
@@ -49,6 +55,8 @@ func _physics_process(delta: float) -> void:
 		)
 	move_and_slide()
 	refresh_depth()
+	if _animator != null:
+		_animator.update_motion(velocity, delta)
 	if camera != null:
 		camera.position.x = lerpf(
 			camera.position.x, global_position.x, clampf(delta * 4.0, 0.0, 1.0)

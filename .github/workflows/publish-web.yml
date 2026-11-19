@@ -34,6 +34,9 @@ jobs:
           sudo mv "/tmp/godot/Godot_v${VERSION}_linux.x86_64" /usr/local/bin/godot
           godot --version
 
+      - name: Install linters (markdownlint)
+        run: npm install -g markdownlint-cli
+
       - name: Verify project and export Web preset
         run: |
           set -euo pipefail

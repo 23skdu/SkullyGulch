@@ -1,0 +1,17 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/tumbleweed.png" id="1_tex"]
+[ext_resource type="Script" path="res://scripts/world/base_shadow.gd" id="2_shadow"]
+
+[node name="RubbleProp" type="Node2D"]
+
+[node name="BaseShadow" type="Node2D" parent="."]
+position = Vector2(0, 18)
+script = ExtResource("2_shadow")
+radius_x = 22.0
+radius_y = 8.0
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+modulate = Color(0.62, 0.54, 0.44, 0.88)
+scale = Vector2(0.1, 0.1)
+texture = ExtResource("1_tex")
