@@ -1,9 +1,10 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1_menu"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/main_menu_background.png" id="2_backdrop"]
 [ext_resource type="Script" path="res://scripts/actors/tumbleweed.gd" id="3_tumbleweed"]
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/tumbleweed.png" id="4_weed_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/aboot_boot.png" id="5_boot"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
 bg_color = Color(0.07, 0.055, 0.06, 0.94)
@@ -40,7 +41,7 @@ grow_vertical = 2
 mouse_filter = 2
 texture = ExtResource("2_backdrop")
 expand_mode = 1
-stretch_mode = 4
+stretch_mode = 6
 
 [node name="Tumbleweeds" type="Node2D" parent="."]
 
@@ -57,7 +58,7 @@ seed_value = 17
 
 [node name="Sprite2D" type="Sprite2D" parent="Tumbleweeds/TumbleweedA"]
 texture = ExtResource("4_weed_tex")
-scale = Vector2(0.09, 0.09)
+scale = Vector2(0.06, 0.06)
 modulate = Color(0.78, 0.56, 0.36, 0.85)
 
 [node name="TumbleweedB" type="Node2D" parent="Tumbleweeds"]
@@ -73,7 +74,7 @@ seed_value = 29
 
 [node name="Sprite2D" type="Sprite2D" parent="Tumbleweeds/TumbleweedB"]
 texture = ExtResource("4_weed_tex")
-scale = Vector2(0.07, 0.07)
+scale = Vector2(0.05, 0.05)
 modulate = Color(0.66, 0.46, 0.32, 0.8)
 
 [node name="Shade" type="ColorRect" parent="."]
@@ -98,18 +99,6 @@ theme_override_constants/shadow_offset_x = 3
 theme_override_constants/shadow_offset_y = 4
 theme_override_font_sizes/font_size = 62
 text = "SKULLY GULCH"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Subtitle" type="Label" parent="."]
-layout_mode = 1
-anchor_right = 1.0
-offset_top = 130.0
-offset_bottom = 172.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.92, 0.72, 0.5, 0.95)
-theme_override_font_sizes/font_size = 17
-text = "A SUNSET WESTERN  •  THE SKY TURNS AS YOU RIDE"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -141,11 +130,13 @@ custom_minimum_size = Vector2(300, 58)
 theme_override_font_sizes/font_size = 22
 text = "STORY"
 
-[node name="About" type="Button" parent="Menu"]
+[node name="Aboot" type="Button" parent="Menu"]
 layout_mode = 2
 custom_minimum_size = Vector2(300, 58)
+theme_override_constants/icon_max_width = 44
 theme_override_font_sizes/font_size = 22
-text = "ABOUT THE AUTHOR"
+icon = ExtResource("5_boot")
+text = "ABOOT"
 
 [node name="Exit" type="Button" parent="Menu"]
 layout_mode = 2

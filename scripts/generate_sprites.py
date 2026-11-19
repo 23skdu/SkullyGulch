@@ -68,6 +68,11 @@ DUNE_NEAR = (172, 120, 72)
 CACTUS_MAIN = (56, 94, 62)
 CACTUS_LIGHT = (94, 134, 78)
 SKULL_SHADOW = (92, 62, 48)
+LEATHER = (128, 72, 48)
+LEATHER_LIGHT = (176, 112, 68)
+LEATHER_DARK = (78, 44, 36)
+SOLE = (46, 38, 36)
+STITCH = (214, 176, 118)
 
 
 def mix_color(a: Color, b: Color, t: float) -> Color:
@@ -839,6 +844,61 @@ def draw_main_menu_background(c: Canvas, seed: int) -> None:
     c.line(624, 728, 638, 740, 4, BONE_DARK, alpha=160, shade=None)
 
 
+def draw_aboot_boot(c: Canvas, seed: int) -> None:
+    """A weathered cowboy boot, read clearly at menu-icon size."""
+    # Heel and sole first so the leather overlaps them.
+    c.rect(298, 790, 588, 34, SOLE, shade=dark_shade)
+    c.rect(298, 812, 132, 54, SOLE, shade=dark_shade)
+    c.line(300, 796, 872, 796, 8, LEATHER_LIGHT, alpha=180, shade=bright_shade)
+
+    # Upright shaft and the foot/vamp that grows out of it.
+    c.fill_polygon(
+        [(312, 172), (508, 172), (528, 600), (300, 600)],
+        LEATHER,
+        shade=bright_shade,
+    )
+    c.fill_polygon(
+        [(300, 552), (528, 552), (648, 606), (824, 676),
+         (884, 722), (884, 774), (820, 796), (300, 796)],
+        LEATHER_LIGHT,
+        shade=light_shade,
+    )
+    c.ellipse(822, 734, 62, 58, LEATHER, shade=bright_shade)
+    c.ellipse(822, 730, 44, 40, LEATHER_LIGHT, alpha=110, shade=bright_shade)
+
+    # Cuff, dark opening, and the two pull straps.
+    c.rect(292, 146, 236, 52, LEATHER_DARK, shade=dark_shade)
+    c.ellipse(410, 164, 118, 30, VOID, shade=None)
+    c.ellipse(410, 170, 96, 20, CHARCOAL, shade=None)
+    c.rect(326, 96, 30, 78, LEATHER_DARK, shade=dark_shade)
+    c.rect(464, 96, 30, 78, LEATHER_DARK, shade=dark_shade)
+    c.line(332, 104, 350, 104, 4, STITCH, alpha=150, shade=None)
+    c.line(470, 104, 488, 104, 4, STITCH, alpha=150, shade=None)
+
+    # Brass spur and rowel at the heel.
+    c.line(304, 704, 198, 704, 22, SILVER, shade=bright_shade)
+    c.star(166, 704, 56, 22, 8, BRASS, shade=bright_shade)
+    c.ellipse(166, 704, 16, 16, LEATHER_DARK, shade=dark_shade)
+
+    # Saddle stitching and a small brass filigree plaque.
+    for y in range(220, 548, 30):
+        c.line(330, y, 352, y + 4, 4, STITCH, alpha=190, shade=None)
+        c.line(484, y, 506, y + 4, 4, STITCH, alpha=190, shade=None)
+    for x in range(360, 820, 34):
+        c.line(x, 626 + int(noise2(x, 41, seed) * 8), x + 14, 638, 4,
+               STITCH, alpha=160, shade=None)
+    c.rect(368, 300, 92, 92, LEATHER_DARK, alpha=200, shade=dark_shade)
+    c.star(414, 346, 34, 14, 6, BRASS, shade=bright_shade)
+    c.ellipse(414, 346, 9, 9, LEATHER_DARK, shade=dark_shade)
+
+    # Scuffs catch the upper-left key light.
+    for i in range(26):
+        x = 330 + int(noise2(i, 51, seed) * 460)
+        y = 210 + int(noise2(i, 52, seed) * 520)
+        c.line(x, y, x + 12, y - 4, 3, STITCH if i % 4 else LEATHER_DARK,
+               alpha=110, shade=None)
+
+
 RENDERERS: dict[str, Callable[[Canvas, int], None]] = {
     "player.skully": draw_skully,
     "sidekick.macaroni": draw_macaroni,
@@ -846,6 +906,7 @@ RENDERERS: dict[str, Callable[[Canvas, int], None]] = {
     "enemy.sneklet": draw_sneklet,
     "environment.tumbleweed": draw_tumbleweed,
     "ui.main_menu_background": draw_main_menu_background,
+    "ui.aboot_boot": draw_aboot_boot,
     "enemy.dust_devil": draw_dust_devil,
     "enemy.grave_hound": draw_grave_hound,
     "enemy.cactus_goolem": draw_cactus_goolem,

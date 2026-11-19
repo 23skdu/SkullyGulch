@@ -210,8 +210,11 @@ SkullyGulch/
 │   │   ├── enemies/{sand_rat,sneklet,dust_devil,grave_hound,cactus_goolem,gilded_vulture}.png
 │   │   ├── environment/tumbleweed.png
 │   │   ├── ui/main_menu_background.png
+│   │   ├── ui/aboot_boot.png
 │   │   └── boss/snek.png
 │   ├── audio/
+│   │   ├── sfx_macaroni_meow.wav  # CC0 one-shot, see CREDITS.md
+│   │   └── CREDITS.md
 │   └── fonts/
 ├── resources/
 │   ├── actors/                   # EnemyData, PlayerData (.tres)
@@ -296,7 +299,7 @@ stateDiagram-v2
 - Isometric readability comes from art direction, not from a rotated camera: sprites are painted in three-quarter view, props use diagonal base shadows, and `y_sort_enabled` on the shared `DepthSorted` parent handles occlusion. Every actor also refreshes `z_index = DepthSort.z_index_for_y(global_position.y)` each physics tick, so YSort, manual z-order, and hit tests all agree. Only actors in the same or adjacent lanes can interact (`DepthSort.can_interact_lanes()`), which keeps a sprite that *looks* behind another from hitting through it.
 - Level 1 wandering monsters are small desert rodents (`enemy.sand_rat`) and hatchling Sneks (`enemy.sneklet`); both use `NavigationAgent2D` on lane-constrained `NavigationRegion2D`s and switch to a direct chase when the player enters their detection `Area2D`. Larger monsters in the manifest are reserved for later levels.
 - Harmless tumbleweeds (`environment.tumbleweed`) roll across the view on deterministic wrap/spin/bob rules. They have no hurtbox, hitbox, or damage path — they only pass in front of or behind actors according to their Y.
-- Macaroni follows Skully's rightward progress: seeded targets land near and slightly ahead of him, stay inside the visible band and within the three lanes, and a speech bubble plus `EventBus.macaroni_meowed` fire on a 7–11 second seeded cadence.
+- Macaroni follows Skully's rightward progress: seeded targets land near and slightly ahead of him, stay inside the visible band and within the three lanes, and `EventBus.macaroni_meowed` plays the recorded audio one-shot on a 7–11 second seeded cadence.
 
 ### 5.2 The interior lens (3D FPS)
 
@@ -408,7 +411,7 @@ Phase thresholds live in `resources/levels/snek.tres`; `tests/unit/test_encounte
 
 ### 7.1 Sprite pipeline
 
-1. `make sprites` runs `scripts/generate_sprites.py`, a dependency-free Python renderer that reads `assets/sprites/manifest.json` and writes 1024×1024 RGBA PNGs for the full cast. `make sprites-force` deterministically rebuilds all eleven files (Skully, Macaroni, two Level 1 monsters, a tumbleweed, four later-level enemies, Snek, and the sunset main-menu background plate).
+1. `make sprites` runs `scripts/generate_sprites.py`, a dependency-free Python renderer that reads `assets/sprites/manifest.json` and writes 1024×1024 RGBA PNGs for the full cast. `make sprites-force` deterministically rebuilds all twelve files (Skully, Macaroni, two Level 1 monsters, a tumbleweed, four later-level enemies, Snek, the sunset main-menu background plate, and the Aboot boot icon).
 2. `assets/sprites/manifest.json` records `id`, `path`, `role`, `expected_width`, `expected_height`, `requires_alpha`, `status`, and the canonical art prompt for each asset. Generated files are committed so the project imports without a generation step.
 3. `make check-assets` runs `scripts/check_assets.py`: verifies every manifest entry exists, is a PNG with alpha (color type 4/6 or `tRNS`), meets 512 px minimum dimensions, and is not suspiciously empty (< 20 KB).
 4. Animators replace the generated stand-ins with painted frames or convert them into atlas sheets using Aseprite; sheets keep the same palette and light direction. Atlas regions are imported as `AtlasTexture` and used with `AnimatedSprite2D`.
@@ -423,11 +426,11 @@ Phase thresholds live in `resources/levels/snek.tres`; `tests/unit/test_encounte
 
 ### 7.3 Audio
 
-Three buses (`Music`, `SFX`, `Ambience`) with reverb send for interiors. `AudioDirector` cross-fades trail music into a low drone on FPS entry and into the Snek leitmotif at the boss gate. All SFX are one-shots through a small pool of `AudioStreamPlayer2D`/`3D` nodes to avoid allocation spikes. Macaroni's occasional meow is a short `sfx.macaroni_meow` one-shot triggered by `EventBus.macaroni_meowed`, paired with the visible "meow!" bubble; dry-fires get a distinct metallic click so an empty cylinder is audible.
+Three buses (`Music`, `SFX`, `Ambience`) with reverb send for interiors. `AudioDirector` cross-fades trail music into a low drone on FPS entry and into the Snek leitmotif at the boss gate. All SFX are one-shots through a small pool of `AudioStreamPlayer2D`/`3D` nodes to avoid allocation spikes. Macaroni's call is a real recorded one-shot (`assets/audio/sfx_macaroni_meow.wav`, CC0) played by the `MeowPlayer` child on `EventBus.macaroni_meowed`; there is no on-screen text bubble. A small seeded pitch shift keeps repeats from sounding cloned. Dry-fires get a distinct metallic click so an empty cylinder is audible. Source and license details live in `assets/audio/CREDITS.md`.
 
 ### 7.4 UI and accessibility
 
-- `scenes/ui/main_menu.tscn` is the boot destination: a sunset desert plate (`ui.main_menu_background`) with saguaro cacti, rolling tumbleweeds, and a cow skull half-buried in the sand. Buttons offer **Play**, **Game Keys** (all input actions, including R to reload), **Story**, **About the Author** (23skdu + `https://github.com/23skdu/SkullyGulch`), and **Exit**. A reusable InfoPanel shows copy with a Back button; `open_links = false` keeps automated tests from spawning a browser.
+- `scenes/ui/main_menu.tscn` is the boot destination: a full-bleed, center-cropped sunset desert plate (`ui.main_menu_background`) with saguaro cacti, small rolling tumbleweeds, and a cow skull half-buried in the sand. Buttons offer **Play**, **Game Keys** (all input actions, including R to reload), **Story**, **Aboot** (a cowboy-boot icon; 23skdu + `https://github.com/23skdu/SkullyGulch`), and **Exit**. A reusable InfoPanel shows copy with a Back button; `open_links = false` keeps automated tests from spawning a browser.
 - HUD lives in one `CanvasLayer`; offset transforms animate hits and counters without container layout fights.
 - Boss health bar is a dedicated `Control` using a `GradientTexture2D` conic fill.
 - Menus expose screen-reader landmarks (title, settings, credits) and respect `Control.focus_mode`.

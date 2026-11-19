@@ -1,12 +1,12 @@
 extends CharacterBody2D
 
 ## Macaroni, the black tabby sidekick. Drifts around Skully as he pushes right,
-## keeps to the three depth lanes, and meows on a seeded cadence.
+## keeps to the three depth lanes, and calls out on a seeded cadence.
 
 signal meowed()
 
 @export var leader_path: NodePath = NodePath("../Skully")
-@export var bubble_path: NodePath = NodePath("MeowBubble")
+@export var meow_player_path: NodePath = NodePath("MeowPlayer")
 @export var seed_value: int = 20261118
 @export var move_speed: float = MacaroniRules.STEP_SPEED
 @export var view_width: float = 1280.0
@@ -17,17 +17,14 @@ var elapsed: float = 0.0
 var next_meow_at: float = 0.0
 var leader: Node2D = null
 var camera: Camera2D = null
-var bubble: Label = null
-var meow_display_left: float = 0.0
+var meow_player: AudioStreamPlayer2D = null
 
 func _ready() -> void:
 	leader = get_node_or_null(leader_path) as Node2D
 	camera = get_node_or_null(camera_path) as Camera2D
-	bubble = get_node_or_null(bubble_path) as Label
+	meow_player = get_node_or_null(meow_player_path) as AudioStreamPlayer2D
 	next_meow_at = MacaroniRules.meow_interval(seed_value)
 	target = global_position
-	if bubble != null:
-		bubble.visible = false
 	z_index = DepthSort.z_index_for_y(global_position.y)
 
 func _physics_process(delta: float) -> void:
@@ -39,19 +36,16 @@ func _physics_process(delta: float) -> void:
 	z_index = DepthSort.z_index_for_y(global_position.y)
 	if MacaroniRules.should_meow(elapsed, next_meow_at):
 		force_meow()
-	if meow_display_left > 0.0:
-		meow_display_left -= delta
-		if meow_display_left <= 0.0 and bubble != null:
-			bubble.visible = false
 
 func force_meow() -> void:
 	meowed.emit()
 	EventBus.macaroni_meowed.emit()
+	if meow_player != null and meow_player.stream != null:
+		# A small seeded pitch shift keeps repeated calls from sounding cloned.
+		meow_player.pitch_scale = 1.0 + float((seed_value % 7) - 3) * 0.025
+		meow_player.play()
 	seed_value += 1
 	next_meow_at = elapsed + MacaroniRules.meow_interval(seed_value)
-	meow_display_left = 0.9
-	if bubble != null:
-		bubble.visible = true
 
 func lane() -> int:
 	return DepthSort.lane_for_y(global_position.y)

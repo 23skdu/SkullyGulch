@@ -16,7 +16,7 @@ const CONTROLS_TEXT: String = (
 	+ "[b]RELOAD[/b]   R — 1.6 second reload from your reserve rounds\n"
 	+ "[b]INTERACT[/b]   E — doors, pickups, and markers\n"
 	+ "[b]PAUSE[/b]   Esc\n\n"
-	+ "Six shots, then you must reload. Macaroni wanders nearby and meows; "
+	+ "Six shots, then you must reload. Macaroni wanders nearby and calls out; "
 	+ "tumbleweeds roll through harmlessly, so save your lead."
 )
 
@@ -25,8 +25,8 @@ const STORY_TEXT: String = (
 	+ "the sun. Skully Gulch is a sheriff of the old law in a frontier gone Gothic: "
 	+ "brass filigree on cracked leather, mission bells in the dust, and a six-shooter "
 	+ "that always seems to be one round short.\n\n"
-	+ "At his heel trots Macaroni, a black tabby with a red bandana who meows at "
-	+ "nothing in particular. Westward, small rodents and hatchling Sneks scatter "
+	+ "At his heel trots Macaroni, a black tabby with a red bandana who has opinions "
+	+ "about everything. Westward, small rodents and hatchling Sneks scatter "
 	+ "through the three lanes while tumbleweeds roll past like tumbling skulls.\n\n"
 	+ "Three markers — iron, brass, and bone — open the gate to Snek, the giant "
 	+ "desert serpent waiting at the sinkhole. Bring rounds. Bring nerve."
@@ -57,7 +57,7 @@ func _ready() -> void:
 	_bind_button("Play", play)
 	_bind_button("Controls", _on_controls_pressed)
 	_bind_button("Story", _on_story_pressed)
-	_bind_button("About", _on_about_pressed)
+	_bind_button("Aboot", _on_about_pressed)
 	_bind_button("Exit", request_exit)
 	_bind_button("Back", hide_info)
 	if info_body != null:
@@ -90,7 +90,7 @@ func show_info(section: StringName) -> bool:
 			info_title.text = "STORY"
 			info_body.text = STORY_TEXT
 		&"about":
-			info_title.text = "ABOUT THE AUTHOR"
+			info_title.text = "ABOOT"
 			info_body.text = ABOUT_TEXT
 		_:
 			hide_info()

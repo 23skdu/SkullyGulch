@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://scripts/actors/player_2d.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/actors/macaroni.gd" id="2_mac"]
@@ -11,6 +11,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/enemies/sneklet.png" id="9_sneklet"]
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/tumbleweed.png" id="10_tumbleweed"]
 [ext_resource type="Script" path="res://scripts/world/day_cycle_controller.gd" id="11_day_cycle"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_macaroni_meow.wav" id="12_meow"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_skully"]
 size = Vector2(52, 96)
@@ -66,14 +67,10 @@ scale = Vector2(0.24, 0.24)
 [node name="CollisionShape2D" type="CollisionShape2D" parent="DepthSorted/Macaroni"]
 shape = SubResource("RectangleShape2D_mac")
 
-[node name="MeowBubble" type="Label" parent="DepthSorted/Macaroni"]
-visible = false
-offset_left = -28.0
-offset_top = -74.0
-offset_right = 40.0
-offset_bottom = -42.0
-text = "meow!"
-horizontal_alignment = 1
+[node name="MeowPlayer" type="AudioStreamPlayer2D" parent="DepthSorted/Macaroni"]
+stream = ExtResource("12_meow")
+volume_db = 8.0
+max_distance = 1200.0
 
 [node name="SandRatA" type="Node2D" parent="DepthSorted"]
 position = Vector2(560, 96)
@@ -129,7 +126,7 @@ seed_value = 5
 
 [node name="Sprite2D" type="Sprite2D" parent="DepthSorted/TumbleweedA"]
 texture = ExtResource("10_tumbleweed")
-scale = Vector2(0.22, 0.22)
+scale = Vector2(0.13, 0.13)
 
 [node name="TumbleweedB" type="Node2D" parent="DepthSorted"]
 position = Vector2(1320, 48)
@@ -141,7 +138,7 @@ seed_value = 9
 
 [node name="Sprite2D" type="Sprite2D" parent="DepthSorted/TumbleweedB"]
 texture = ExtResource("10_tumbleweed")
-scale = Vector2(0.18, 0.18)
+scale = Vector2(0.11, 0.11)
 
 [node name="Camera2D" type="Camera2D" parent="."]
 position = Vector2(640, 96)

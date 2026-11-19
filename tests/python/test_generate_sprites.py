@@ -73,13 +73,20 @@ class SpriteGeneratorTests(unittest.TestCase):
         self.assertEqual(png_info(first), (1024, 1024, 6))
         self.assertGreater(len(first), 50 * 1024)
 
+    def test_aboot_boot_icon_is_deterministic_and_transparent(self) -> None:
+        first = generator.render_sprite("ui.aboot_boot")
+        second = generator.render_sprite("ui.aboot_boot")
+        self.assertEqual(first, second)
+        self.assertEqual(png_info(first), (1024, 1024, 6))
+        self.assertGreater(len(first), 10 * 1024)
+
     def test_unknown_asset_id_raises(self) -> None:
         with self.assertRaises(ValueError):
             generator.render_sprite("enemy.unknown")
 
     def test_generate_from_manifest_writes_all_files(self) -> None:
         written = generator.generate_from_manifest(self.root, self.manifest)
-        self.assertEqual(len(written), 11)
+        self.assertEqual(len(written), 12)
         for entry in self.manifest["assets"]:
             path = self.root / entry["path"]
             self.assertTrue(path.is_file())
@@ -89,7 +96,7 @@ class SpriteGeneratorTests(unittest.TestCase):
         generator.generate_from_manifest(self.root, self.manifest)
         self.assertEqual(generator.generate_from_manifest(self.root, self.manifest), [])
         forced = generator.generate_from_manifest(self.root, self.manifest, force=True)
-        self.assertEqual(len(forced), 11)
+        self.assertEqual(len(forced), 12)
 
     def test_only_filters_asset_ids(self) -> None:
         written = generator.generate_from_manifest(

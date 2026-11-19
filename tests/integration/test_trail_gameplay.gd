@@ -57,9 +57,13 @@ func test_macaroni_wanders_and_meows() -> void:
 	for _i in range(20):
 		mac._physics_process(0.05)
 	assert_true(mac.global_position.x > start_x)
+	var meow_player: AudioStreamPlayer2D = mac.get_node("MeowPlayer") as AudioStreamPlayer2D
+	assert_not_null(meow_player)
+	assert_eq(meow_player.stream.resource_path, "res://assets/audio/sfx_macaroni_meow.wav")
 	mac.force_meow()
 	assert_signal_emitted(EventBus, "macaroni_meowed")
-	assert_true((mac.get_node("MeowBubble") as Label).visible)
+	assert_true(meow_player.playing, "the meow should actually be audible, not typed")
+	assert_null(mac.get_node_or_null("MeowBubble"), "no on-screen meow text")
 
 func test_tumbleweeds_roll_without_any_hitbox() -> void:
 	var weed: Node2D = trail.get_node("DepthSorted/TumbleweedA") as Node2D
@@ -68,4 +72,5 @@ func test_tumbleweeds_roll_without_any_hitbox() -> void:
 	assert_ne(weed.global_position.x, start_x)
 	assert_eq(weed.get_child_count(), 1)
 	assert_true(weed.get_child(0) is Sprite2D)
+	assert_true((weed.get_child(0) as Sprite2D).scale.x <= 0.13, "tumbleweeds should be small scenery")
 	assert_eq(weed.z_index, DepthSort.z_index_for_y(weed.global_position.y))

@@ -65,6 +65,16 @@
       "prompt": "Game-ready painterly 2D background plate for a western title screen: a desert scene at sunset, low sun glowing orange above layered mesas, dusty dunes in bone and ochre, tall saguaro cacti silhouetted at both edges, several dry tumbleweeds rolling across the sand, and a weathered cow skull half-buried in the foreground with long curved horns and empty eye sockets. Spaghetti-western meets Gothic frontier mood, dramatic warm backlight, dusty painterly realism, bone/ochre/rust/charcoal palette, no characters, no text, no logo, no watermark, composed with the horizon in the upper half so UI can sit over it, 1024x1024."
     },
     {
+      "id": "ui.aboot_boot",
+      "path": "assets/sprites/ui/aboot_boot.png",
+      "role": "menu_icon",
+      "expected_width": 1024,
+      "expected_height": 1024,
+      "requires_alpha": true,
+      "status": "generated",
+      "prompt": "Game-ready realistic 2D icon of a single weathered cowboy boot in profile pointing right, tall leather shaft, curved heel, brass spur with a small rowel, saddle stitching and a tiny brass filigree plaque, dusty bone/ochre/rust/charcoal western palette with upper-left key light, painterly semi-realistic leather texture, isolated on fully transparent background, no ground, no shadow, no border, no text, no watermark, centered with generous padding, 1024x1024."
+    },
+    {
       "id": "enemy.dust_devil",
       "path": "assets/sprites/enemies/dust_devil.png",
       "role": "later_level_monster",

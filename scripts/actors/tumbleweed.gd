@@ -14,12 +14,15 @@ extends Node2D
 var elapsed: float = 0.0
 var phase: float = 0.0
 var sprite: Sprite2D = null
+var base_scale: Vector2 = Vector2.ONE
 
 func _ready() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	phase = rng.randf_range(0.0, TAU)
 	sprite = get_node_or_null("Sprite2D") as Sprite2D
+	if sprite != null:
+		base_scale = sprite.scale
 	_apply_motion()
 
 func _process(delta: float) -> void:
@@ -34,4 +37,5 @@ func _apply_motion() -> void:
 	rotation = TumbleweedRules.spin_angle(elapsed, roll_speed, spin_radius)
 	z_index = DepthSort.z_index_for_y(global_position.y)
 	if sprite != null:
-		sprite.scale = Vector2.ONE if roll_speed >= 0.0 else Vector2(-1.0, 1.0)
+		var facing: float = 1.0 if roll_speed >= 0.0 else -1.0
+		sprite.scale = Vector2(base_scale.x * facing, base_scale.y)

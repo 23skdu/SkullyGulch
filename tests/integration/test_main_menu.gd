@@ -20,11 +20,18 @@ func test_menu_has_all_options_and_a_sunset_backdrop() -> void:
 	var backdrop: TextureRect = menu.get_node("Backdrop") as TextureRect
 	assert_not_null(backdrop)
 	assert_eq(backdrop.texture.resource_path, "res://assets/sprites/ui/main_menu_background.png")
-	for button_name: String in ["Play", "Controls", "Story", "About", "Exit"]:
+	assert_eq(backdrop.stretch_mode, TextureRect.STRETCH_KEEP_ASPECT_COVERED)
+	assert_null(menu.get_node_or_null("Subtitle"), "the sunset tagline should be gone")
+	for button_name: String in ["Play", "Controls", "Story", "Aboot", "Exit"]:
 		var button: Button = menu.get_node("Menu/%s" % button_name) as Button
 		assert_not_null(button, "missing menu button %s" % button_name)
 		assert_false(button.text.strip_edges().is_empty())
+	var aboot: Button = menu.get_node("Menu/Aboot") as Button
+	assert_eq(aboot.text, "ABOOT")
+	assert_eq(aboot.icon.resource_path, "res://assets/sprites/ui/aboot_boot.png")
 	assert_eq(menu.get_node("Tumbleweeds").get_child_count(), 2)
+	var weed: Sprite2D = menu.get_node("Tumbleweeds/TumbleweedA/Sprite2D") as Sprite2D
+	assert_true(weed.scale.x <= 0.06, "menu tumbleweeds should stay small")
 
 func test_info_buttons_show_controls_story_and_about() -> void:
 	var panel: PanelContainer = menu.get_node("InfoPanel") as PanelContainer
@@ -33,7 +40,7 @@ func test_info_buttons_show_controls_story_and_about() -> void:
 	var sections: Array = [
 		["Controls", "CONTROLS", "[b]MOVE[/b]"],
 		["Story", "STORY", "Macaroni"],
-		["About", "ABOUT THE AUTHOR", "github.com/23skdu/SkullyGulch"],
+		["Aboot", "ABOOT", "github.com/23skdu/SkullyGulch"],
 	]
 	for entry: Array in sections:
 		var button: Button = menu.get_node("Menu/%s" % entry[0]) as Button
