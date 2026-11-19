@@ -35,9 +35,9 @@ LINUX_DIR     ?= $(BUILD_DIR)/linux
 WINDOWS_DIR   ?= $(BUILD_DIR)/windows
 MACOS_DIR     ?= $(BUILD_DIR)/macos
 
-PYTHON_SCRIPTS := scripts/check_assets.py scripts/check_coverage.py scripts/check_deadcode.py tests/python/test_verification_scripts.py
+PYTHON_SCRIPTS := scripts/check_assets.py scripts/check_coverage.py scripts/check_deadcode.py scripts/generate_sprites.py tests/python/test_verification_scripts.py tests/python/test_generate_sprites.py
 
-.PHONY: all help ci check check-godot deps deps-python install-gut templates install-templates \
+.PHONY: all help ci check check-godot deps deps-python sprites sprites-force install-gut templates install-templates \
 	build-info prep-build import run editor test test-unit test-integration test-python \
 	lint lint-gd lint-python lint-docs fmt fmt-check check-assets check-coverage check-orphans \
 	deadcode build build-web build-linux build-windows build-macos build-all serve-web clean clean-all
@@ -53,6 +53,8 @@ help:
 	@echo "  deps              Install GUT ($(GUT_VERSION)) if missing"
 	@echo "  install-gut       Force (re)install GUT into addons/gut/"
 	@echo "  deps-python       Install Python tooling dependencies (stdlib-only project)"
+	@echo "  sprites           Generate any missing sprite PNGs from the manifest"
+	@echo "  sprites-force     Rebuild all sprite PNGs deterministically"
 	@echo "  templates         Install Godot $(GODOT_VERSION) export templates if missing"
 	@echo "  import            Import project resources headlessly"
 	@echo ""
@@ -126,6 +128,12 @@ deps-python:
 		touch venv/.gdignore; \
 		venv/bin/python3 -m pip install -r scripts/requirements.txt; \
 	fi
+
+sprites:
+	$(PYTHON) scripts/generate_sprites.py
+
+sprites-force:
+	$(PYTHON) scripts/generate_sprites.py --force
 
 templates:
 	@if [ ! -f "$(EXPORT_TEMPLATES_DIR)/web_release.zip" ] || [ ! -f "$(EXPORT_TEMPLATES_DIR)/linux_release.x86_64" ]; then \

@@ -210,7 +210,11 @@ SkullyGulch/
 │   ├── actors/
 │   ├── components/
 │   ├── fx/
-│   └── tools/                    # editor-only validation, @tool
+│   ├── tools/                    # editor-only validation, @tool
+│   ├── generate_sprites.py       # deterministic PNG sprite renderer
+│   ├── check_assets.py
+│   ├── check_coverage.py
+│   └── check_deadcode.py
 ├── shaders/
 │   ├── sand_conic.gdshader
 │   ├── heat_haze.gdshader
@@ -218,7 +222,7 @@ SkullyGulch/
 └── tests/
     ├── unit/                     # GUT tests mirroring scripts/core
     ├── integration/              # scene load / transition / save tests
-    ├── python/                   # tests for Makefile verification scripts
+    ├── python/                   # tests for verification scripts and sprite generator
     └── gut_orphan_guard.gd
 ```
 
@@ -312,7 +316,7 @@ Three markers (iron, brass, and bone) open the boss gate. `EncounterRules` owns 
 
 ### 6.2 Wandering monsters (realistic sprite assets)
 
-All are briefed as isolated, transparent, painterly-realistic character sprites in three-quarter isometric view, with the same upper-left key light and dusty palette as Skully. Canonical generation prompts and target paths live in `assets/sprites/manifest.json`; the raster files are **pending** because the image provider rejected the generation request for insufficient billing credits. The manifest records each entry as `status: "pending"`, and `make check-assets` reports pending entries without failing while validating any files that are present. Import settings: **Lossless** compression, filter **Linear**, mipmaps off for 2D, `2D Pixel Snap` off (these are painted, not pixel, sprites).
+All are specified as isolated, transparent, painterly-realistic character sprites in three-quarter isometric view, with the same upper-left key light and dusty palette as Skully. Canonical generation prompts and target paths live in `assets/sprites/manifest.json`. Because the image provider rejected the paid raster request, the committed PNGs are deterministic stand-ins produced by `scripts/generate_sprites.py` (`make sprites`): layered vector shapes with noise, upper-left shading, correct 1024×1024 alpha-matted output, and readable silhouettes for every cast member. They are intentionally marked `status: "generated"` in the manifest and remain the visual brief for a future painted final pass. Import settings: **Lossless** compression, filter **Linear**, mipmaps off for 2D, `2D Pixel Snap` off (these are painted, not pixel, sprites).
 
 | ID | Name | Sprite file | Silhouette / readable tell | Behaviour |
 | --- | --- | --- | --- | --- |
@@ -350,10 +354,10 @@ Phase thresholds live in `resources/levels/snek.tres`; `tests/unit/test_encounte
 
 ### 7.1 Sprite pipeline
 
-1. Concept/reference art is generated into `assets/sprites/**` from the prompts in `assets/sprites/manifest.json` (Level 1 cast is spec'd; raster generation is pending provider credits).
-2. `assets/sprites/manifest.json` records `id`, `path`, `role`, `expected_width`, `expected_height`, and `requires_alpha`.
+1. `make sprites` runs `scripts/generate_sprites.py`, a dependency-free Python renderer that reads `assets/sprites/manifest.json` and writes 1024×1024 RGBA PNGs for the full Level 1 cast. `make sprites-force` deterministically rebuilds all six files.
+2. `assets/sprites/manifest.json` records `id`, `path`, `role`, `expected_width`, `expected_height`, `requires_alpha`, `status`, and the canonical art prompt for each asset. Generated files are committed so the project imports without a generation step.
 3. `make check-assets` runs `scripts/check_assets.py`: verifies every manifest entry exists, is a PNG with alpha (color type 4/6 or `tRNS`), meets 512 px minimum dimensions, and is not suspiciously empty (< 20 KB).
-4. Animators convert references into atlas sheets using Aseprite; sheets keep the same palette and light direction. Atlas regions are imported as `AtlasTexture` and used with `AnimatedSprite2D`.
+4. Animators replace the generated stand-ins with painted frames or convert them into atlas sheets using Aseprite; sheets keep the same palette and light direction. Atlas regions are imported as `AtlasTexture` and used with `AnimatedSprite2D`.
 5. `TextureRect` nine-patches use Godot 4.7's `AtlasTexture` tiling support for UI frames.
 
 ### 7.2 Shaders and FX
@@ -381,7 +385,7 @@ Three buses (`Music`, `SFX`, `Ambience`) with reverb send for interiors. `AudioD
 ### 8.1 Tooling
 
 - **GUT 9.7.1** is installed into `addons/gut/` by `make deps` and runs all GDScript tests headlessly.
-- **Python `unittest`** covers the verification scripts invoked by the Makefile.
+- **Python `unittest`** covers the verification scripts invoked by the Makefile and the deterministic sprite generator.
 - `scripts/check_coverage.py` is the enforcement gate. It:
   1. Enumerates every `.gd` file in `scripts/core/`.
   2. Extracts public `func` names and `signal` names.
@@ -424,7 +428,7 @@ The Makefile is project-specific and exposes:
 | Target group | Targets |
 | --- | --- |
 | Verify | `check`, `ci`, `check-godot`, `check-assets`, `check-coverage`, `check-orphans`, `lint`, `deadcode` |
-| Setup | `deps`, `deps-python`, `import`, `templates` |
+| Setup | `deps`, `deps-python`, `sprites`, `sprites-force`, `import`, `templates` |
 | Develop | `run`, `editor` |
 | Test | `test`, `test-unit`, `test-python`, `test-integration` |
 | Build | `build`, `build-web`, `build-linux`, `build-windows`, `build-macos`, `build-all` |

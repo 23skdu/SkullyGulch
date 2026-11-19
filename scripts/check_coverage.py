@@ -55,15 +55,13 @@ def check_core(root: Path) -> tuple[list[str], int]:
 
 def check_python_tools(root: Path) -> list[str]:
     gaps: list[str] = []
-    tools = sorted((root / "scripts").glob("check_*.py"))
-    test_file = root / "tests" / "python" / "test_verification_scripts.py"
-    if not test_file.is_file():
-        return [f"missing {test_file.relative_to(root)}"] if tools else []
-    contents = strip_comments(test_file.read_text(encoding="utf-8"))
+    tools = sorted((root / "scripts").glob("*.py"))
+    tests = sorted((root / "tests" / "python").glob("test_*.py"))
+    contents = "\n".join(strip_comments(path.read_text(encoding="utf-8")) for path in tests)
     for tool in tools:
         stem = tool.stem
         if stem not in contents:
-            gaps.append(f"{test_file.relative_to(root)}: no tests for {tool.name}")
+            gaps.append(f"tests/python/: no tests for {tool.name}")
     return gaps
 
 

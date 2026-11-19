@@ -115,7 +115,8 @@ class CheckAssetsTests(unittest.TestCase):
             manifest = json.load(handle)
         errors, pending = self.module.validate_manifest(ROOT, manifest)
         self.assertEqual(errors, [])
-        self.assertEqual(len(pending), 6)
+        self.assertEqual(pending, [])
+        self.assertEqual(len(manifest["assets"]), 6)
 
 
 class CheckCoverageTests(unittest.TestCase):
