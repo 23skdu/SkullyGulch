@@ -23,3 +23,13 @@ mono_crash.*.json
 *.exe
 # Uncomment if your project does not version PCK files as runtime dependencies.
 # *.pck
+build/
+build_info.json
+
+# Downloaded test framework (installed by `make deps`)
+addons/gut/
+
+# Python verification tooling
+venv/
+__pycache__/
+*.pyc

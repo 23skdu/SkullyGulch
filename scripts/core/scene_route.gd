@@ -1,0 +1,58 @@
+class_name SceneRoute
+extends RefCounted
+
+## Pure routing rules for scene keys. No scene tree, no side effects.
+
+const ROUTES: Dictionary = {
+	&"boot": "res://scenes/boot/boot.tscn",
+	&"trail_01": "res://scenes/trail/segments/trail_01.tscn",
+	&"trail_02": "res://scenes/trail/segments/trail_02.tscn",
+	&"trail_03": "res://scenes/trail/segments/trail_03.tscn",
+	&"trail_04": "res://scenes/trail/segments/trail_04.tscn",
+	&"trail_05": "res://scenes/trail/segments/trail_05.tscn",
+	&"trail_06": "res://scenes/trail/segments/trail_06.tscn",
+	&"mine_shaft": "res://scenes/interiors/mine_shaft.tscn",
+	&"mission_house": "res://scenes/interiors/mission_house.tscn",
+	&"snek_approach": "res://scenes/trail/segments/snek_approach.tscn",
+	&"snek_lair": "res://scenes/interiors/snek_lair.tscn",
+	&"level_02": "res://scenes/trail/segments/level_02.tscn",
+}
+
+const ADJACENT: Dictionary = {
+	&"boot": [&"trail_01"],
+	&"trail_01": [&"trail_02"],
+	&"trail_02": [&"trail_03", &"mine_shaft"],
+	&"mine_shaft": [&"trail_02"],
+	&"trail_03": [&"trail_04"],
+	&"trail_04": [&"trail_05", &"mission_house"],
+	&"mission_house": [&"trail_04"],
+	&"trail_05": [&"trail_06"],
+	&"trail_06": [&"snek_approach"],
+	&"snek_approach": [&"snek_lair"],
+	&"snek_lair": [&"level_02"],
+	&"level_02": [],
+}
+
+static func has_route(key: StringName) -> bool:
+	return ROUTES.has(key)
+
+static func path_for(key: StringName) -> String:
+	return String(ROUTES.get(key, ""))
+
+static func can_transition(from_key: StringName, to_key: StringName) -> bool:
+	if from_key == to_key or not has_route(from_key) or not has_route(to_key):
+		return false
+	var destinations: Array = ADJACENT.get(from_key, [])
+	return destinations.has(to_key)
+
+static func all_keys() -> Array[StringName]:
+	var keys: Array[StringName] = []
+	for key: StringName in ROUTES.keys():
+		keys.append(key)
+	return keys
+
+static func destinations_for(key: StringName) -> Array[StringName]:
+	var result: Array[StringName] = []
+	for destination: StringName in ADJACENT.get(key, []):
+		result.append(destination)
+	return result

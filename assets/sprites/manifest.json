@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "style_guide": "Painterly realism, three-quarter isometric view, upper-left key light, dusty bone/ochre/rust/charcoal palette with Gothic silver and brass accents. Isolated character, transparent background, no text, no watermark, centered with generous padding, 1024x1024 source canvas.",
+  "generation_status": "pending",
+  "note": "The reference raster generation request was rejected by the image provider for insufficient billing credits. Prompts below are canonical and ready to run once credits are available; check_assets.py reports pending entries without failing the build.",
+  "assets": [
+    {
+      "id": "player.skully",
+      "path": "assets/sprites/characters/skully_gulch.png",
+      "role": "player",
+      "expected_width": 1024,
+      "expected_height": 1024,
+      "requires_alpha": true,
+      "status": "pending",
+      "prompt": "Game-ready realistic 2D character sprite of Skully Gulch, a skeleton sheriff gunslinger in a Wild West meets Gothic Victorian wasteland. Full body, standing neutral idle pose, three-quarter isometric/dimeric view facing slightly camera-right, centered with generous padding. Weathered black cavalry hat, long cracked leather duster coat with ornate Victorian brass filigree, tarnished silver sheriff star, high collar and string tie, bone hands near a single-action revolver in a worn holster, aged ivory skull with subtle cracks. Painterly semi-realistic concept-art finish, believable fabric and bone textures, dramatic readable upper-left lighting, muted desert bone/ochre/rust/charcoal palette with cold Gothic silver. Fully transparent background, no ground, no shadow, no border, no text, no logo, no watermark."
+    },
+    {
+      "id": "enemy.dust_devil",
+      "path": "assets/sprites/enemies/dust_devil.png",
+      "role": "wandering_monster",
+      "expected_width": 1024,
+      "expected_height": 1024,
+      "requires_alpha": true,
+      "status": "pending",
+      "prompt": "Game-ready realistic 2D enemy sprite of a Dust Devil, a towering spiral of windblown desert sand with bone shards and rusted nails suspended in the vortex, three-quarter isometric view, neutral idle pose, painterly semi-realistic materials, same upper-left key light and bone/ochre/rust palette as a skeleton sheriff gunslinger, isolated on fully transparent background, no ground, no shadow, no border, no text, no watermark, centered with generous padding, 1024x1024."
+    },
+    {
+      "id": "enemy.grave_hound",
+      "path": "assets/sprites/enemies/grave_hound.png",
+      "role": "wandering_monster",
+      "expected_width": 1024,
+      "expected_height": 1024,
+      "requires_alpha": true,
+      "status": "pending",
+      "prompt": "Game-ready realistic 2D enemy sprite of a Grave Hound, a low long skeletal desert hound with a rusted iron collar and torn leather harness, ribcage and vertebrae exposed, three-quarter isometric view, neutral idle pose, painterly semi-realistic bone and rust textures, same upper-left key light and bone/ochre/rust/charcoal palette as a skeleton sheriff gunslinger, isolated on fully transparent background, no ground, no shadow, no border, no text, no watermark, centered with generous padding, 1024x1024."
+    },
+    {
+      "id": "enemy.cactus_goolem",
+      "path": "assets/sprites/enemies/cactus_goolem.png",
+      "role": "wandering_monster",
+      "expected_width": 1024,
+      "expected_height": 1024,
+      "requires_alpha": true,
+      "status": "pending",
+      "prompt": "Game-ready realistic 2D enemy sprite of a Cactus Golem, a tall saguaro cactus torso with thorn shoulders, fibrous green flesh, an iron coffin plate bolted to its chest and dusty roots for feet, three-quarter isometric view, neutral idle pose, painterly semi-realistic plant and iron textures, same upper-left key light and bone/ochre/rust palette as a skeleton sheriff gunslinger, isolated on fully transparent background, no ground, no shadow, no border, no text, no watermark, centered with generous padding, 1024x1024."
+    },
+    {
+      "id": "enemy.gilded_vulture",
+      "path": "assets/sprites/enemies/gilded_vulture.png",
+      "role": "wandering_monster",
+      "expected_width": 1024,
+      "expected_height": 1024,
+      "requires_alpha": true,
+      "status": "pending",
+      "prompt": "Game-ready realistic 2D enemy sprite of a Gilded Vulture, an angular desert vulture with ragged feathered wings and an ornate gilded Victorian mask covering its skull, brass eye lenses, three-quarter isometric view, neutral idle pose, painterly semi-realistic feather and tarnished brass textures, same upper-left key light and bone/ochre/rust/charcoal palette as a skeleton sheriff gunslinger, isolated on fully transparent background, no ground, no shadow, no border, no text, no watermark, centered with generous padding, 1024x1024."
+    },
+    {
+      "id": "boss.snek",
+      "path": "assets/sprites/boss/snek.png",
+      "role": "boss",
+      "expected_width": 1024,
+      "expected_height": 1024,
+      "requires_alpha": true,
+      "status": "pending",
+      "prompt": "Game-ready realistic 2D boss sprite of Snek, a colossal desert serpent coiled in a broad spiral, dust-worn amber and charcoal scales, broken sheriff badges and rusted spurs embedded in its hide, forked tongue, three-quarter isometric view, neutral idle coil pose, painterly semi-realistic scale textures with dramatic upper-left lighting, same bone/ochre/rust/charcoal palette as a skeleton sheriff gunslinger, isolated on fully transparent background, no ground, no shadow, no border, no text, no watermark, centered with generous padding, 1024x1024."
+    }
+  ]
+}

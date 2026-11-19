@@ -1,0 +1,79 @@
+extends GutTest
+
+const GameStateScript = preload("res://scripts/core/game_state.gd")
+
+var state: Node
+
+func before_each() -> void:
+	state = GameStateScript.new()
+	add_child_autofree(state)
+
+func after_each() -> void:
+	assert_no_new_orphans()
+
+func test_initial_state_and_reset_signals() -> void:
+	watch_signals(state)
+	assert_eq(state.health, GameStateScript.DEFAULT_MAX_HEALTH)
+	assert_eq(state.ammo, GameStateScript.DEFAULT_MAX_AMMO)
+	state.reset()
+	assert_signal_emitted(state, "state_reset")
+	assert_signal_emitted(state, "health_changed")
+	assert_signal_emitted(state, "ammo_changed")
+	assert_signal_emitted(state, "bounty_changed")
+	assert_signal_emitted(state, "checkpoint_changed")
+
+func test_apply_damage_clamps_and_emits() -> void:
+	watch_signals(state)
+	assert_eq(state.apply_damage(30), 70)
+	assert_eq(state.apply_damage(1000), 0)
+	assert_eq(state.apply_damage(-5), 0)
+	assert_signal_emitted(state, "health_changed")
+
+func test_heal_clamps_to_maximum() -> void:
+	state.apply_damage(40)
+	assert_eq(state.heal(20), 80)
+	assert_eq(state.heal(999), GameStateScript.DEFAULT_MAX_HEALTH)
+	assert_eq(state.heal(0), GameStateScript.DEFAULT_MAX_HEALTH)
+
+func test_ammo_add_and_spend() -> void:
+	state.spend_ammo(GameStateScript.DEFAULT_MAX_AMMO)
+	watch_signals(state)
+	assert_eq(state.add_ammo(5), 5)
+	assert_eq(state.add_ammo(1000), GameStateScript.DEFAULT_MAX_AMMO)
+	assert_eq(state.add_ammo(-1), GameStateScript.DEFAULT_MAX_AMMO)
+	assert_true(state.spend_ammo(4))
+	assert_false(state.spend_ammo(GameStateScript.DEFAULT_MAX_AMMO))
+	assert_false(state.spend_ammo(0))
+	assert_signal_emitted(state, "ammo_changed")
+
+func test_bounty_never_decreases() -> void:
+	watch_signals(state)
+	assert_eq(state.add_bounty(25), 25)
+	assert_eq(state.add_bounty(-10), 25)
+	assert_signal_emitted(state, "bounty_changed")
+
+func test_checkpoint_validation_and_markers() -> void:
+	watch_signals(state)
+	assert_false(state.set_checkpoint(&""))
+	assert_true(state.set_checkpoint(&"mine_shaft"))
+	assert_eq(state.checkpoint, &"mine_shaft")
+	assert_signal_emitted(state, "checkpoint_changed")
+	assert_false(state.add_marker(&""))
+	assert_true(state.add_marker(&"iron"))
+	assert_false(state.add_marker(&"iron"))
+	assert_true(state.has_marker(&"iron"))
+	assert_false(state.has_marker(&"bone"))
+	assert_signal_emitted(state, "marker_collected")
+
+func test_serialize_deserialize_round_trip() -> void:
+	state.apply_damage(11)
+	state.add_bounty(9)
+	state.add_marker(&"brass")
+	var saved: Dictionary = state.serialize()
+	assert_eq(saved.get("health"), 89)
+	state.reset()
+	assert_true(state.deserialize(saved))
+	assert_eq(state.health, 89)
+	assert_eq(state.bounty, 9)
+	assert_true(state.has_marker(&"brass"))
+	assert_false(state.deserialize({"version": 99}))

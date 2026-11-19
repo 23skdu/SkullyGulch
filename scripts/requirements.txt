@@ -1,0 +1,2 @@
+# All verification tooling uses the Python standard library.
+# Intentionally empty: no third-party packages required.

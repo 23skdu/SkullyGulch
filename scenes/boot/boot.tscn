@@ -1,0 +1,12 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/boot.gd" id="1_boot"]
+
+[node name="Main" type="Node"]
+script = ExtResource("1_boot")
+
+[node name="TransitionLayer" type="CanvasLayer" parent="."]
+
+[node name="WorldHost" type="Node" parent="."]
+
+[node name="HUD" type="CanvasLayer" parent="."]
