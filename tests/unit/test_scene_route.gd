@@ -25,4 +25,5 @@ func test_destination_lists_are_consistent() -> void:
 		for destination: StringName in SceneRoute.destinations_for(key):
 			assert_true(SceneRoute.can_transition(key, destination))
 			assert_true(SceneRoute.has_route(destination))
-	assert_eq(SceneRoute.destinations_for(&"level_02").size(), 0)
+	assert_eq(SceneRoute.destinations_for(&"level_02").size(), 1)
+	assert_true(SceneRoute.destinations_for(&"level_02").has(&"main_menu"))

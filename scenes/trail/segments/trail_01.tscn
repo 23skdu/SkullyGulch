@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://scripts/actors/player_2d.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/actors/macaroni.gd" id="2_mac"]
@@ -12,6 +12,14 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/tumbleweed.png" id="10_tumbleweed"]
 [ext_resource type="Script" path="res://scripts/world/day_cycle_controller.gd" id="11_day_cycle"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx_macaroni_meow.wav" id="12_meow"]
+[ext_resource type="Texture2D" path="res://assets/sprites/boss/snek.png" id="13_snek"]
+[ext_resource type="Script" path="res://scripts/world/sky_controller.gd" id="14_sky"]
+[ext_resource type="Script" path="res://scripts/world/weather_controller.gd" id="15_weather"]
+[ext_resource type="Script" path="res://scripts/world/road.gd" id="16_road"]
+[ext_resource type="Script" path="res://scripts/world/shooting_component.gd" id="17_shooting"]
+[ext_resource type="Script" path="res://scripts/world/weapon_upgrade_controller.gd" id="18_upgrades"]
+[ext_resource type="Script" path="res://scripts/world/trail_director.gd" id="19_director"]
+[ext_resource type="Script" path="res://scripts/actors/boss.gd" id="20_boss"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_skully"]
 size = Vector2(52, 96)
@@ -20,6 +28,20 @@ size = Vector2(52, 96)
 size = Vector2(40, 34)
 
 [node name="Trail01" type="Node2D"]
+
+[node name="Sky" type="CanvasLayer" parent="."]
+layer = -20
+
+[node name="SkyView" type="Node2D" parent="Sky"]
+script = ExtResource("14_sky")
+day_cycle_path = NodePath("../../DayCycleController")
+
+[node name="Weather" type="CanvasLayer" parent="."]
+layer = 5
+
+[node name="WeatherView" type="Node2D" parent="Weather"]
+script = ExtResource("15_weather")
+hour_source_path = NodePath("../../Sky/SkyView")
 
 [node name="DayTint" type="CanvasModulate" parent="."]
 color = Color(1, 0.96, 0.85, 1)
@@ -30,6 +52,12 @@ leader_path = NodePath("../DepthSorted/Skully")
 tint_path = NodePath("../DayTint")
 progress_start_x = 220.0
 progress_end_x = 4200.0
+
+[node name="Road" type="Node2D" parent="."]
+script = ExtResource("16_road")
+length = 7600.0
+center_y = 96.0
+width = 268.0
 
 [node name="Ground" type="Node2D" parent="."]
 
@@ -75,6 +103,8 @@ max_distance = 1200.0
 [node name="SandRatA" type="Node2D" parent="DepthSorted"]
 position = Vector2(560, 96)
 script = ExtResource("4_wanderer")
+enemy_id = "enemy.sand_rat"
+screen_index = 0
 patrol_width = 90.0
 speed = 58.0
 seed_value = 11
@@ -86,6 +116,8 @@ scale = Vector2(0.2, 0.2)
 [node name="SandRatB" type="Node2D" parent="DepthSorted"]
 position = Vector2(840, 0)
 script = ExtResource("4_wanderer")
+enemy_id = "enemy.sand_rat"
+screen_index = 0
 patrol_width = 120.0
 speed = 47.0
 seed_value = 19
@@ -95,8 +127,11 @@ texture = ExtResource("8_rat")
 scale = Vector2(0.2, 0.2)
 
 [node name="SnekletA" type="Node2D" parent="DepthSorted"]
-position = Vector2(720, 192)
+position = Vector2(1680, 192)
 script = ExtResource("4_wanderer")
+enemy_id = "enemy.sneklet"
+screen_index = 1
+activation_x = 1300.0
 patrol_width = 140.0
 speed = 36.0
 seed_value = 23
@@ -105,16 +140,115 @@ seed_value = 23
 texture = ExtResource("9_sneklet")
 scale = Vector2(0.26, 0.26)
 
-[node name="SnekletB" type="Node2D" parent="DepthSorted"]
-position = Vector2(1040, 96)
+[node name="SandRatC" type="Node2D" parent="DepthSorted"]
+position = Vector2(2050, 96)
 script = ExtResource("4_wanderer")
+enemy_id = "enemy.sand_rat"
+screen_index = 1
+activation_x = 1300.0
 patrol_width = 110.0
-speed = 31.0
-seed_value = 31
+speed = 52.0
+seed_value = 37
+
+[node name="Sprite2D" type="Sprite2D" parent="DepthSorted/SandRatC"]
+texture = ExtResource("8_rat")
+scale = Vector2(0.2, 0.2)
+
+[node name="SnekletB" type="Node2D" parent="DepthSorted"]
+position = Vector2(2920, 96)
+script = ExtResource("4_wanderer")
+enemy_id = "enemy.sneklet"
+screen_index = 2
+activation_x = 2580.0
+patrol_width = 130.0
+speed = 33.0
+seed_value = 41
 
 [node name="Sprite2D" type="Sprite2D" parent="DepthSorted/SnekletB"]
 texture = ExtResource("9_sneklet")
 scale = Vector2(0.26, 0.26)
+
+[node name="SandRatD" type="Node2D" parent="DepthSorted"]
+position = Vector2(3320, 192)
+script = ExtResource("4_wanderer")
+enemy_id = "enemy.sand_rat"
+screen_index = 2
+activation_x = 2580.0
+patrol_width = 100.0
+speed = 55.0
+seed_value = 43
+
+[node name="Sprite2D" type="Sprite2D" parent="DepthSorted/SandRatD"]
+texture = ExtResource("8_rat")
+scale = Vector2(0.2, 0.2)
+
+[node name="SnekletC" type="Node2D" parent="DepthSorted"]
+position = Vector2(4180, 0)
+script = ExtResource("4_wanderer")
+enemy_id = "enemy.sneklet"
+screen_index = 3
+activation_x = 3860.0
+patrol_width = 120.0
+speed = 38.0
+seed_value = 53
+
+[node name="Sprite2D" type="Sprite2D" parent="DepthSorted/SnekletC"]
+texture = ExtResource("9_sneklet")
+scale = Vector2(0.26, 0.26)
+
+[node name="SandRatE" type="Node2D" parent="DepthSorted"]
+position = Vector2(4550, 96)
+script = ExtResource("4_wanderer")
+enemy_id = "enemy.sand_rat"
+screen_index = 3
+activation_x = 3860.0
+patrol_width = 130.0
+speed = 50.0
+seed_value = 59
+
+[node name="Sprite2D" type="Sprite2D" parent="DepthSorted/SandRatE"]
+texture = ExtResource("8_rat")
+scale = Vector2(0.2, 0.2)
+
+[node name="SnekletD" type="Node2D" parent="DepthSorted"]
+position = Vector2(5480, 192)
+script = ExtResource("4_wanderer")
+enemy_id = "enemy.sneklet"
+screen_index = 4
+activation_x = 5160.0
+patrol_width = 150.0
+speed = 34.0
+seed_value = 61
+
+[node name="Sprite2D" type="Sprite2D" parent="DepthSorted/SnekletD"]
+texture = ExtResource("9_sneklet")
+scale = Vector2(0.26, 0.26)
+
+[node name="SandRatF" type="Node2D" parent="DepthSorted"]
+position = Vector2(5860, 96)
+script = ExtResource("4_wanderer")
+enemy_id = "enemy.sand_rat"
+screen_index = 4
+activation_x = 5160.0
+patrol_width = 100.0
+speed = 56.0
+seed_value = 67
+
+[node name="Sprite2D" type="Sprite2D" parent="DepthSorted/SandRatF"]
+texture = ExtResource("8_rat")
+scale = Vector2(0.2, 0.2)
+
+[node name="Snek" type="Node2D" parent="DepthSorted"]
+position = Vector2(6680, 192)
+script = ExtResource("20_boss")
+boss_id = "boss.snek"
+display_name = "SNEK"
+max_health = 16
+reward_level = 2
+
+[node name="Sprite2D" type="Sprite2D" parent="DepthSorted/Snek"]
+texture = ExtResource("13_snek")
+scale = Vector2(0.52, 0.52)
 
 [node name="TumbleweedA" type="Node2D" parent="DepthSorted"]
 position = Vector2(-48, 168)
@@ -143,3 +277,22 @@ scale = Vector2(0.11, 0.11)
 [node name="Camera2D" type="Camera2D" parent="."]
 position = Vector2(640, 96)
 enabled = true
+
+[node name="ShootingComponent" type="Node2D" parent="."]
+script = ExtResource("17_shooting")
+shooter_path = NodePath("../DepthSorted/Skully")
+target_parent_path = NodePath("../DepthSorted")
+range = 900.0
+damage = 4
+
+[node name="WeaponUpgradeController" type="Node" parent="."]
+script = ExtResource("18_upgrades")
+
+[node name="TrailDirector" type="Node" parent="."]
+script = ExtResource("19_director")
+leader_path = NodePath("../DepthSorted/Skully")
+boss_path = NodePath("../DepthSorted/Snek")
+enemy_parent_path = NodePath("../DepthSorted")
+total_screens = 5
+gate_x = 6400.0
+next_scene_key = "level_02"

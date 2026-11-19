@@ -1,3 +1,228 @@
-[gd_scene format=3]
+[gd_scene load_steps=23 format=3]
+
+[ext_resource type="Script" path="res://scripts/actors/player_2d.gd" id="1_player"]
+[ext_resource type="Script" path="res://scripts/actors/macaroni.gd" id="2_mac"]
+[ext_resource type="Script" path="res://scripts/components/revolver_component.gd" id="3_gun"]
+[ext_resource type="Script" path="res://scripts/actors/wanderer.gd" id="4_wanderer"]
+[ext_resource type="Script" path="res://scripts/actors/tumbleweed.gd" id="5_tumbleweed"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/skully_gulch.png" id="6_skully"]
+[ext_resource type="Texture2D" path="res://assets/sprites/sidekicks/macaroni.png" id="7_mac"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/grave_hound.png" id="8_hound"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/cactus_goolem.png" id="9_goolem"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/tumbleweed.png" id="10_tumbleweed"]
+[ext_resource type="Script" path="res://scripts/world/day_cycle_controller.gd" id="11_day_cycle"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_macaroni_meow.wav" id="12_meow"]
+[ext_resource type="Script" path="res://scripts/world/sky_controller.gd" id="13_sky"]
+[ext_resource type="Script" path="res://scripts/world/weather_controller.gd" id="14_weather"]
+[ext_resource type="Script" path="res://scripts/world/road.gd" id="15_road"]
+[ext_resource type="Script" path="res://scripts/world/shooting_component.gd" id="16_shooting"]
+[ext_resource type="Script" path="res://scripts/world/weapon_upgrade_controller.gd" id="17_upgrades"]
+[ext_resource type="Script" path="res://scripts/world/trail_director.gd" id="18_director"]
+[ext_resource type="Script" path="res://scripts/actors/boss.gd" id="19_boss"]
+[ext_resource type="Texture2D" path="res://assets/sprites/boss/hooch.png" id="20_hooch"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_skully"]
+size = Vector2(52, 96)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_mac"]
+size = Vector2(40, 34)
 
 [node name="Level02" type="Node2D"]
+
+[node name="Sky" type="CanvasLayer" parent="."]
+layer = -20
+
+[node name="SkyView" type="Node2D" parent="Sky"]
+script = ExtResource("13_sky")
+day_cycle_path = NodePath("../../DayCycleController")
+
+[node name="Weather" type="CanvasLayer" parent="."]
+layer = 5
+
+[node name="WeatherView" type="Node2D" parent="Weather"]
+script = ExtResource("14_weather")
+hour_source_path = NodePath("../../Sky/SkyView")
+
+[node name="DayTint" type="CanvasModulate" parent="."]
+color = Color(1, 0.96, 0.85, 1)
+
+[node name="DayCycleController" type="Node" parent="."]
+script = ExtResource("11_day_cycle")
+leader_path = NodePath("../DepthSorted/Skully")
+tint_path = NodePath("../DayTint")
+progress_start_x = 220.0
+progress_end_x = 3840.0
+
+[node name="Road" type="Node2D" parent="."]
+script = ExtResource("15_road")
+length = 4800.0
+center_y = 96.0
+width = 268.0
+
+[node name="DepthSorted" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Skully" type="CharacterBody2D" parent="DepthSorted"]
+position = Vector2(220, 192)
+motion_mode = 1
+collision_layer = 2
+collision_mask = 1
+script = ExtResource("1_player")
+
+[node name="Sprite2D" type="Sprite2D" parent="DepthSorted/Skully"]
+texture = ExtResource("6_skully")
+scale = Vector2(0.32, 0.32)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DepthSorted/Skully"]
+shape = SubResource("RectangleShape2D_skully")
+
+[node name="Revolver" type="Node" parent="DepthSorted/Skully"]
+script = ExtResource("3_gun")
+
+[node name="Macaroni" type="CharacterBody2D" parent="DepthSorted"]
+position = Vector2(168, 96)
+motion_mode = 1
+collision_layer = 2
+collision_mask = 1
+script = ExtResource("2_mac")
+
+[node name="Sprite2D" type="Sprite2D" parent="DepthSorted/Macaroni"]
+texture = ExtResource("7_mac")
+scale = Vector2(0.24, 0.24)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DepthSorted/Macaroni"]
+shape = SubResource("RectangleShape2D_mac")
+
+[node name="MeowPlayer" type="AudioStreamPlayer2D" parent="DepthSorted/Macaroni"]
+stream = ExtResource("12_meow")
+volume_db = 8.0
+max_distance = 1200.0
+
+[node name="GraveHoundA" type="Node2D" parent="DepthSorted"]
+position = Vector2(620, 96)
+script = ExtResource("4_wanderer")
+enemy_id = "enemy.grave_hound"
+screen_index = 0
+patrol_width = 90.0
+speed = 62.0
+seed_value = 71
+
+[node name="Sprite2D" type="Sprite2D" parent="DepthSorted/GraveHoundA"]
+texture = ExtResource("8_hound")
+scale = Vector2(0.22, 0.22)
+
+[node name="CactusGolemB" type="Node2D" parent="DepthSorted"]
+position = Vector2(980, 0)
+script = ExtResource("4_wanderer")
+enemy_id = "enemy.cactus_goolem"
+screen_index = 0
+patrol_width = 110.0
+speed = 30.0
+seed_value = 73
+
+[node name="Sprite2D" type="Sprite2D" parent="DepthSorted/CactusGolemB"]
+texture = ExtResource("9_goolem")
+scale = Vector2(0.24, 0.24)
+
+[node name="GraveHoundC" type="Node2D" parent="DepthSorted"]
+position = Vector2(1900, 192)
+script = ExtResource("4_wanderer")
+enemy_id = "enemy.grave_hound"
+screen_index = 1
+activation_x = 1300.0
+patrol_width = 120.0
+speed = 58.0
+seed_value = 79
+
+[node name="Sprite2D" type="Sprite2D" parent="DepthSorted/GraveHoundC"]
+texture = ExtResource("8_hound")
+scale = Vector2(0.22, 0.22)
+
+[node name="CactusGolemD" type="Node2D" parent="DepthSorted"]
+position = Vector2(2300, 96)
+script = ExtResource("4_wanderer")
+enemy_id = "enemy.cactus_goolem"
+screen_index = 1
+activation_x = 1300.0
+patrol_width = 100.0
+speed = 28.0
+seed_value = 83
+
+[node name="Sprite2D" type="Sprite2D" parent="DepthSorted/CactusGolemD"]
+texture = ExtResource("9_goolem")
+scale = Vector2(0.24, 0.24)
+
+[node name="GraveHoundE" type="Node2D" parent="DepthSorted"]
+position = Vector2(3100, 0)
+script = ExtResource("4_wanderer")
+enemy_id = "enemy.grave_hound"
+screen_index = 2
+activation_x = 2580.0
+patrol_width = 130.0
+speed = 64.0
+seed_value = 89
+
+[node name="Sprite2D" type="Sprite2D" parent="DepthSorted/GraveHoundE"]
+texture = ExtResource("8_hound")
+scale = Vector2(0.22, 0.22)
+
+[node name="CactusGolemF" type="Node2D" parent="DepthSorted"]
+position = Vector2(3500, 192)
+script = ExtResource("4_wanderer")
+enemy_id = "enemy.cactus_goolem"
+screen_index = 2
+activation_x = 2580.0
+patrol_width = 90.0
+speed = 32.0
+seed_value = 97
+
+[node name="Sprite2D" type="Sprite2D" parent="DepthSorted/CactusGolemF"]
+texture = ExtResource("9_goolem")
+scale = Vector2(0.24, 0.24)
+
+[node name="Hooch" type="Node2D" parent="DepthSorted"]
+position = Vector2(4100, 192)
+script = ExtResource("19_boss")
+boss_id = "boss.hooch"
+display_name = "HOOCH"
+max_health = 24
+reward_level = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="DepthSorted/Hooch"]
+texture = ExtResource("20_hooch")
+scale = Vector2(0.56, 0.56)
+
+[node name="TumbleweedA" type="Node2D" parent="DepthSorted"]
+position = Vector2(-48, 168)
+script = ExtResource("5_tumbleweed")
+start_x = -48.0
+base_y = 168.0
+roll_speed = 150.0
+seed_value = 13
+
+[node name="Sprite2D" type="Sprite2D" parent="DepthSorted/TumbleweedA"]
+texture = ExtResource("10_tumbleweed")
+scale = Vector2(0.13, 0.13)
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(640, 96)
+enabled = true
+
+[node name="ShootingComponent" type="Node2D" parent="."]
+script = ExtResource("16_shooting")
+shooter_path = NodePath("../DepthSorted/Skully")
+target_parent_path = NodePath("../DepthSorted")
+range = 1100.0
+damage = 6
+
+[node name="WeaponUpgradeController" type="Node" parent="."]
+script = ExtResource("17_upgrades")
+
+[node name="TrailDirector" type="Node" parent="."]
+script = ExtResource("18_director")
+leader_path = NodePath("../DepthSorted/Skully")
+boss_path = NodePath("../DepthSorted/Hooch")
+enemy_parent_path = NodePath("../DepthSorted")
+total_screens = 3
+gate_x = 3840.0
+next_scene_key = "main_menu"

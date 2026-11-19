@@ -1,0 +1,177 @@
+extends GutTest
+
+const TrailScene = preload("res://scenes/trail/segments/trail_01.tscn")
+const LevelTwoScene = preload("res://scenes/trail/segments/level_02.tscn")
+const HudScript = preload("res://scripts/ui/hud.gd")
+const UpgradeScript = preload("res://scripts/world/weapon_upgrade_controller.gd")
+
+var trail: Node
+
+func before_each() -> void:
+	GameState.reset()
+	SceneDirector.current_key = &"trail_01"
+
+func after_each() -> void:
+	SceneDirector.current_key = &"boot"
+	SceneDirector.is_transitioning = false
+	GameState.reset()
+	assert_no_new_orphans()
+
+func _make_trail() -> Node:
+	trail = TrailScene.instantiate()
+	add_child_autofree(trail)
+	return trail
+
+func _make_hud() -> CanvasLayer:
+	var hud := CanvasLayer.new()
+	hud.set_script(HudScript)
+	var top := PanelContainer.new()
+	top.name = "TopBar"
+	var stack := VBoxContainer.new()
+	stack.name = "Stack"
+	for label_name: String in ["AmmoLabel", "WeaponLabel", "ProgressLabel", "StatusLabel"]:
+		var label := Label.new()
+		label.name = label_name
+		stack.add_child(label)
+	top.add_child(stack)
+	hud.add_child(top)
+	var pause := PanelContainer.new()
+	pause.name = "PausePanel"
+	for button_name: String in ["Resume", "ExitToMenu", "Quit"]:
+		var button := Button.new()
+		button.name = button_name
+		pause.add_child(button)
+	hud.add_child(pause)
+	add_child_autofree(hud)
+	return hud
+
+func test_road_runs_down_the_center_of_the_trail() -> void:
+	_make_trail()
+	var road: Node2D = trail.get_node("Road") as Node2D
+	assert_not_null(road)
+	assert_eq(float(road.get("center_y")), 96.0)
+	assert_gt(float(road.get("width")), 200.0)
+	assert_gt(float(road.get("length")), TrailProgress.boss_gate_x())
+
+func test_sneklets_stay_hidden_until_their_screen() -> void:
+	_make_trail()
+	var sneklet: Node2D = trail.get_node("DepthSorted/SnekletA") as Node2D
+	var rider: Node2D = trail.get_node("DepthSorted/Skully") as Node2D
+	assert_false(sneklet.visible, "snakes should not be on screen at the start")
+	rider.global_position.x = 1400.0
+	sneklet._process(0.1)
+	assert_true(sneklet.visible)
+	assert_true(sneklet.active)
+
+func test_shots_hit_the_nearest_lane_reachable_target() -> void:
+	watch_signals(EventBus)
+	_make_trail()
+	var shooting: Node2D = trail.get_node("ShootingComponent") as Node2D
+	watch_signals(shooting)
+	var rat: Node2D = trail.get_node("DepthSorted/SandRatA") as Node2D
+	rat.set("health", 10)
+	shooting.fire_hitscan()
+	assert_eq(shooting.get("shots_fired"), 1)
+	assert_eq(shooting.get("hits_landed"), 1)
+	assert_signal_emitted(EventBus, "damage_dealt")
+	assert_signal_emitted(shooting, "target_hit")
+
+func test_gun_tiers_change_firing_cadence() -> void:
+	_make_trail()
+	var gun: Node = trail.get_node("DepthSorted/Skully/Revolver")
+	gun.set_tier(WeaponUpgrades.TIER_GATLING)
+	assert_eq(gun.tier, WeaponUpgrades.TIER_GATLING)
+	assert_true(gun.try_fire())
+	assert_false(gun.try_fire(), "the Gatling must respect its fire interval")
+	gun._physics_process(0.1)
+	assert_true(gun.try_fire())
+
+func test_upgrade_controller_unlocks_only_after_snek() -> void:
+	watch_signals(EventBus)
+	var controller: Node = UpgradeScript.new()
+	add_child_autofree(controller)
+	assert_eq(controller.last_tier, WeaponUpgrades.TIER_PISTOL)
+	GameState.set_level(2)
+	assert_eq(controller.last_tier, WeaponUpgrades.TIER_RIFLE)
+	GameState.note_screen_cleared()
+	GameState.note_screen_cleared()
+	assert_eq(controller.last_tier, WeaponUpgrades.TIER_GATLING)
+	assert_signal_emitted(EventBus, "weapon_tier_changed")
+
+func test_five_cleared_screens_reveal_snek() -> void:
+	watch_signals(EventBus)
+	_make_trail()
+	var director: Node = trail.get_node("TrailDirector")
+	director._collect_enemies()
+	var rider: Node2D = trail.get_node("DepthSorted/Skully") as Node2D
+	var boss: Node2D = trail.get_node("DepthSorted/Snek") as Node2D
+	for screen: int in range(TrailProgress.SCREENS_TO_BOSS):
+		for enemy: Node in get_tree().get_nodes_in_group("screen_enemy"):
+			if int(enemy.get("screen_index")) == screen:
+				enemy.defeated.emit(StringName(enemy.get("enemy_id")))
+		rider.global_position.x = TrailProgress.screen_end_x(screen)
+		director._process(0.0)
+	assert_eq(director.cleared_screens, TrailProgress.SCREENS_TO_BOSS)
+	assert_eq(GameState.cleared_in_level, TrailProgress.SCREENS_TO_BOSS)
+	assert_true(director.boss_is_revealed)
+	assert_true(boss.visible)
+	assert_signal_emitted(EventBus, "boss_ready")
+
+func test_hud_shows_ammo_and_can_pause_and_exit() -> void:
+	watch_signals(EventBus)
+	var hud: CanvasLayer = _make_hud()
+	var ammo_label: Label = hud.get_node("TopBar/Stack/AmmoLabel") as Label
+	assert_eq(ammo_label.text, "AMMO  6 / 24")
+	EventBus.chambers_changed.emit(4, 6)
+	assert_eq(ammo_label.text, "AMMO  4 / 24")
+	assert_true(hud.visible)
+	hud.toggle_pause()
+	assert_true(hud.is_paused())
+	assert_true((hud.get_node("PausePanel") as PanelContainer).visible)
+	hud.resume()
+	assert_false(hud.is_paused())
+	GameState.set_level(2)
+	GameState.apply_damage(5)
+	SceneDirector.is_transitioning = true
+	hud.exit_to_menu()
+	assert_eq(GameState.level, GameState.DEFAULT_LEVEL)
+	assert_false(hud.is_paused())
+	SceneDirector.is_transitioning = false
+
+func test_sky_swaps_sun_for_moon_and_draws_a_horizon() -> void:
+	_make_trail()
+	var sky: Node2D = trail.get_node("Sky/SkyView") as Node2D
+	sky.set("use_fixed_hour", true)
+	sky.set("fixed_hour", 12.0)
+	sky.refresh()
+	assert_eq(sky.body(), Celestial.BODY_SUN)
+	assert_gt(sky.horizon_y(), 100.0)
+	assert_gt(sky.body_position().y, 0.0)
+	sky.set("fixed_hour", 1.0)
+	sky.refresh()
+	assert_eq(sky.body(), Celestial.BODY_MOON)
+
+func test_weather_can_be_rain_lightning_or_heat() -> void:
+	watch_signals(EventBus)
+	_make_trail()
+	var weather: Node2D = trail.get_node("Weather/WeatherView") as Node2D
+	weather.set("use_fixed_weather", true)
+	for kind: StringName in [Weather.WEATHER_RAIN, Weather.WEATHER_LIGHTNING, Weather.WEATHER_HEAT]:
+		weather.set("fixed_weather", kind)
+		weather.refresh()
+		assert_eq(weather.get("weather"), kind)
+	assert_signal_emitted(EventBus, "weather_changed")
+
+func test_level_two_features_the_ghost_rat_hooch() -> void:
+	var level_two: Node = LevelTwoScene.instantiate()
+	add_child_autofree(level_two)
+	var boss: Node2D = level_two.get_node("DepthSorted/Hooch") as Node2D
+	assert_not_null(boss)
+	assert_eq(boss.get("boss_id"), StringName("boss.hooch"))
+	assert_eq(boss.get("display_name"), "HOOCH")
+	assert_false(boss.visible)
+	boss.reveal()
+	assert_true(boss.visible)
+	var director: Node = level_two.get_node("TrailDirector")
+	assert_eq(director.total_screens, 3)
+	assert_eq(director.next_scene_key, StringName("main_menu"))

@@ -1,12 +1,109 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/boot.gd" id="1_boot"]
+[ext_resource type="Script" path="res://scripts/ui/hud.gd" id="2_hud"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud"]
+bg_color = Color(0.06, 0.05, 0.06, 0.88)
+border_color = Color(0.72, 0.52, 0.28, 0.85)
+border_width_left = 2
+border_width_right = 2
+border_width_top = 2
+border_width_bottom = 2
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+content_margin_left = 14.0
+content_margin_right = 14.0
+content_margin_top = 10.0
+content_margin_bottom = 10.0
 
 [node name="Main" type="Node"]
 script = ExtResource("1_boot")
 
 [node name="TransitionLayer" type="CanvasLayer" parent="."]
+layer = 20
 
 [node name="WorldHost" type="Node" parent="."]
 
 [node name="HUD" type="CanvasLayer" parent="."]
+layer = 10
+script = ExtResource("2_hud")
+
+[node name="TopBar" type="PanelContainer" parent="HUD"]
+anchors_preset = 10
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 16.0
+offset_top = 14.0
+offset_right = 470.0
+offset_bottom = 132.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_hud")
+
+[node name="Stack" type="VBoxContainer" parent="HUD/TopBar"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="AmmoLabel" type="Label" parent="HUD/TopBar/Stack"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1.0, 0.88, 0.62, 1)
+theme_override_font_sizes/font_size = 22
+text = "AMMO  6 / 24"
+
+[node name="WeaponLabel" type="Label" parent="HUD/TopBar/Stack"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.72, 0.46, 1)
+theme_override_font_sizes/font_size = 16
+text = "PEACEMAKER"
+
+[node name="ProgressLabel" type="Label" parent="HUD/TopBar/Stack"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "LEVEL 1   SCREEN 1 / 5"
+
+[node name="StatusLabel" type="Label" parent="HUD/TopBar/Stack"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.78, 0.72, 1)
+theme_override_font_sizes/font_size = 14
+text = "DAY   CLEAR   SNEK AWAITS"
+
+[node name="PausePanel" type="PanelContainer" parent="HUD"]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -190.0
+offset_top = -208.0
+offset_right = 190.0
+offset_bottom = 208.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_hud")
+
+[node name="Stack" type="VBoxContainer" parent="HUD/PausePanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="HUD/PausePanel/Stack"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1.0, 0.84, 0.56, 1)
+theme_override_font_sizes/font_size = 26
+text = "PAUSED"
+horizontal_alignment = 1
+
+[node name="Resume" type="Button" parent="HUD/PausePanel/Stack"]
+layout_mode = 2
+custom_minimum_size = Vector2(300, 52)
+text = "RESUME"
+
+[node name="ExitToMenu" type="Button" parent="HUD/PausePanel/Stack"]
+layout_mode = 2
+custom_minimum_size = Vector2(300, 52)
+text = "EXIT TO MENU"
+
+[node name="Quit" type="Button" parent="HUD/PausePanel/Stack"]
+layout_mode = 2
+custom_minimum_size = Vector2(300, 52)
+text = "QUIT GAME"

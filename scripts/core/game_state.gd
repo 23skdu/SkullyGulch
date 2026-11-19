@@ -8,10 +8,13 @@ signal bounty_changed(total: int)
 signal checkpoint_changed(key: StringName)
 signal marker_collected(marker: StringName)
 signal state_reset()
+signal level_changed(level: int)
+signal level_progress_changed(cleared: int)
 
 const DEFAULT_MAX_HEALTH: int = 100
 const DEFAULT_MAX_AMMO: int = 24
 const DEFAULT_CHECKPOINT: StringName = &"trail_01"
+const DEFAULT_LEVEL: int = 1
 
 var max_health: int = DEFAULT_MAX_HEALTH
 var health: int = DEFAULT_MAX_HEALTH
@@ -20,6 +23,8 @@ var ammo: int = DEFAULT_MAX_AMMO
 var bounty: int = 0
 var checkpoint: StringName = DEFAULT_CHECKPOINT
 var markers: Dictionary = {}
+var level: int = DEFAULT_LEVEL
+var cleared_in_level: int = 0
 
 func _init() -> void:
 	reset()
@@ -32,11 +37,30 @@ func reset() -> void:
 	bounty = 0
 	checkpoint = DEFAULT_CHECKPOINT
 	markers = {}
+	level = DEFAULT_LEVEL
+	cleared_in_level = 0
 	state_reset.emit()
 	health_changed.emit(health, max_health)
 	ammo_changed.emit(ammo)
 	bounty_changed.emit(bounty)
 	checkpoint_changed.emit(checkpoint)
+	level_changed.emit(level)
+	level_progress_changed.emit(cleared_in_level)
+
+func set_level(value: int) -> bool:
+	var next_level: int = maxi(1, value)
+	if next_level == level:
+		return false
+	level = next_level
+	cleared_in_level = 0
+	level_changed.emit(level)
+	level_progress_changed.emit(cleared_in_level)
+	return true
+
+func note_screen_cleared() -> int:
+	cleared_in_level += 1
+	level_progress_changed.emit(cleared_in_level)
+	return cleared_in_level
 
 func apply_damage(amount: int) -> int:
 	if amount <= 0:
@@ -100,6 +124,8 @@ func serialize() -> Dictionary:
 		"bounty": bounty,
 		"checkpoint": String(checkpoint),
 		"markers": markers.duplicate(),
+		"level": level,
+		"cleared_in_level": cleared_in_level,
 	}
 
 func deserialize(data: Dictionary) -> bool:
@@ -113,8 +139,12 @@ func deserialize(data: Dictionary) -> bool:
 	checkpoint = StringName(String(data.get("checkpoint", String(DEFAULT_CHECKPOINT))))
 	var loaded_markers: Dictionary = data.get("markers", {})
 	markers = loaded_markers.duplicate() if loaded_markers is Dictionary else {}
+	level = maxi(1, int(data.get("level", DEFAULT_LEVEL)))
+	cleared_in_level = maxi(0, int(data.get("cleared_in_level", 0)))
 	health_changed.emit(health, max_health)
 	ammo_changed.emit(ammo)
 	bounty_changed.emit(bounty)
 	checkpoint_changed.emit(checkpoint)
+	level_changed.emit(level)
+	level_progress_changed.emit(cleared_in_level)
 	return true

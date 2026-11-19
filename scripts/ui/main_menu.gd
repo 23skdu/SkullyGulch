@@ -15,9 +15,10 @@ const CONTROLS_TEXT: String = (
 	+ "[b]DRAW[/b]   Left mouse or Space — fire the six-shooter\n"
 	+ "[b]RELOAD[/b]   R — 1.6 second reload from your reserve rounds\n"
 	+ "[b]INTERACT[/b]   E — doors, pickups, and markers\n"
-	+ "[b]PAUSE[/b]   Esc\n\n"
-	+ "Six shots, then you must reload. Macaroni wanders nearby and calls out; "
-	+ "tumbleweeds roll through harmlessly, so save your lead."
+	+ "[b]PAUSE[/b]   Esc — Resume, Exit to Menu, or Quit\n\n"
+	+ "Six shots, then you must reload. Clear five screens to reach Snek. "
+	+ "After he falls, Level 2 unlocks the repeater rifle and then the Gatling. "
+	+ "Macaroni calls out; tumbleweeds are harmless, so save your lead."
 )
 
 const STORY_TEXT: String = (
@@ -28,8 +29,10 @@ const STORY_TEXT: String = (
 	+ "At his heel trots Macaroni, a black tabby with a red bandana who has opinions "
 	+ "about everything. Westward, small rodents and hatchling Sneks scatter "
 	+ "through the three lanes while tumbleweeds roll past like tumbling skulls.\n\n"
-	+ "Three markers — iron, brass, and bone — open the gate to Snek, the giant "
-	+ "desert serpent waiting at the sinkhole. Bring rounds. Bring nerve."
+	+ "Ride five screens of the hard-packed road, clear every varmint, and face "
+	+ "Snek at the sinkhole. Win and the repeater rifle is yours; two more screens "
+	+ "earn the Gatling. Beyond waits Hooch, a giant ghost rat with cold green eyes. "
+	+ "Bring rounds. Bring nerve."
 )
 
 const ABOUT_TEXT: String = (

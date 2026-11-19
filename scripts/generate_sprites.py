@@ -554,6 +554,64 @@ def draw_snek(c: Canvas, seed: int) -> None:
         c.ellipse(x, 376 + math.sin(i) * 6, 8, 10, BONE, shade=bright_shade)
 
 
+def draw_hooch(c: Canvas, seed: int) -> None:
+    """Hooch: the enormous ghost rat that haunts the end of Level 2."""
+    spectral = (188, 210, 224)
+    spectral_dark = (104, 126, 154)
+    ghost_glow = (172, 244, 202)
+
+    # Long naked tail curling out behind the hunched body.
+    c.line(742, 660, 836, 612, 34, spectral_dark, alpha=170, shade=dark_shade)
+    c.line(836, 612, 892, 690, 26, spectral_dark, alpha=150, shade=dark_shade)
+    c.line(892, 690, 858, 772, 18, spectral, alpha=130, shade=dark_shade)
+
+    # Oversized body and the ragged shroud hanging off it.
+    c.ellipse(540, 590, 296, 218, spectral_dark, alpha=185, shade=dark_shade)
+    c.ellipse(520, 560, 262, 186, spectral, alpha=170, shade=light_shade)
+    for i in range(9):
+        x = 300 + i * 58
+        y = 690 + int(noise2(i, 3, seed) * 24)
+        tail = 120 + int(noise2(i, 4, seed) * 70)
+        c.fill_polygon(
+            [(x, y), (x + 52, y), (x + 40, y + tail), (x + 12, y + tail - 24)],
+            spectral,
+            alpha=120,
+            shade=dark_shade,
+        )
+    for x in (390, 470, 610, 690):
+        c.line(x, 716, x + 8, 806, 22, spectral_dark, alpha=180, shade=bright_shade)
+        c.ellipse(x + 12, 818, 26, 14, spectral, alpha=170, shade=bright_shade)
+
+    # Head, muzzle, and two enormous ears.
+    c.ellipse(300, 470, 132, 104, spectral, alpha=210, shade=bright_shade)
+    c.fill_polygon([(196, 470), (300, 436), (300, 520)], spectral, alpha=210, shade=bright_shade)
+    c.ellipse(300, 320, 86, 108, spectral_dark, alpha=190, shade=bright_shade)
+    c.ellipse(300, 322, 62, 82, (150, 120, 138), alpha=150, shade=dark_shade)
+    c.ellipse(404, 336, 74, 94, spectral_dark, alpha=180, shade=bright_shade)
+    c.ellipse(404, 338, 52, 70, (150, 120, 138), alpha=140, shade=dark_shade)
+
+    # Cold glowing eyes with slit pupils.
+    c.ellipse(248, 448, 22, 18, ghost_glow, alpha=235, shade=bright_shade)
+    c.ellipse(346, 448, 22, 18, ghost_glow, alpha=235, shade=bright_shade)
+    c.ellipse(248, 448, 8, 14, VOID, shade=None)
+    c.ellipse(346, 448, 8, 14, VOID, shade=None)
+
+    # Twitching nose, whiskers, and yellowed teeth.
+    c.ellipse(192, 492, 18, 13, (150, 96, 106), alpha=220, shade=bright_shade)
+    for i in range(3):
+        c.line(200, 500 + i * 12, 112, 476 + i * 22, 4, spectral, alpha=150, shade=None)
+    for i in range(5):
+        x = 214 + i * 20
+        c.fill_polygon([(x, 516), (x + 14, 516), (x + 7, 542)], BONE, alpha=200, shade=bright_shade)
+
+    # A faint spectral aura sells the "giant ghost" read at boss size.
+    for i in range(16):
+        angle = 2 * math.pi * i / 16
+        px = 520 + math.cos(angle) * 330
+        py = 560 + math.sin(angle) * 250
+        c.ellipse(px, py, 10 + int(noise2(i, 7, seed) * 16), 8, ghost_glow, alpha=36, shade=None)
+
+
 def draw_macaroni(c: Canvas, seed: int) -> None:
     """Macaroni: a black tabby with faint stripes and a dusty red bandana."""
     # Tail curls behind the sitting body.
@@ -912,6 +970,7 @@ RENDERERS: dict[str, Callable[[Canvas, int], None]] = {
     "enemy.cactus_goolem": draw_cactus_goolem,
     "enemy.gilded_vulture": draw_gilded_vulture,
     "boss.snek": draw_snek,
+    "boss.hooch": draw_hooch,
 }
 
 

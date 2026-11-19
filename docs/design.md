@@ -6,16 +6,19 @@
 **Protagonist:** Skully Gulch, a skeleton sheriff delivering justice on both sides of the law  
 **Sidekick:** **Macaroni**, a black tabby cat who wanders the trail and meows  
 **Signature mechanic:** Skully's **six-shooter**: six chambers, dry-fire lockout, and timed reloads from reserve rounds  
+**Weapon tiers:** Peacemaker pistol → repeater rifle → Gatling, locked until Level 2 is reached  
 **Level 1 wanderers:** Small desert rodents and hatchling **Sneklets**, plus harmless rolling tumbleweeds  
-**Day cycle:** Sunrise and sunset are driven by the player's local clock and advanced by trail progress  
-**Main menu:** Sunset desert title screen with Controls, Story, About/GitHub, and Exit  
-**Level 1 finale:** Boss fight against **Snek**, a giant desert serpent
+**Day cycle:** Sunrise and sunset are driven by the player's local clock and advanced by trail progress; a drawn sun/moon crosses a hard horizon line  
+**Weather:** Rain, lightning, and desert heat are seeded from the current day phase  
+**Main menu:** Sunset desert title screen with Game Keys, Story, Aboot/GitHub, and Exit  
+**Level 1 finale:** Five cleared screens open the gate to **Snek**, a giant desert serpent  
+**Level 2 finale:** Three cleared screens open the gate to **Hooch**, a giant ghost rat
 
 ---
 
 ## 1. High concept
 
-> A lawman made of bone rides the last stagecoach into a desert that forgot the sun, followed by a black tabby called Macaroni. He walks a narrow strip of wasteland in an isometric-looking dungeon crawl, ducking into abandoned mines and iron-banded mission houses where the view snaps to first person and the revolver does the talking — when it has rounds left. At the end of the trail waits Snek.
+> A lawman made of bone rides the last stagecoach into a desert that forgot the sun, followed by a black tabby called Macaroni. He walks a narrow strip of wasteland in an isometric-looking side-crawl, clearing five screens of varmints to reach Snek, the giant desert serpent at the sinkhole. Beat him and a longer road opens with a repeater rifle, then a Gatling — and at its end waits Hooch, a giant ghost rat with cold green eyes. The revolver does the talking when it has rounds left.
 
 ### 1.1 Design pillars
 
@@ -25,31 +28,31 @@
 | **Two lenses, one lawman** | The outdoor crawl uses a 2D presentation; caves and buildings are compact 3D FPS arenas. Both lenses share the same player state, inventory, and damage model. |
 | **Grit meets gilt** | Dust, sun-bleached bone, rusted iron, and revolver smoke collide with brass filigree, stained glass, candelabra light, and cathedral shadow. A spaghetti-western streak runs through it all, from Macaroni's bandana to the spurs embedded in Snek's hide. |
 | **Six shots, then git** | The six-shooter is a resource, not a cooldown: chambers deplete, an empty gun clicks, and a reload takes 1.6 seconds of committed time. Reserve rounds and cover decide when to reload. |
-| **A sky with a clock** | The desert remembers the player's real local time. Riding east pushes the sun toward dawn or dusk, so the same trail can begin in morning light and end under a sunset sky — or start at dusk and roll into night before Snek. |
-| **Justice is a loop** | Read the threat → choose a lane → draw and fire → count your rounds → collect bounty → descend. Every encounter teaches the next. |
+| **Clear the road** | A screen only counts once every monster on it is down and Skully has ridden past its edge. Five clean screens open the Snek gate; three more open the way to Hooch. The HUD shows the count. |
+| **Earn the bigger gun** | Level 1 is pistol-only. Winning the Snek fight unlocks Level 2 and the repeater rifle; clearing two more screens earns the Gatling. All tiers share one reserve of rounds. |
+| **A sky with a clock** | The desert remembers the player's real local time. Riding east pushes the sun toward dawn or dusk, so the same trail can begin in morning light and end under a sunset sky — or start at dusk and roll into night before Snek. A sun or moon climbs and sets along a crisp horizon line. |
+| **Weather with a mood** | Day phases choose a seeded variant: desert heat under the midday sun, passing rain at dawn or dusk, and cold lightning at night. Weather tints the scene and its drops, bolts, or heat waves animate over the world. |
+| **Justice is a loop** | Read the threat → choose a lane → draw and fire → count your rounds → clear the screen → collect bounty → face the boss. Every encounter teaches the next. |
 | **Everything is data** | Enemies, weapons, drops, and rooms are `Resource`s. Designers tune `.tres` files, not scripts. |
 
 ### 1.2 Core loop
 
 ```mermaid
 flowchart LR
-    A[Trail segment] --> B{Encounter trigger}
-    B -- No --> C[Scavenge / bounty / lore]
-    B -- Yes --> D[2D lane combat]
-    D --> R{Chambers empty?}
+    A[Ride the center road] --> B{Monsters on this screen?}
+    B -- Yes --> C[Lane-dodge + hitscan shots]
+    C --> R{Chambers empty?}
     R -- Yes --> S[1.6s reload from reserve]
-    S --> D
-    R -- No --> E{Interior marker?}
-    E -- Yes --> F[SceneDirector transition]
-    F --> G[3D FPS vignette]
-    G --> H[Return to trail with rewards]
-    E -- No --> C
-    C --> I{Snek gate open?}
-    H --> I
-    I -- No --> A
-    I -- Yes --> J[Snek arena: 2D approach]
-    J --> K[Sinkhole cavern: FPS finale]
-    K --> L[Level 2]
+    S --> C
+    R -- No --> B
+    B -- No --> D[Ride past the screen edge]
+    D --> E{Five screens cleared?}
+    E -- No --> A
+    E -- Yes --> F[Gate opens; Snek revealed]
+    F --> G[Snek defeated: Level 2 + rifle]
+    G --> H[Three screens: Gatling after two]
+    H --> I[Hooch revealed and defeated]
+    I --> J[Return to main menu]
 ```
 
 ---
@@ -149,13 +152,11 @@ flowchart TB
 
 | Autoload | Script | Responsibility | Key API |
 | --- | --- | --- | --- |
-| `EventBus` | `scripts/core/event_bus.gd` | Typed global signal hub for cross-cutting events only. Never stores state. | `damage_dealt`, `enemy_defeated`, `room_entered`, `snek_phase_changed`, `scene_transition_requested`, `revolver_fired`, `revolver_dry_fired`, `revolver_reload_started`, `revolver_reload_finished`, `macaroni_meowed`, `day_phase_changed`, `sun_event` |
-| `GameState` | `scripts/core/game_state.gd` | Single source of truth for health, reserve ammo, bounties, inventory, checkpoint, and active level. Emits change signals; owns save/load serialization. Loaded chambers live in the revolver component, not here. | `apply_damage(amount)`, `add_ammo(count)`, `spend_ammo(count)`, `add_bounty(value)`, `set_checkpoint(key)`, `reset()` |
-| `SceneDirector` | `scripts/core/scene_route.gd` (pure routing rules) + `scripts/autoload/scene_director.gd` (runtime node) | Maps logical scene keys to resource paths, enforces legal transitions, drives the fade overlay, and calls `change_scene_to_packed()` deferred. | `request_transition(key, payload)`, `can_transition(from, to)`, `current_key` |
-| `AudioDirector` | `scripts/autoload/audio_director.gd` | Cross-fades music between trail/room/boss buses, one-shot SFX through pooled players. | `play_music(track)`, `play_sfx(id, position)` |
-| `InputRouter` | `scripts/autoload/input_router.gd` | Normalizes keyboard/mouse/gamepad/touch into a `InputFrame` resource; respects `InputEvent.device`. | `sample()`, `set_context(CRAWL or FPS)` |
+| `EventBus` | `scripts/core/event_bus.gd` | Typed global signal hub for cross-cutting events only. Never stores state. | `damage_dealt`, `enemy_defeated`, `room_entered`, `snek_phase_changed`, `scene_transition_requested`, `state_reset`, `revolver_fired`, `revolver_dry_fired`, `revolver_reload_started`, `revolver_reload_finished`, `chambers_changed`, `macaroni_meowed`, `day_phase_changed`, `sun_event`, `screen_cleared`, `boss_ready`, `boss_defeated`, `weapon_tier_changed`, `weather_changed` |
+| `GameState` | `scripts/core/game_state.gd` | Single source of truth for health, reserve ammo, bounties, markers, checkpoint, active level, and screens cleared in that level. Emits change signals; owns save/load serialization. Loaded chambers live in the revolver component, not here. | `apply_damage(amount)`, `add_ammo(count)`, `spend_ammo(count)`, `add_bounty(value)`, `set_checkpoint(key)`, `set_level(level)`, `note_screen_cleared()`, `serialize()`, `deserialize(data)`, `reset()` |
+| `SceneDirector` | `scripts/core/scene_route.gd` (pure routing rules) + `scripts/autoload/scene_director.gd` (runtime node) | Maps logical scene keys to resource paths, enforces legal transitions, swaps the child of `WorldHost`, and emits `transition_finished`. | `request_transition(key, payload)`, `can_transition(from, to)`, `current_key` |
 
-Autoloads are intentionally few. Gameplay rules stay in plain `RefCounted` classes under `scripts/core/` so they can be unit tested without a scene tree.
+There are exactly three autoloads, and none declares a `class_name`. Gameplay rules stay in plain `RefCounted` classes under `scripts/core/` so they can be unit tested without a scene tree.
 
 ### 3.2 Core logic modules (100% unit-tested)
 
@@ -170,6 +171,10 @@ Autoloads are intentionally few. Gameplay rules stay in plain `RefCounted` class
 | `scripts/core/depth_sort.gd` | `tests/unit/test_depth_sort.gd` | Lane ↔ Y mapping is bounded; `z_index_for_y()` agrees with YSort; only actors in adjacent lanes can interact; in-front checks follow screen depth. |
 | `scripts/core/tumbleweed_rules.gd` | `tests/unit/test_tumbleweed_rules.gd` | Rolling wrap, spin, and bob are pure/deterministic; tumbleweeds are explicitly harmless. |
 | `scripts/core/day_cycle.gd` | `tests/unit/test_day_cycle.gd` | Local hour wraps correctly; trail progress shifts the clock; dawn/day/dusk/night boundaries, sunrise/sunset transitions, color tints, labels, and sun height are pure. |
+| `scripts/core/trail_progress.gd` | `tests/unit/test_trail_progress.gd` | One screen is one 1280 px viewport; screen bounds and the boss gate are derived from a pure formula; Level 1 needs five screens, Level 2 needs three; labels clamp to the last screen. |
+| `scripts/core/weapon_upgrades.gd` | `tests/unit/test_weapon_upgrades.gd` | Pistol through all of Level 1; Level 2 entry grants the rifle and two cleared screens grant the Gatling. Names, fire intervals, and automatic-fire flags are clamped and deterministic. |
+| `scripts/core/celestial.gd` | `tests/unit/test_celestial.gd` | The sun owns the sunrise→sunset arc and the moon owns the night arc; hour → body, horizontal progress, vertical height, and horizon visibility are pure. |
+| `scripts/core/weather.gd` | `tests/unit/test_weather.gd` | A seed plus day phase selects heat, clear skies, rain, or lightning; intensity, HUD label, and overlay tint are pure and bounded. |
 
 `make check-coverage` statically verifies that **every** public function and signal in `scripts/core/**/*.gd` is referenced by its matching GUT test file, then runs the GUT unit suite. A missing module test, missing function test, or failing assertion set is a hard failure. Scene glue, import code, and editor tools are covered by integration tests and smoke imports, not counted as unit coverage.
 
@@ -204,51 +209,45 @@ SkullyGulch/
 │   └── design.md                 # this document
 ├── assets/
 │   ├── sprites/
-│   │   ├── manifest.json         # asset IDs, paths, role, dimensions
+│   │   ├── manifest.json         # 13 asset IDs, paths, roles, dimensions
 │   │   ├── characters/skully_gulch.png
 │   │   ├── sidekicks/macaroni.png
 │   │   ├── enemies/{sand_rat,sneklet,dust_devil,grave_hound,cactus_goolem,gilded_vulture}.png
 │   │   ├── environment/tumbleweed.png
-│   │   ├── ui/main_menu_background.png
-│   │   ├── ui/aboot_boot.png
-│   │   └── boss/snek.png
+│   │   ├── ui/{main_menu_background,aboot_boot}.png
+│   │   └── boss/{snek,hooch}.png
 │   ├── audio/
 │   │   ├── sfx_macaroni_meow.wav  # CC0 one-shot, see CREDITS.md
 │   │   └── CREDITS.md
-│   └── fonts/
-├── resources/
-│   ├── actors/                   # EnemyData, PlayerData (.tres)
-│   ├── weapons/                  # WeaponData (.tres)
-│   ├── levels/                   # LevelData, ZoneData, EncounterTable (.tres)
-│   └── ui/                       # Theme resources
 ├── scenes/
-│   ├── boot/boot.tscn
-│   ├── trail/trail_root.tscn
-│   ├── trail/segments/           # segment_01 .. segment_06, snek_approach
-│   ├── interiors/                # mine_shaft.tscn, mission_house.tscn, snek_lair.tscn
-│   ├── actors/                   # player_2d, player_3d, each monster, snek
-│   ├── fx/                       # muzzle_flash, hit_spark, sand_burst, decal_painter
-│   └── ui/                       # main_menu, hud, title, pause, boss_bar
+│   ├── boot/boot.tscn            # Main, WorldHost, persistent HUD + pause panel
+│   ├── ui/main_menu.tscn
+│   ├── trail/segments/
+│   │   ├── trail_01.tscn         # Level 1: road, 5 screens, Snek
+│   │   ├── level_02.tscn         # Level 2: road, 3 screens, Hooch
+│   │   ├── trail_02..06.tscn, snek_approach.tscn  # route placeholders
+│   └── interiors/                # mine_shaft, mission_house, snek_lair (placeholders)
 ├── scripts/
-│   ├── autoload/
-│   ├── core/                     # pure logic (incl. revolver, macaroni_rules, depth_sort, tumbleweed_rules, day_cycle)
-│   ├── actors/                   # player_2d, macaroni, wanderer, tumbleweed
+│   ├── boot.gd
+│   ├── autoload/scene_director.gd
+│   ├── core/                     # pure rules: event_bus, game_state, scene_route,
+│   │                             # revolver, damage_math, encounter_rules,
+│   │                             # macaroni_rules, depth_sort, tumbleweed_rules,
+│   │                             # day_cycle, trail_progress, weapon_upgrades,
+│   │                             # celestial, weather
+│   ├── actors/                   # player_2d, macaroni, wanderer, tumbleweed, boss
 │   ├── components/               # revolver_component
-│   ├── world/                    # day_cycle_controller (local clock -> tint)
-│   ├── ui/                       # main_menu
-│   ├── fx/
-│   ├── tools/                    # editor-only validation, @tool
-│   ├── generate_sprites.py       # deterministic PNG sprite renderer
+│   ├── world/                    # road, shooting_component, trail_director,
+│   │                             # weapon_upgrade_controller, day_cycle_controller,
+│   │                             # sky_controller, weather_controller
+│   ├── ui/                       # main_menu, hud
+│   ├── generate_sprites.py       # deterministic 13-PNG renderer
 │   ├── check_assets.py
 │   ├── check_coverage.py
 │   └── check_deadcode.py
-├── shaders/
-│   ├── sand_conic.gdshader
-│   ├── heat_haze.gdshader
-│   └── emissive_flash.gdshader
 └── tests/
     ├── unit/                     # GUT tests mirroring scripts/core
-    ├── integration/              # scene load / transition / save tests
+    ├── integration/              # scene load / gameplay systems tests
     ├── python/                   # tests for verification scripts and sprite generator
     └── gut_orphan_guard.gd
 ```
@@ -257,34 +256,29 @@ SkullyGulch/
 
 ```text
 Boot (boot.tscn)
- └─ Main (Node)
-     ├─ TransitionLayer (CanvasLayer, offset-transform fade bars)
+ └─ Main (Node, boot.gd)
+     ├─ TransitionLayer (CanvasLayer)
      ├─ WorldHost (Node)          ← SceneDirector swaps children here
-     │   └─ MainMenu → TrailRoot | MineShaft | MissionHouse | SnekLair
-     └─ HUD (CanvasLayer)
-         ├─ HealthBar
-         ├─ AmmoCounter
-         ├─ BountyTicker
-         └─ BossBar (visible only in boss scenes)
+     │   └─ MainMenu → Trail01 | Level02
+     └─ HUD (CanvasLayer, hud.gd) ← persists across scene swaps
+         ├─ TopBar: AmmoLabel, WeaponLabel, ProgressLabel, StatusLabel
+         └─ PausePanel: Resume, ExitToMenu, Quit
 ```
 
-`WorldHost` is never freed. `SceneDirector` frees exactly one child and adds the next packed scene in a `call_deferred` step, so `Camera2D`/`Camera3D` ownership and audio buses switch cleanly.
+`WorldHost` is never freed. `SceneDirector` frees exactly one child and adds the next packed scene in a `call_deferred` step, so camera ownership and per-scene nodes switch cleanly. The HUD sits outside `WorldHost`, so its ammo, weapon, progress, and status readouts survive every transition. It is hidden on `boot`/`main_menu` and shown on gameplay keys.
 
 ```mermaid
 stateDiagram-v2
     [*] --> Boot
     Boot --> MainMenu: resources loaded
-    MainMenu --> Trail: Play pressed / save restored
     Boot --> Trail: direct launch smoke path
-    Trail --> Interior: portal Area2D entered
-    Interior --> Trail: exit Area3D entered / room cleared
-    Trail --> SnekApproach: 3 markers collected
-    SnekApproach --> SnekLair: burrow dive trigger
-    SnekLair --> Level2: Snek defeated
-    Interior --> Pause: pause action
-    Trail --> Pause: pause action
-    Pause --> Trail: resume
-    Pause --> Interior: resume
+    MainMenu --> Trail: Play pressed
+    Trail --> Pause: Esc
+    Pause --> Trail: Resume
+    Pause --> MainMenu: Exit to Menu (GameState.reset)
+    Trail --> Level2: 5 screens cleared + Snek defeated
+    Level2 --> Pause: Esc
+    Level2 --> MainMenu: 3 screens cleared + Hooch defeated
 ```
 
 ---
@@ -293,11 +287,11 @@ stateDiagram-v2
 
 ### 5.1 The crawl lens (2D)
 
-- `TrailRoot` contains six horizontally chained `TrailSegment` scenes plus the `SnekApproach` segment. Each segment is ~2,400 px wide and owns three depth lanes separated by 96 px on Y.
-- `Player2D` is a `CharacterBody2D` with a capsule hitbox. Horizontal input moves along X; `lane_up`/`lane_down` tween between discrete lane Y targets. One-way `CollisionShape2D` ledges use 4.7's arbitrary direction property for rock shelves.
-- `Camera2D` follows X with a dead zone and smoothing; Y is clamped to the current lane band so the view never bobs vertically during lane changes.
+- Each playable scene (`trail_01.tscn`, `level_02.tscn`) is one long road built from five or three viewport-wide screens (1280 px each) with three depth lanes separated by 96 px on Y. `Road` draws the hard-packed center strip and dashed track marks procedurally.
+- `Player2D` is a `CharacterBody2D` with a capsule hitbox. Horizontal input moves along X; `lane_up`/`lane_down` tween between discrete lane Y targets.
+- `Camera2D` follows X with smoothing; Y is clamped to the current lane band so the view never bobs vertically during lane changes.
 - Isometric readability comes from art direction, not from a rotated camera: sprites are painted in three-quarter view, props use diagonal base shadows, and `y_sort_enabled` on the shared `DepthSorted` parent handles occlusion. Every actor also refreshes `z_index = DepthSort.z_index_for_y(global_position.y)` each physics tick, so YSort, manual z-order, and hit tests all agree. Only actors in the same or adjacent lanes can interact (`DepthSort.can_interact_lanes()`), which keeps a sprite that *looks* behind another from hitting through it.
-- Level 1 wandering monsters are small desert rodents (`enemy.sand_rat`) and hatchling Sneks (`enemy.sneklet`); both use `NavigationAgent2D` on lane-constrained `NavigationRegion2D`s and switch to a direct chase when the player enters their detection `Area2D`. Larger monsters in the manifest are reserved for later levels.
+- Level 1 wandering monsters are small desert rodents (`enemy.sand_rat`) and hatchling Sneks (`enemy.sneklet`); `Wanderer` gives each a seeded sine patrol in one lane. Sneklets on later screens start invisible and only wake when Skully reaches their authored `activation_x`. Level 2 substitutes Grave Hounds and Cactus Golems. Larger monsters in the manifest are reserved for later levels.
 - Harmless tumbleweeds (`environment.tumbleweed`) roll across the view on deterministic wrap/spin/bob rules. They have no hurtbox, hitbox, or damage path — they only pass in front of or behind actors according to their Y.
 - Macaroni follows Skully's rightward progress: seeded targets land near and slightly ahead of him, stay inside the visible band and within the three lanes, and `EventBus.macaroni_meowed` plays the recorded audio one-shot on a 7–11 second seeded cadence.
 
@@ -347,25 +341,73 @@ Skully's `RevolverComponent` owns a pure `Revolver` rules object and bridges it 
 
 Each monster's `StateMachine` is a `Node` with `State` resources. States are small, testable classes with `enter()`, `physics_update(delta)`, and `exit()`. Transitions are data-driven from `EnemyData`. No `match` chains with gameplay rules inside the actor script.
 
+### 5.5 Road, screens, and the boss gate
+
+`TrailDirector` is the runtime progression owner. It counts how many `screen_enemy` nodes remain on each screen, and a screen is cleared only when that count is zero **and** Skully has ridden past `screen_end_x(index)`. Each clear increments `GameState.cleared_in_level` and emits `EventBus.screen_cleared`; the HUD shows the running count.
+
+- Level 1: five screens (to x = 6400), then the soft gate opens and Snek at x = 6680 becomes shootable.
+- Level 2: three screens (to x = 3840), then Hooch at x = 4100 becomes shootable.
+- Until all screens are cleared, `TrailDirector` clamps the rider to the gate so the boss cannot be skipped. `TrailProgress` owns the pure screen math; the scene only supplies node paths and authored counts.
+
+### 5.6 Hitscan shooting
+
+`ShootingComponent` listens to `EventBus.revolver_fired` and resolves a forward-only hitscan against nodes in the `shootable` group. It picks the nearest target ahead of Skully, rejects targets in non-adjacent lanes via `DepthSort.can_interact_lanes()`, calls `apply_damage(damage)`, and draws a short tracer. The revolver still owns chamber count, cadence, and reserve ammo; this component only turns a fired event into a hit and a visible line.
+
+### 5.7 Weapon tiers (pistol → rifle → Gatling)
+
+`WeaponUpgrades` is the pure unlock rule; `WeaponUpgradeController` watches `GameState.level` / `level_progress_changed` and emits `EventBus.weapon_tier_changed`, and `RevolverComponent` applies the cadence.
+
+| Tier | Unlock | Fire interval | Trigger |
+| --- | --- | --- | --- |
+| Peacemaker pistol | Start, and all of Level 1 | 0.34 s | Semi-automatic (one shot per press) |
+| Repeater rifle | Entering Level 2 (Snek defeated) | 0.12 s | Automatic while held |
+| Gatling gun | Two Level 2 screens cleared (or level > 2) | 0.055 s | Automatic while held |
+
+All three tiers share the same six chambers and the same reserve pool in `GameState`; tiers change cadence and name only, so ammo rules never diverge. The HUD label updates on `weapon_tier_changed`.
+
+### 5.8 Sky, horizon, and celestial bodies
+
+`SkyController` draws behind the world on a negative `CanvasLayer`: a banded dusk-to-day gradient below a crisp horizon line at 62% of viewport height. `Celestial` decides which body is up — the sun from sunrise to sunset, the moon at night — and maps the hour to a left-to-right arc with a sine height. `DayCycleController` supplies the hour (local clock plus trail progress), so the sun physically rises and sets as the player rides and as the real clock moves. Stars appear at night.
+
+### 5.9 Weather
+
+`WeatherController` draws above the world and below the HUD. `Weather.weather_for(seed, phase)` picks heat under the midday sun, clear/rain at dawn or dusk, and rain/lightning at night. The variant controls an overlay tint plus falling drops, a periodic branching bolt, or shimmering heat lines. `EventBus.weather_changed` drives the HUD status label.
+
+### 5.10 Persistent HUD and pause/exit
+
+`HUD` lives in `boot.tscn`, outside `WorldHost`, so it survives every scene swap. It shows:
+
+- **AMMO** — loaded chambers / reserve rounds, updated on `chambers_changed` and `ammo_changed`.
+- **WEAPON** — the current `WeaponUpgrades.name_for(tier)`.
+- **LEVEL / SCREEN** — progress from `screen_cleared` and `GameState.level`.
+- **STATUS** — day phase, weather label, and boss state (`SNEK AWAITS`, `BOSS AWAITS`, `BOSS DOWN`, `HOOCH AWAITS`).
+
+Esc toggles pause (`PROCESS_MODE_ALWAYS` keeps the HUD responsive while the tree is paused) and opens a panel with **Resume**, **Exit to Menu**, and **Quit Game**. Exit to Menu clears the tree pause, calls `GameState.reset()`, and routes through `SceneDirector` to `main_menu`, so players can leave a run at any time.
+
+### 5.11 Bosses
+
+`Boss` is a shared `Node2D` shell configured by scene exports (`boss_id`, `display_name`, `max_health`, `reward_level`). It starts invisible, joins the `shootable` group, and only accepts damage after `TrailDirector` calls `reveal()`. On death it emits `boss_defeated`, awards bounty, advances `GameState` to the reward level, and frees itself. Snek (`reward_level = 2`) hands the player Level 2 and the rifle; Hooch (`reward_level = 3`) completes the run and returns to the menu.
+
 ---
 
-## 6. Level 1 content
+## 6. Level content
 
 ### 6.1 Progression
 
-| Segment | Biome / set piece | Encounter | Reward |
+`trail_01.tscn` is one continuous road split into five authored screens. Each screen holds two lane-bound monsters; later screens hide their Sneklets until Skully reaches the activation point so they do not appear off-screen at the start.
+
+| Screen | X range | Encounter | Gate rule |
 | --- | --- | --- | --- |
-| 1 | Sun-bleached mesa trail | Tutorial: 2–3 Sand Rats, tumbleweeds rolling past | 6 bounty, 4 rounds |
-| 2 | Railcut and broken trestle | Sand Rats + first Sneklets | 10 bounty, key to mine |
-| 3 | Abandoned silver mine (FPS) | Mine guard automaton + trap corridor | Iron key marker |
-| 4 | Cactus graveyard | Sneklets ×2 + rodent burrows | 14 bounty, ammo |
-| 5 | Gothic mission house (FPS) | Candle-lit nave ambush | Brass key marker |
-| 6 | Sinkhole approach | Mixed rodent/Sneklet patrol + Snek tail teaser | Third marker |
-| Boss | Snek arena → sinkhole cavern (FPS finale) | **Snek** | Level 2 gate |
+| 1 | 0–1280 | Two Sand Rats, tumbleweeds rolling past | Both defeated and rider past x = 1280 |
+| 2 | 1280–2560 | First Sneklet + Sand Rat (activate at x = 1300) | Both defeated and rider past x = 2560 |
+| 3 | 2560–3840 | Sneklet + Sand Rat (activate at x = 2580) | Both defeated and rider past x = 3840 |
+| 4 | 3840–5120 | Sneklet + Sand Rat (activate at x = 3860) | Both defeated and rider past x = 5120 |
+| 5 | 5120–6400 | Sneklet + Sand Rat (activate at x = 5160) | Both defeated and rider past x = 6400 |
+| Boss | 6400– | **Snek** at x = 6680, health 16 | Revealed by `TrailDirector` after screen 5 |
 
-Tumbleweeds are placed in every outdoor segment as harmless motion: they never enter an encounter table, never carry a hitbox, and never interrupt combat. Each segment also advances the local-clock sky by a slice of the four-hour progress window, so an evening start can become dusk/night before the Snek arena.
+Tumbleweeds are placed along the road as harmless motion: they never enter an encounter table, never carry a hitbox, and never interrupt combat. Screen clears advance the local-clock sky by slices of the four-hour progress window, so an evening start can become dusk/night before the Snek arena.
 
-Three markers (iron, brass, and bone) open the boss gate. `EncounterRules` owns this gate; the level scene never hard-codes `if marker_count == 3`.
+There are no marker keys in the shipped trail: the boss gate is owned by `TrailProgress` / `TrailDirector` and opens on cleared screens, not on inventory flags. The marker API remains in `GameState` for later interior content.
 
 ### 6.2 Wandering monsters (realistic sprite assets)
 
@@ -382,28 +424,33 @@ All are specified as isolated, transparent, painterly-realistic character sprite
 | `enemy.grave_hound` | Grave Hound | `enemies/grave_hound.png` | Low, long skeletal hound with rusted collar | Later levels; fast lane-changing lunges |
 | `enemy.cactus_goolem` | Cactus Golem | `enemies/cactus_goolem.png` | Tall saguaro torso, thorn shoulders, iron coffin plate | Later levels; slow armored bruiser |
 | `enemy.gilded_vulture` | Gilded Vulture | `enemies/gilded_vulture.png` | Angular feathered wings, gilded Victorian mask | Later levels; airborne harasser |
-| `boss.snek` | Snek | `boss/snek.png` | Colossal coiled serpent, dust-worn scales, broken sheriff badges embedded in hide | Multi-phase boss; see 6.4 |
+| `boss.snek` | Snek | `boss/snek.png` | Colossal coiled serpent, dust-worn scales, broken sheriff badges embedded in hide | Level 1 boss; see 6.3 |
+| `boss.hooch` | Hooch | `boss/hooch.png` | Enormous spectral rat, ragged ears, long naked tail, cold green glowing eyes and tattered shroud | Level 2 boss; see 6.5 |
 
 Art direction note: "realistic" here means believable materials, anatomy, and wear — high-resolution hand-painted raster sprites, not 3D renders or low-res pixel art. Each source image is specified as a single centered pose with generous padding; runtime uses `Sprite2D`/`AnimatedSprite2D` frames sliced from these references during production. Once rendered, the PNGs become the canonical source art and the visual style anchor for animation frames. Until then, the manifest prompts are the authoritative brief.
 
-### 6.3 Snek arena flow
+### 6.3 Boss encounter flow
 
-1. **Approach (2D):** Snek's coils rise across three lanes. Players read lane-based tail sweeps and shoot scale weak points.
-2. **Burrow trigger:** When Snek hits 60% HP it dives into the sinkhole; `SceneDirector` transitions to `SnekLair` (FPS).
-3. **Lair (FPS):** Snek's body forms the room architecture. `AreaLight3D` stained-glass shafts reveal glowing weak points; shots use the same `WeaponData` and `damage_math.gd`.
-4. **Final phase:** At 25% HP the cavern collapses; `Tween.tween_await()` waits for `snek_phase_changed` before the ceiling falls, and `DrawableTexture2D` paints dust and oil onto the floor.
-5. **Victory:** Snek collapses, the bone-key marker is awarded, `GameState` persists the unlock, and Level 2 loads.
+1. **Approach:** Skully rides the road and clears every screen enemy. `TrailDirector` holds him at the gate until the count reaches zero.
+2. **Reveal:** `reveal()` makes the boss visible, sets its depth `z_index`, and emits `EventBus.boss_ready`. The HUD switches to `BOSS AWAITS`.
+3. **Fight:** The boss joins the `shootable` group and accepts hits from the same hitscan component used on wanderers. Lane gating still applies.
+4. **Victory:** At 0 HP the boss emits `defeated(boss_id)` and `EventBus.boss_defeated`, awards 50 bounty, advances `GameState.level` to `reward_level`, and frees itself. The HUD reads `BOSS DOWN`.
+5. **Transition:** `TrailDirector` sends the player to `next_scene_key` through `SceneDirector`.
 
-### 6.4 Boss state contract
+### 6.4 Boss contract
 
-| Phase | HP band | Attack set | Test hook |
-| --- | --- | --- | --- |
-| Coil | 100–60% | Lane sweep, spit volley | `test_snek_phase_coil` |
-| Burrow | transition | Invulnerable dive, scene swap | `test_snek_phase_burrow` |
-| Lair | 60–25% | Weak-point exposure, tail slam | `test_snek_phase_lair` |
-| Collapse | 25–0% | Falling debris, enrage | `test_snek_phase_collapse` |
+| Boss | Scene | Position | HP | Reward level | Next scene |
+| --- | --- | --- | --- | --- | --- |
+| Snek (`boss.snek`) | `trail_01.tscn` | x = 6680 | 16 | 2 | `level_02` |
+| Hooch (`boss.hooch`) | `level_02.tscn` | x = 4100 | 24 | 3 | `main_menu` |
 
-Phase thresholds live in `resources/levels/snek.tres`; `tests/unit/test_encounter_rules.gd` asserts the thresholds are strictly decreasing and that each phase maps to exactly one scene key.
+`tests/integration/test_gameplay_systems.gd` asserts that five cleared screens reveal Snek, that Hooch starts hidden and can be revealed, and that each boss carries the right reward and destination.
+
+### 6.5 Level 2: the Hooch road
+
+`level_02.tscn` is a shorter three-screen road. Entering it sets `GameState.level = 2`, which unlocks the repeater rifle immediately; clearing two of its three screens unlocks the Gatling. Its enemies are Grave Hounds and Cactus Golems, and the giant ghost rat Hooch waits behind the x = 3840 gate. Defeating Hooch advances to level 3 and returns to the main menu, ending the run.
+
+Interiors (`mine_shaft.tscn`, `mission_house.tscn`, `snek_lair.tscn`) and later trail segments remain routed placeholders for future content; the shipped two-level loop is entirely 2D.
 
 ---
 
@@ -411,7 +458,7 @@ Phase thresholds live in `resources/levels/snek.tres`; `tests/unit/test_encounte
 
 ### 7.1 Sprite pipeline
 
-1. `make sprites` runs `scripts/generate_sprites.py`, a dependency-free Python renderer that reads `assets/sprites/manifest.json` and writes 1024×1024 RGBA PNGs for the full cast. `make sprites-force` deterministically rebuilds all twelve files (Skully, Macaroni, two Level 1 monsters, a tumbleweed, four later-level enemies, Snek, the sunset main-menu background plate, and the Aboot boot icon).
+1. `make sprites` runs `scripts/generate_sprites.py`, a dependency-free Python renderer that reads `assets/sprites/manifest.json` and writes 1024×1024 RGBA PNGs for the full cast. `make sprites-force` deterministically rebuilds all thirteen files (Skully, Macaroni, two Level 1 monsters, a tumbleweed, four later-level enemies, Snek, Hooch, the sunset main-menu background plate, and the Aboot boot icon).
 2. `assets/sprites/manifest.json` records `id`, `path`, `role`, `expected_width`, `expected_height`, `requires_alpha`, `status`, and the canonical art prompt for each asset. Generated files are committed so the project imports without a generation step.
 3. `make check-assets` runs `scripts/check_assets.py`: verifies every manifest entry exists, is a PNG with alpha (color type 4/6 or `tRNS`), meets 512 px minimum dimensions, and is not suspiciously empty (< 20 KB).
 4. Animators replace the generated stand-ins with painted frames or convert them into atlas sheets using Aseprite; sheets keep the same palette and light direction. Atlas regions are imported as `AtlasTexture` and used with `AnimatedSprite2D`.
@@ -431,8 +478,7 @@ Three buses (`Music`, `SFX`, `Ambience`) with reverb send for interiors. `AudioD
 ### 7.4 UI and accessibility
 
 - `scenes/ui/main_menu.tscn` is the boot destination: a full-bleed, center-cropped sunset desert plate (`ui.main_menu_background`) with saguaro cacti, small rolling tumbleweeds, and a cow skull half-buried in the sand. Buttons offer **Play**, **Game Keys** (all input actions, including R to reload), **Story**, **Aboot** (a cowboy-boot icon; 23skdu + `https://github.com/23skdu/SkullyGulch`), and **Exit**. A reusable InfoPanel shows copy with a Back button; `open_links = false` keeps automated tests from spawning a browser.
-- HUD lives in one `CanvasLayer`; offset transforms animate hits and counters without container layout fights.
-- Boss health bar is a dedicated `Control` using a `GradientTexture2D` conic fill.
+- The play HUD is a persistent `CanvasLayer` in `boot.tscn` with four live labels (ammo, weapon, level/screen, phase/weather/boss status) and a pause panel with Resume, Exit to Menu, and Quit. Esc toggles pause; exiting resets `GameState` and routes to `main_menu`.
 - Menus expose screen-reader landmarks (title, settings, credits) and respect `Control.focus_mode`.
 - Touch builds show a `VirtualJoystick` plus fire/draw buttons; device IDs from `InputEvent` prevent touch and gamepad events from double-triggering actions.
 
@@ -467,12 +513,18 @@ tests/
 │   ├── test_macaroni_rules.gd    # seeded wander + meow cadence
 │   ├── test_depth_sort.gd        # lanes, z-index, interaction gating
 │   ├── test_tumbleweed_rules.gd  # harmless roll / wrap / spin
-│   └── test_day_cycle.gd         # local clock + progress -> dawn/day/dusk/night
+│   ├── test_day_cycle.gd         # local clock + progress -> dawn/day/dusk/night
+│   ├── test_trail_progress.gd    # screen bounds, five/three-screen gates, labels
+│   ├── test_weapon_upgrades.gd   # tier unlocks, names, cadence, automatic fire
+│   ├── test_celestial.gd         # sun/moon arcs and horizon position
+│   └── test_weather.gd           # seeded variants, intensity, labels, tints
 ├── integration/
-│   ├── test_scene_smoke.gd       # loads boot, main menu, trail, interiors, boss scenes
+│   ├── test_scene_smoke.gd       # loads every routed scene with zero orphans
 │   ├── test_trail_gameplay.gd    # YSort, reload, Macaroni, tumbleweed scene checks
 │   ├── test_day_cycle.gd         # local-clock tint and sunrise/sunset signals
-│   └── test_main_menu.gd         # buttons, info panels, GitHub link, sunset backdrop
+│   ├── test_main_menu.gd         # buttons, info panels, GitHub link, sunset backdrop
+│   └── test_gameplay_systems.gd  # road, activation, hitscan, tiers, screens, sky,
+│                                 # weather, HUD/pause/exit, Snek and Hooch bosses
 ├── python/
 │   ├── test_verification_scripts.py
 │   └── test_generate_sprites.py

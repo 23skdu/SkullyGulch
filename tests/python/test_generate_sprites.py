@@ -80,13 +80,21 @@ class SpriteGeneratorTests(unittest.TestCase):
         self.assertEqual(png_info(first), (1024, 1024, 6))
         self.assertGreater(len(first), 10 * 1024)
 
+    def test_hooch_boss_sprite_is_distinct_and_transparent(self) -> None:
+        hooch = generator.render_sprite("boss.hooch")
+        snek = generator.render_sprite("boss.snek")
+        self.assertEqual(hooch, generator.render_sprite("boss.hooch"))
+        self.assertNotEqual(hooch, snek)
+        self.assertEqual(png_info(hooch), (1024, 1024, 6))
+        self.assertGreater(len(hooch), 20 * 1024)
+
     def test_unknown_asset_id_raises(self) -> None:
         with self.assertRaises(ValueError):
             generator.render_sprite("enemy.unknown")
 
     def test_generate_from_manifest_writes_all_files(self) -> None:
         written = generator.generate_from_manifest(self.root, self.manifest)
-        self.assertEqual(len(written), 12)
+        self.assertEqual(len(written), 13)
         for entry in self.manifest["assets"]:
             path = self.root / entry["path"]
             self.assertTrue(path.is_file())
@@ -96,7 +104,7 @@ class SpriteGeneratorTests(unittest.TestCase):
         generator.generate_from_manifest(self.root, self.manifest)
         self.assertEqual(generator.generate_from_manifest(self.root, self.manifest), [])
         forced = generator.generate_from_manifest(self.root, self.manifest, force=True)
-        self.assertEqual(len(forced), 12)
+        self.assertEqual(len(forced), 13)
 
     def test_only_filters_asset_ids(self) -> None:
         written = generator.generate_from_manifest(

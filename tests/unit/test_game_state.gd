@@ -21,6 +21,19 @@ func test_initial_state_and_reset_signals() -> void:
 	assert_signal_emitted(state, "ammo_changed")
 	assert_signal_emitted(state, "bounty_changed")
 	assert_signal_emitted(state, "checkpoint_changed")
+	assert_signal_emitted(state, "level_changed")
+	assert_signal_emitted(state, "level_progress_changed")
+
+func test_level_progression_is_monotonic() -> void:
+	watch_signals(state)
+	assert_eq(state.level, GameStateScript.DEFAULT_LEVEL)
+	assert_false(state.set_level(1))
+	assert_true(state.set_level(2))
+	assert_eq(state.level, 2)
+	assert_eq(state.note_screen_cleared(), 1)
+	assert_eq(state.note_screen_cleared(), 2)
+	assert_signal_emitted(state, "level_changed")
+	assert_signal_emitted(state, "level_progress_changed")
 
 func test_apply_damage_clamps_and_emits() -> void:
 	watch_signals(state)
@@ -69,8 +82,12 @@ func test_serialize_deserialize_round_trip() -> void:
 	state.apply_damage(11)
 	state.add_bounty(9)
 	state.add_marker(&"brass")
+	state.set_level(2)
+	state.note_screen_cleared()
 	var saved: Dictionary = state.serialize()
 	assert_eq(saved.get("health"), 89)
+	assert_eq(saved.get("level"), 2)
+	assert_eq(saved.get("cleared_in_level"), 1)
 	state.reset()
 	assert_true(state.deserialize(saved))
 	assert_eq(state.health, 89)

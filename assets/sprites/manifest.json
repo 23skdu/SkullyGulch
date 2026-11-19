@@ -123,6 +123,16 @@
       "requires_alpha": true,
       "status": "generated",
       "prompt": "Game-ready realistic 2D boss sprite of Snek, a colossal desert serpent coiled in a broad spiral, dust-worn amber and charcoal scales, broken sheriff badges and rusted spurs embedded in its hide, forked tongue, three-quarter isometric view, neutral idle coil pose, painterly semi-realistic scale textures with dramatic upper-left lighting, same bone/ochre/rust/charcoal palette as a skeleton sheriff gunslinger, isolated on fully transparent background, no ground, no shadow, no border, no text, no watermark, centered with generous padding, 1024x1024."
+    },
+    {
+      "id": "boss.hooch",
+      "path": "assets/sprites/boss/hooch.png",
+      "role": "boss",
+      "expected_width": 1024,
+      "expected_height": 1024,
+      "requires_alpha": true,
+      "status": "generated",
+      "prompt": "Game-ready realistic 2D boss sprite of Hooch, a giant ghost rat haunting a desert frontier town: enormous hunched spectral body, long naked tail, oversized ragged ears, cold glowing green eyes with slit pupils, yellowed teeth, tattered burial shroud hanging from its shoulders, translucent blue-white spectral glow, three-quarter isometric view, neutral looming idle pose, painterly semi-realistic fur and ectoplasm textures with dramatic upper-left lighting, same bone/ochre/rust/charcoal palette as a skeleton sheriff gunslinger, isolated on fully transparent background, no ground, no shadow, no border, no text, no watermark, centered with generous padding, 1024x1024."
     }
   ]
 }
