@@ -1,0 +1,159 @@
+extends GutTest
+
+const MineShaftScene = preload("res://scenes/interiors/mine_shaft.tscn")
+const MissionHouseScene = preload("res://scenes/interiors/mission_house.tscn")
+const SnekLairScene = preload("res://scenes/interiors/snek_lair.tscn")
+
+func before_each() -> void:
+	GameState.reset()
+	SceneDirector.current_key = &"trail_02"
+	SceneDirector.is_transitioning = false
+
+func after_each() -> void:
+	SceneDirector.current_key = &"boot"
+	SceneDirector.is_transitioning = false
+	GameState.reset()
+	assert_no_new_orphans()
+
+func test_state_machine_transitions_cleanly() -> void:
+	var sm := StateMachine.new()
+	var idle := AIState.new()
+	idle.state_name = &"idle"
+	var attack := AIState.new()
+	attack.state_name = &"attack"
+	sm.states = [idle, attack]
+	sm.initial_state = &"idle"
+	add_child_autofree(sm)
+	assert_eq(sm.current_name, &"idle")
+	watch_signals(sm)
+	assert_true(sm.transition_to(&"attack"))
+	assert_eq(sm.current_name, &"attack")
+	assert_signal_emitted_with_parameters(sm, "state_changed", [&"idle", &"attack"])
+
+func test_canyon_ledge_configures_one_way_collision_direction() -> void:
+	var ledge := CanyonLedge.new()
+	ledge.one_way_direction = Vector2(0.0, -1.0)
+	add_child_autofree(ledge)
+	assert_not_null(ledge.collider)
+	assert_true(ledge.collider.one_way_collision)
+	assert_almost_eq(ledge.collider.one_way_collision_direction.y, -1.0, 0.001)
+
+func test_decal_layer_uses_drawable_texture_2d() -> void:
+	var decals := DecalLayer.new()
+	decals.canvas_width = 128
+	decals.canvas_height = 64
+	add_child_autofree(decals)
+	assert_not_null(decals.drawable_texture)
+	assert_true(decals.stamp_decal(&"bullet", Vector2(32.0, 0.0)))
+	assert_true(decals.stamp_decal(&"oil", Vector2(64.0, 10.0)))
+	assert_eq(decals.stamp_count, 2)
+	decals.clear_decals()
+	assert_eq(decals.stamp_count, 0)
+
+func test_all_three_shaders_compile_and_load() -> void:
+	for path: String in [
+		"res://shaders/sand_conic.gdshader",
+		"res://shaders/heat_haze.gdshader",
+		"res://shaders/emissive_flash.gdshader",
+	]:
+		var shader: Shader = load(path) as Shader
+		assert_not_null(shader, "shader should load: %s" % path)
+
+func test_audio_director_routes_events_and_interior_reverb() -> void:
+	var audio := AudioDirector.new()
+	add_child_autofree(audio)
+	watch_signals(audio)
+	EventBus.revolver_dry_fired.emit()
+	assert_eq(audio.last_sfx_cue, &"dry_fire_click")
+	EventBus.boss_ready.emit()
+	assert_eq(audio.current_music_state, &"boss_leitmotif")
+	EventBus.room_entered.emit(&"mine_shaft")
+	assert_true(audio.interior_reverb_active)
+	assert_eq(audio.current_music_state, &"interior_drone")
+	assert_signal_emitted(audio, "sfx_triggered")
+	assert_signal_emitted(audio, "music_state_changed")
+
+func test_input_router_and_touch_controls_virtual_joystick() -> void:
+	var router := InputRouter.new()
+	add_child_autofree(router)
+	watch_signals(router)
+	var joy_event := InputEventJoypadButton.new()
+	joy_event.device = 2
+	joy_event.button_index = JOY_BUTTON_A
+	assert_true(router.route_event(joy_event))
+	assert_eq(router.active_kind, InputRouterRules.KIND_GAMEPAD)
+	assert_eq(router.active_device_id, 2)
+	var other_joy := InputEventJoypadButton.new()
+	other_joy.device = 3
+	assert_false(router.route_event(other_joy), "other gamepad device should not collide")
+	var touch := TouchControls.new()
+	touch.force_visible = true
+	add_child_autofree(touch)
+	assert_true(touch.visible)
+	assert_not_null(touch.joystick)
+	assert_true(touch.joystick is VirtualJoystick)
+
+func test_3d_interiors_have_player3d_and_area_light_3d() -> void:
+	for packed: PackedScene in [MineShaftScene, MissionHouseScene, SnekLairScene]:
+		var arena: Node3D = packed.instantiate() as Node3D
+		add_child_autofree(arena)
+		assert_not_null(arena)
+		var player: Node = arena.get_node_or_null("Player3D")
+		assert_not_null(player)
+		assert_true(player is Player3D)
+		var found_area_light: bool = false
+		for child: Node in arena.get_children():
+			if child is AreaLight3D:
+				found_area_light = true
+		assert_true(found_area_light, "3D interior should include a Godot 4.7 AreaLight3D")
+
+func test_portal_and_interior_arena_round_trip() -> void:
+	var portal := Portal2D.new()
+	portal.destination_key = &"mine_shaft"
+	portal.return_scene_key = &"trail_02"
+	add_child_autofree(portal)
+	SceneDirector.is_transitioning = true
+	watch_signals(portal)
+	portal.enter_portal()
+	assert_signal_emitted_with_parameters(portal, "portal_triggered", [&"mine_shaft"])
+	SceneDirector.is_transitioning = false
+	var arena: InteriorArena = MineShaftScene.instantiate() as InteriorArena
+	add_child_autofree(arena)
+	arena.apply_transition_payload({"return_scene_key": "trail_02", "return_position": Vector2(400, 96)})
+	SceneDirector.current_key = &"mine_shaft"
+	SceneDirector.is_transitioning = true
+	arena.complete_and_exit()
+	assert_true(GameState.has_marker(&"iron"))
+	assert_eq(GameState.bounty, 15)
+	SceneDirector.is_transitioning = false
+
+func test_hdr_controller_and_cylinder_widget_and_target3d() -> void:
+	var hdr := HdrController.new()
+	add_child_autofree(hdr)
+	assert_not_null(hdr.world_env)
+	assert_not_null(hdr.world_env.environment)
+	var cyl := CylinderWidget.new()
+	add_child_autofree(cyl)
+	EventBus.chambers_changed.emit(3, 6)
+	assert_eq(cyl.loaded, 3)
+	var target := Target3D.new()
+	target.max_health = 8
+	target.bounty_reward = 5
+	add_child_autofree(target)
+	target.apply_damage(8)
+	assert_eq(GameState.bounty, 5)
+
+func test_snek_reference_fight_fits_under_four_minutes() -> void:
+	# §10 Risk Mitigation: assert a reference Snek fight completes well under 240s.
+	var boss_data: BossData = load("res://resources/bosses/snek.tres") as BossData
+	var pistol_data: WeaponData = load("res://resources/weapons/peacemaker.tres") as WeaponData
+	var shots_needed: int = ceili(
+		float(boss_data.max_health) / float(maxi(1, pistol_data.damage))
+	)
+	var reloads_needed: int = maxi(0, (shots_needed - 1) / Revolver.CAPACITY)
+	var estimated_seconds: float = (
+		float(shots_needed) * pistol_data.fire_interval
+		+ float(reloads_needed) * Revolver.RELOAD_DURATION
+	)
+	assert_lt(estimated_seconds, 240.0, "reference Snek fight must fit under 4 minutes")
+

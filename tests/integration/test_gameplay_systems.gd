@@ -182,3 +182,37 @@ func test_level_two_features_the_ghost_rat_hooch() -> void:
 	var director: Node = level_two.get_node("TrailDirector")
 	assert_eq(director.total_screens, 3)
 	assert_eq(director.next_scene_key, StringName("main_menu"))
+
+func test_defeating_snek_requests_legal_transition_to_level_two() -> void:
+	watch_signals(SceneDirector)
+	_make_trail()
+	var director: Node = trail.get_node("TrailDirector")
+	var boss: Node2D = trail.get_node("DepthSorted/Snek") as Node2D
+	director.reveal_boss()
+	assert_true(SceneRoute.can_transition(&"trail_01", director.next_scene_key))
+	boss.apply_damage(100)
+	assert_signal_emitted_with_parameters(SceneDirector, "transition_started", [&"level_02"])
+	assert_signal_not_emitted(SceneDirector, "transition_rejected")
+	assert_eq(GameState.level, 2)
+	SceneDirector.is_transitioning = false
+
+func test_game_state_reset_broadcasts_event_bus_and_resets_hud() -> void:
+	watch_signals(EventBus)
+	var hud: CanvasLayer = _make_hud()
+	EventBus.chambers_changed.emit(1, 6)
+	var ammo_label: Label = hud.get_node("TopBar/Stack/AmmoLabel") as Label
+	assert_eq(ammo_label.text, "AMMO  1 / 24")
+	GameState.reset()
+	assert_signal_emitted(EventBus, "state_reset")
+	assert_eq(ammo_label.text, "AMMO  6 / 24")
+
+func test_shooting_resolves_damage_through_damage_math() -> void:
+	_make_trail()
+	var shooting: Node2D = trail.get_node("ShootingComponent") as Node2D
+	shooting.set("damage", 10)
+	shooting.set("stance_multiplier", 1.5)
+	var rat: Node2D = trail.get_node("DepthSorted/SandRatA") as Node2D
+	rat.set("health", 50)
+	shooting.fire_hitscan()
+	var expected: int = 50 - DamageMath.resolve(10, 1.5, false, 0, 0.0, false)
+	assert_eq(int(rat.get("health")), expected)

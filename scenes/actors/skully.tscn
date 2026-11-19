@@ -1,0 +1,50 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/actors/player_2d.gd" id="1_player"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/skully_gulch.png" id="2_tex"]
+[ext_resource type="Script" path="res://scripts/components/revolver_component.gd" id="3_revolver"]
+[ext_resource type="Script" path="res://scripts/components/health_component.gd" id="4_health"]
+[ext_resource type="Script" path="res://scripts/components/motion_component.gd" id="5_motion"]
+[ext_resource type="Script" path="res://scripts/components/hurtbox_component.gd" id="6_hurtbox"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(52, 96)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hurtbox"]
+size = Vector2(56, 100)
+
+[node name="Skully" type="CharacterBody2D"]
+motion_mode = 1
+collision_layer = 2
+collision_mask = 1
+script = ExtResource("1_player")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_tex")
+scale = Vector2(0.32, 0.32)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_body")
+
+[node name="Revolver" type="Node" parent="."]
+script = ExtResource("3_revolver")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("4_health")
+max_health = 100
+invulnerability_duration = 0.6
+
+[node name="MotionComponent" type="Node" parent="."]
+script = ExtResource("5_motion")
+move_speed = 260.0
+lane_change_speed = 320.0
+
+[node name="HurtboxComponent" type="Area2D" parent="."]
+collision_layer = 2
+collision_mask = 16
+script = ExtResource("6_hurtbox")
+health_component_path = NodePath("../HealthComponent")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HurtboxComponent"]
+shape = SubResource("RectangleShape2D_hurtbox")
+

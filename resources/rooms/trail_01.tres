@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RoomData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/room_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+room_key = &"trail_01"
+display_name = "Skully Gulch Trail"
+is_interior_3d = false
+level_index = 1
+total_screens = 5
+gate_x = 6400.0
+next_scene_key = &"level_02"
+reward_marker = &""
+

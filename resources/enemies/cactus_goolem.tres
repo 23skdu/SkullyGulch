@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/enemy_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/cactus_goolem.png" id="2_tex"]
+[ext_resource type="Resource" path="res://resources/loot/level2_drops.tres" id="3_loot"]
+
+[resource]
+script = ExtResource("1_script")
+enemy_id = &"enemy.cactus_goolem"
+display_name = "Cactus Golem"
+max_health = 10
+armor = 2
+resist_percent = 0.15
+move_speed = 30.0
+patrol_width = 100.0
+alert_range = 340.0
+attack_range = 108.0
+attack_damage = 18
+attack_cooldown = 2.0
+telegraph_duration = 0.55
+bounty_reward = 8
+can_change_lanes = false
+sprite_texture = ExtResource("2_tex")
+sprite_scale = Vector2(0.24, 0.24)
+loot_table = ExtResource("3_loot")
+

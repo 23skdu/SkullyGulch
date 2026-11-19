@@ -14,14 +14,27 @@ extends Node2D
 
 var current_hour: float = 12.0
 var current_phase: StringName = DayCycle.PHASE_DAY
+var conic_halo_texture: GradientTexture2D = null
 
 var _cycle: Node = null
 var _elapsed: float = 0.0
 
 func _ready() -> void:
 	_cycle = get_node_or_null(day_cycle_path)
+	_build_conic_halo()
 	EventBus.day_phase_changed.connect(_on_day_phase_changed)
 	refresh()
+
+func _build_conic_halo() -> void:
+	# Godot 4.7 GradientTexture2D.FILL_CONIC for painterly sunset/celestial halo.
+	var grad := Gradient.new()
+	grad.set_color(0, Color(1.0, 0.84, 0.44, 0.28))
+	grad.set_color(1, Color(0.92, 0.46, 0.24, 0.08))
+	conic_halo_texture = GradientTexture2D.new()
+	conic_halo_texture.fill = GradientTexture2D.FILL_CONIC
+	conic_halo_texture.width = 128
+	conic_halo_texture.height = 128
+	conic_halo_texture.gradient = grad
 
 func _process(delta: float) -> void:
 	_elapsed += delta

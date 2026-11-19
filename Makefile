@@ -35,7 +35,7 @@ LINUX_DIR     ?= $(BUILD_DIR)/linux
 WINDOWS_DIR   ?= $(BUILD_DIR)/windows
 MACOS_DIR     ?= $(BUILD_DIR)/macos
 
-PYTHON_SCRIPTS := scripts/check_assets.py scripts/check_coverage.py scripts/check_deadcode.py scripts/generate_sprites.py tests/python/test_verification_scripts.py tests/python/test_generate_sprites.py
+PYTHON_SCRIPTS := scripts/check_assets.py scripts/check_coverage.py scripts/check_deadcode.py scripts/generate_sprites.py scripts/generate_audio.py tests/python/test_verification_scripts.py tests/python/test_generate_sprites.py tests/python/test_generate_audio.py
 
 .PHONY: all help ci check check-godot deps deps-python sprites sprites-force install-gut templates install-templates \
 	build-info prep-build import run editor test test-unit test-integration test-python \

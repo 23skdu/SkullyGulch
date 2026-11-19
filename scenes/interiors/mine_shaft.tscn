@@ -1,3 +1,76 @@
-[gd_scene format=3]
+[gd_scene load_steps=11 format=3]
 
-[node name="MineShaft" type="Node2D"]
+[ext_resource type="Script" path="res://scripts/world/interior_arena.gd" id="1_arena"]
+[ext_resource type="Script" path="res://scripts/actors/player_3d.gd" id="2_player3d"]
+[ext_resource type="Script" path="res://scripts/components/revolver_component.gd" id="3_revolver"]
+[ext_resource type="Resource" path="res://resources/weapons/peacemaker.tres" id="4_weapon"]
+[ext_resource type="Script" path="res://scripts/actors/target_3d.gd" id="5_target3d"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
+radius = 0.4
+height = 1.7
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
+size = Vector3(16.0, 0.5, 24.0)
+
+[sub_resource type="BoxMesh" id="BoxMesh_floor"]
+size = Vector3(16.0, 0.5, 24.0)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_target"]
+size = Vector3(1.2, 1.8, 1.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_target"]
+size = Vector3(1.2, 1.8, 1.2)
+
+[node name="MineShaft" type="Node3D"]
+script = ExtResource("1_arena")
+room_key = &"mine_shaft"
+return_scene_key = &"trail_02"
+reward_marker = &"iron"
+
+[node name="Floor" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -4)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("BoxShape3D_floor")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("BoxMesh_floor")
+
+[node name="ShaftGuardian" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, -8.0)
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("5_target3d")
+target_id = &"enemy.sneklet"
+max_health = 8
+bounty_reward = 10
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ShaftGuardian"]
+shape = SubResource("BoxShape3D_target")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ShaftGuardian"]
+mesh = SubResource("BoxMesh_target")
+
+[node name="Player3D" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+script = ExtResource("2_player3d")
+weapon_data = ExtResource("4_weapon")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player3D"]
+shape = SubResource("CapsuleShape3D_player")
+
+[node name="Camera3D" type="Camera3D" parent="Player3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+current = true
+
+[node name="Revolver" type="Node" parent="Player3D"]
+script = ExtResource("3_revolver")
+
+[node name="ShaftEntranceLight" type="AreaLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.866025, 0.5, 0, -0.5, 0.866025, 0, 3.2, -5.0)
+light_color = Color(1.0, 0.78, 0.46, 1)
+light_energy = 2.4
+area_size = Vector2(2.6, 1.8)

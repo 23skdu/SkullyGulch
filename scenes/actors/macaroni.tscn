@@ -1,0 +1,27 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/actors/macaroni.gd" id="1_mac"]
+[ext_resource type="Texture2D" path="res://assets/sprites/sidekicks/macaroni.png" id="2_tex"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_macaroni_meow.wav" id="3_meow"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_mac"]
+size = Vector2(40, 34)
+
+[node name="Macaroni" type="CharacterBody2D"]
+motion_mode = 1
+collision_layer = 2
+collision_mask = 1
+script = ExtResource("1_mac")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_tex")
+scale = Vector2(0.24, 0.24)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_mac")
+
+[node name="MeowPlayer" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("3_meow")
+volume_db = 8.0
+max_distance = 1200.0
+

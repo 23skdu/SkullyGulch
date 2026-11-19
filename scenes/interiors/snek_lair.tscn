@@ -1,3 +1,37 @@
-[gd_scene format=3]
+[gd_scene load_steps=6 format=3]
 
-[node name="SnekLair" type="Node2D"]
+[ext_resource type="Script" path="res://scripts/world/interior_arena.gd" id="1_arena"]
+[ext_resource type="Script" path="res://scripts/actors/player_3d.gd" id="2_player3d"]
+[ext_resource type="Script" path="res://scripts/components/revolver_component.gd" id="3_revolver"]
+[ext_resource type="Resource" path="res://resources/weapons/repeater_rifle.tres" id="4_weapon"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
+radius = 0.4
+height = 1.7
+
+[node name="SnekLair" type="Node3D"]
+script = ExtResource("1_arena")
+room_key = &"snek_lair"
+return_scene_key = &"level_02"
+reward_marker = &"bone"
+
+[node name="Player3D" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+script = ExtResource("2_player3d")
+weapon_data = ExtResource("4_weapon")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player3D"]
+shape = SubResource("CapsuleShape3D_player")
+
+[node name="Camera3D" type="Camera3D" parent="Player3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+current = true
+
+[node name="Revolver" type="Node" parent="Player3D"]
+script = ExtResource("3_revolver")
+
+[node name="SinkholeSkylight" type="AreaLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 6.0, 0)
+light_color = Color(0.98, 0.84, 0.56, 1)
+light_energy = 3.2
+area_size = Vector2(4.0, 4.0)

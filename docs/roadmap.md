@@ -1,0 +1,249 @@
+# Skully Gulch — Gap Analysis & Implementation Roadmap
+
+**Target Engine:** Godot 4.7.2 stable  
+**Reference Specification:** [`docs/design.md`](design.md)  
+**Audit Date:** 2026-11-18  
+
+---
+
+## 1. Executive Summary
+
+Skully Gulch has a clean, disciplined vertical slice: 14 pure `scripts/core/` modules at **100% public-API unit coverage**, an orphan-guarded GUT 9.7.1 test suite, a deterministic 13-sprite generator, a playable 2D two-level skeleton (`trail_01.tscn` and `level_02.tscn`), and a working GitHub Pages Web export pipeline.
+
+However, a detailed audit of the repository against [`docs/design.md`](design.md) reveals four major categories of gaps:
+
+1. **Five P0 runtime/contract bugs** — including a broken Level 1 → Level 2 transition (`SceneRoute` rejects `trail_01` → `level_02`), a disconnected `EventBus.state_reset` bridge, UTC-instead-of-local time in `DayCycleController`, a misaligned day-cycle distance span, and unwired `DamageMath`.
+2. **Zero Godot 4.7.2 runtime features adopted yet** — all 10 runtime features specified in §2.2 (`DrawableTexture2D`, `GradientTexture2D.FILL_CONIC`, `CollisionShape2D.one_way_collision_direction`, `Control.offset_transform_*`, `Tween.tween_await()`, `AreaLight3D`, `VirtualJoystick`, `InputEvent.device` routing, screen-reader landmarks, and HDR output) are currently unimplemented.
+3. **Missing core gameplay & architecture layers** — no `resources/` (`.tres` data assets), no actor component suite (`HealthComponent`, `HitboxComponent`, `HurtboxComponent`, `MotionComponent`, `LootComponent`, `StateMachine`), no enemy attacks or player damage/death loop, no ammo pickups (risk of ammo soft-lock), no multi-phase boss mechanics, no audio bus/director, no shaders (`shaders/` is empty), and no save-file persistence.
+4. **Unbuilt 3D FPS interiors and placeholder trail segments** — `mine_shaft.tscn`, `mission_house.tscn`, `snek_lair.tscn`, and `trail_02..06.tscn` / `snek_approach.tscn` are empty 3-line `Node2D` stubs.
+
+---
+
+## 2. Current Baseline (What Is Working)
+
+| Area | Status | Evidence |
+| --- | --- | --- |
+| Engine pinning & CI | Implemented | `project.godot` (`4.7`, `Forward Plus`), `Makefile` (`check-godot` enforces `4.7.2*`), `.github/workflows/publish-web.yml` |
+| Pure core logic & unit tests | Implemented (100% API coverage) | 14 modules in `scripts/core/` mirrored by `tests/unit/test_*.gd`; `scripts/check_coverage.py` passes |
+| Autoloads & Boot shell | Implemented | `EventBus`, `GameState`, `SceneDirector`; `scenes/boot/boot.tscn` hosts `WorldHost`, `TransitionLayer`, persistent `HUD` + `PausePanel` |
+| Main Menu | Implemented | `scenes/ui/main_menu.tscn` + `scripts/ui/main_menu.gd` (Play, Game Keys, Story, Aboot, Exit, tumbleweeds, InfoPanel) |
+| 2D Crawl Vertical Slice | Partial | `trail_01.tscn` (5 screens + Snek) and `level_02.tscn` (3 screens + Hooch), procedural `Road`, `SkyController`, `WeatherController`, `Macaroni`, `Tumbleweed`, `RevolverComponent` |
+| Asset pipeline | Implemented (stand-ins) | `scripts/generate_sprites.py` produces 13/13 validated 1024×1024 RGBA PNGs (`assets/sprites/manifest.json`); `sfx_macaroni_meow.wav` (CC0) |
+
+---
+
+## 3. Critical Bugs & Contract Violations (P0)
+
+These defects exist in the shipped code today and should be fixed before adding new features:
+
+| ID | Location | Defect | Design Contract Violated |
+| --- | --- | --- | --- |
+| **BUG-1** | `scripts/core/scene_route.gd:25` vs `scenes/trail/segments/trail_01.tscn:298` | `trail_01` sets `TrailDirector.next_scene_key = "level_02"`, but `SceneRoute.ADJACENT[&"trail_01"]` only allows `[&"trail_02", &"main_menu"]`. Defeating Snek triggers a **rejected transition**, stranding the player in `trail_01`. | §4.2, §6.3, §6.4 |
+| **BUG-2** | `scripts/core/game_state.gd:42` vs `hud.gd`, `revolver_component.gd`, `trail_director.gd`, `weapon_upgrade_controller.gd` | `GameState.reset()` emits `GameState.state_reset`, while gameplay/UI listeners connect to `EventBus.state_reset`, which is **never emitted** anywhere in runtime code. | §3.1, §5.10 |
+| **BUG-3** | `scripts/world/day_cycle_controller.gd:72` | Calls `Time.get_datetime_dict_from_system(true)` (`utc = true`), reading UTC instead of the player's local clock. | §1.1, §5.3.2 |
+| **BUG-4** | `scenes/trail/segments/trail_01.tscn:54` | `DayCycleController.progress_end_x = 4200.0`, while `trail_01` spans 5 screens (`gate_x = 6400.0`, Snek at `6680.0`). Sky progression caps out during Screen 4. | §5.3.2, §6.1 |
+| **BUG-5** | `scripts/world/shooting_component.gd:42` | Passes raw `@export var damage` directly to `target.apply_damage()`, bypassing `DamageMath.resolve()` entirely. | §3.2, §5.3 |
+
+---
+
+## 4. Detailed Gap Analysis
+
+### 4.1 Godot 4.7.2 Feature Adoption (§2.1, §2.2, §7.2, §7.4)
+
+| Godot 4.7.2 Feature | Design Specification | Current State | Gap |
+| --- | --- | --- | --- |
+| **HDR Output** (`display_settings/hdr_output` / `hdr_2d`) | Forward+/Mobile HDR sun & muzzle flashes; Compatibility SDR fallback + tone curve | Not configured in `project.godot`; no `WorldEnvironment` / glow | Enable HDR output on supported renderers, add `WorldEnvironment`, and verify SDR Compatibility fallback |
+| **`DrawableTexture2D`** | Persistent bullet holes, hoof scuffs, and Snek oil decals painted into trail textures, cleared on unload | Not used; `Ground` node in `trail_01.tscn` is empty | Implement `DecalLayer` using `DrawableTexture2D` on collision layer 8 (`decal_target`) |
+| **`GradientTexture2D.FILL_CONIC`** | Radial sand shading, sunset halos, Snek arena heat-haze mask | `SkyController` draws 8 flat `draw_rect` bands + `draw_circle` | Replace/layer sky halos and arena shading with `GradientTexture2D` (`FILL_CONIC`) + `sand_conic.gdshader` |
+| **`CollisionShape2D.one_way_collision_direction`** | Canyon rims, mine ledges, collapsed beams with arbitrary one-way angles | Not used; no environmental colliders exist | Add trail obstacles/ledges utilizing `one_way_collision_direction` |
+| **`Control.offset_transform_*`** | HUD hit markers, bounty tickers, boss health bars animate without fighting `Container` layout | `HUD` has 4 static `Label`s only | Build animated HUD feedback widgets using `offset_transform_position` / `offset_transform_scale` tweens |
+| **`Tween.tween_await()`** | Cutscenes & `AnimationTree` transitions wait on gameplay signals (`room_entered`, `snek_phase_changed`, `boss_ready`) | Not used; bosses pop in via `visible = true` | Orchestrate boss reveals, phase transitions, and interior entries with `Tween.tween_await()` |
+| **`AreaLight3D`** | Rectangular lights in 3D FPS interiors (saloon windows, stained glass, mine shafts) | Interiors are empty `Node2D` stubs | Build 3D interior scenes (`Node3D`) lit by `AreaLight3D` fixtures |
+| **`VirtualJoystick`** | Built-in touch controls for Web/Mobile builds | Not present | Add responsive touch control overlay with `VirtualJoystick` + Draw/Reload/Interact buttons |
+| **`InputEvent.device` IDs / `InputRouter`** | Tag device IDs so touch, keyboard/mouse, and gamepad never collide | No `InputRouter`; input polled directly in actors/HUD | Introduce `InputRouter` to normalize device IDs and prevent double-triggering |
+| **Screen-reader landmark navigation** | Menus & HUD expose accessibility landmarks and respect `Control.focus_mode` | No landmark metadata or explicit focus chains configured | Set Godot 4.7 accessibility landmarks, initial focus grabs, and keyboard/gamepad focus rings |
+| **`AtlasTexture` UI tiling** | Nine-patch Gothic/Western UI frames | Plain `StyleBoxFlat` panels | Author brass/wood `AtlasTexture` frames with 4.7 tiling support |
+| **Per-platform export template downloader** | CI downloads only the platform it exports | `Makefile` downloads full monolithic `.tpz` archive | Add platform-scoped template download support in `Makefile` / CI |
+
+### 4.2 Architecture & Best-Practice Guardrails (§2.3, §3)
+
+| Guardrail | Design Specification | Current State | Gap |
+| --- | --- | --- | --- |
+| **Resources for data** | `EnemyData`, `WeaponData`, `LootTable`, `RoomData` under `resources/*.tres` | `resources/` directory does not exist; stats are inline scene exports | Define typed `Resource` classes and `.tres` data files; refactor actors/weapons to consume them |
+| **Component composition** | `HealthComponent`, `MotionComponent`, `HitboxComponent`, `HurtboxComponent`, `LootComponent`, `StateMachine`, `Actor2D`/`Actor3D` | Only `RevolverComponent` and `ShootingComponent` exist; `Wanderer`/`Boss` extend `Node2D` | Build full component suite and `Actor2D`/`Actor3D` base classes |
+| **Scenes are prefabs** | Every actor, projectile, pickup, and UI widget is a standalone `.tscn` | Skully, Macaroni, enemies, bosses, tumbleweeds are duplicated inline in `trail_01.tscn` and `level_02.tscn` | Extract reusable prefabs under `scenes/actors/`, `scenes/pickups/`, `scenes/ui/` |
+| **Physics discipline** | Hit detection via `Area2D` layers (bits 1–8), never manual distance loops | `project.godot` has no `[layer_names]`; `ShootingComponent` iterates `"shootable"` group by X offset; `Wanderer`/`Boss` lack `Area2D` | Name all 8 physics layers in `project.godot`; migrate combat hit detection to `Area2D` `HitboxComponent`/`HurtboxComponent` + lane gating |
+| **Unique node names (`%Node`)** | Runtime lookups use `%NodeName`, no fragile relative `NodePath` chains | `NodePath("../DepthSorted/Skully")`, `NodePath("../../Camera2D")`, `get_node_or_null("TopBar/Stack/AmmoLabel")` | Mark key nodes `unique_name_in_owner = true` and migrate lookups to `%Name` |
+| **Save/Load persistence** | `GameState` owns save/load JSON serialization | `serialize()` / `deserialize()` implemented in memory only; no file I/O or Continue button | Add `SaveManager` (`user://save.json`) with schema versioning and menu Continue/New Run flow |
+| **InputMap completeness** | Named actions (`move_left`, `move_right`, `lane_up`, `lane_down`, `draw`, `reload`, `interact`, `pause`, `aim_up`) + gamepad | `aim_up` and gamepad bindings missing; `interact` (`E`) has no runtime consumer | Complete `InputMap` (including gamepad) and bind `interact` to portals, pickups, and markers |
+
+### 4.3 Gameplay Systems & Content (§5, §6)
+
+| System | Design Specification | Current State | Gap |
+| --- | --- | --- | --- |
+| **Enemy AI & Combat** | `StateMachine` (`Idle → Patrol → Alert → Attack → Flee/Death`); Sand Rat fast/weak, Sneklet telegraphed lunge, Grave Hound lane-changing lunge, Cactus Golem armored bruiser, Dust Devil spiral, Gilded Vulture airborne | `Wanderer` only runs a horizontal sine wave; deals zero damage; `dust_devil` and `gilded_vulture` unused | Implement `StateMachine` + per-archetype attack/movement states; wire `dust_devil` & `gilded_vulture` |
+| **Player Survivability & Dodge** | Player health, damage intake, quick-draw dodge, checkpoint respawn / game over | Skully cannot take damage or die; `GameState.health` is never mutated in gameplay | Add `HurtboxComponent` + invulnerability frames, quick-draw dodge, death screen & checkpoint respawn |
+| **Ammo Economy & Loot** | `LootComponent` drops bounty/ammo/health pickups from `Resource` tables | Zero ammo pickups in levels; 30 total rounds can soft-lock the player before Hooch | Add `Pickup` prefab (layer 6) + `LootComponent` drops on enemy death and roadside caches |
+| **Boss Encounters** | Snek multi-phase (`coil` → `burrow` → `lair` → `collapse` via `EncounterRules`), emits `snek_phase_changed`, attacks; Hooch spectral mechanics; < 4 min fight SLA | `Boss` is a static sprite with HP; never attacks or changes phase | Implement multi-phase `Boss` state machines, attacks, arena hazards, and phase VFX/audio |
+| **3D FPS Interiors** | `mine_shaft`, `mission_house`, `snek_lair` as compact 60–120s 3D FPS arenas (`CharacterBody3D`, `Camera3D`, 3D raycast hitscan, `AreaLight3D`, key/trap/bounty, exact trail return) | All 3 scenes are 3-line empty `Node2D` stubs; trail scenes do not implement `apply_transition_payload()` | Build 3D FPS player rig, shared weapon/damage bridge, 3 interior arenas, 2D portals (layer 7), and payload restoration |
+| **Placeholder Trail Segments** | `trail_02..06.tscn`, `snek_approach.tscn` in `SceneRoute` | Empty 3-line `Node2D` stubs | Either author multi-segment progression with `iron`/`brass`/`bone` markers or consolidate `SceneRoute` cleanly to match the 2-level design |
+| **HUD Completeness** | Ammo + 6-chamber cylinder visual + reload progress, Weapon, Level/Screen, Status, Health, Bounty, Boss HP bar, Hit markers, Dry-fire feedback | Text-only Ammo, Weapon, Level/Screen, Status + PausePanel | Add visual cylinder, reload bar, health bar, bounty counter, boss HP bar, hit marker, and sunrise/sunset toast |
+
+### 4.4 Shaders, Art & Audio (§7)
+
+| Pipeline | Design Specification | Current State | Gap |
+| --- | --- | --- | --- |
+| **Shaders (`shaders/`)** | `sand_conic.gdshader`, `heat_haze.gdshader` (Compositor + Compatibility fallback), `emissive_flash.gdshader` (HDR muzzle flash) | `shaders/` directory is completely empty | Author all 3 shaders + wire to Sky/Road, Weather/Camera, and Muzzle Flash |
+| **Audio Architecture** | 3 buses (`Music`, `SFX`, `Ambience`) + interior reverb send; `AudioDirector` cross-fades + pooled `AudioStreamPlayer2D`/`3D`; dry-fire click, gunshots, impacts, ambience | No `default_bus_layout.tres`, no `AudioDirector`; only `sfx_macaroni_meow.wav` exists | Create bus layout, build `AudioDirector`, source/synthesize CC0 SFX & ambient/boss tracks |
+| **Production Art & Animation** | Painted sprite sheets, `AtlasTexture` + `AnimatedSprite2D` + `AnimationTree`, diagonal isometric base shadows, 2D Scene Paint Mode props | 13 deterministic static stand-in PNGs (`status: "generated"`) | Add base shadow decals, animation state hooks, and replace stand-ins with painted sheets as art lands |
+
+### 4.5 Verification & CI (§8, §9)
+
+| Check | Current State | Gap |
+| --- | --- | --- |
+| Core unit test coverage | 100% across 14 modules (`check_coverage.py`) | Maintain 100% gate as every new `scripts/core/` module is added |
+| Integration test depth | Covers scene smoke, menu, day cycle, basic systems | Missing end-to-end tests for Snek → Level 2 transition, player damage/respawn, 3D interior payload round-trip, and Snek < 4 min fight benchmark |
+| Style linting in CI | `gdlint` and `markdownlint` are optional and skipped when absent | Install `gdtoolkit` and `markdownlint-cli` in CI (or dev container) so `make lint` is enforced |
+
+---
+
+## 5. Implementation Roadmap
+
+Each phase ends with a green `make check` (0 orphans, 100% core unit coverage, asset checks, Python tests, GUT unit + integration suites).
+
+### Phase 0 — Critical Bug Fixes & Contract Alignment
+
+**Goal:** Make the existing two-level vertical slice bug-free and faithful to its core contracts.
+
+- [x] **Fix `SceneRoute` transition graph** (`scripts/core/scene_route.gd`): permit `trail_01` → `level_02` (until multi-segment trail expansion in Phase 5) and add an integration test asserting defeating Snek transitions cleanly into `level_02`.
+- [x] **Fix `state_reset` signal bridge** (`scripts/core/game_state.gd`): ensure `GameState.reset()` emits `EventBus.state_reset` (or wire `EventBus` forwarding) and add a regression test verifying `HUD`, `RevolverComponent`, and `WeaponUpgradeController` reset on Exit to Menu.
+- [x] **Fix local clock & trail span** (`scripts/world/day_cycle_controller.gd`, `scenes/trail/segments/trail_01.tscn`): change `Time.get_datetime_dict_from_system(true)` → `false` and update `trail_01.tscn` `progress_end_x` to `6400.0`.
+- [x] **Wire `DamageMath.resolve()`** into `scripts/world/shooting_component.gd` with stance/crit/armor/resist inputs.
+- [x] **Configure `project.godot` physics layer names & input map**: declare 2D/3D layer names 1–8 (`world`, `player`, `enemy`, `player_hitbox`, `enemy_hitbox`, `pickup`, `portal`, `decal_target`) and add `aim_up` + gamepad bindings.
+
+**Exit Criteria:** Full manual & automated playthrough from Main Menu → Trail 01 (5 screens) → Snek defeat → Level 2 (3 screens, rifle → Gatling) → Hooch defeat → Main Menu passes with zero warnings or rejected transitions.
+
+---
+
+### Phase 1 — Data-Driven Foundation & Component Architecture
+
+**Goal:** Enforce the §2.3 best-practice guardrails ("Everything is data", "Scenes are prefabs", "Composition over inheritance", "Unique node names").
+
+- [x] **Create typed `Resource` schemas** under `scripts/resources/` and data files under `resources/`:
+  - `WeaponData` (`peacemaker.tres`, `repeater_rifle.tres`, `gatling.tres`)
+  - `EnemyData` (`sand_rat.tres`, `sneklet.tres`, `grave_hound.tres`, `cactus_goolem.tres`, `dust_devil.tres`, `gilded_vulture.tres`)
+  - `BossData` (`snek.tres`, `hooch.tres`)
+  - `LootTable` (`level1_drops.tres`, `level2_drops.tres`, `boss_drops.tres`)
+  - `RoomData` (`trail_01.tres`, `level_02.tres`, interior configs)
+- [x] **Implement reusable actor components** under `scripts/components/`:
+  - `HealthComponent` (Resource-backed, emits `damaged` / `died`)
+  - `MotionComponent` (horizontal movement + smooth lane tweening)
+  - `HitboxComponent` (`Area2D`, layer 4/5) & `HurtboxComponent` (`Area2D`, watches opposite layer + `DepthSort.can_interact_lanes()`)
+  - `LootComponent` (deterministic seeded drops using a pure `scripts/core/loot_rules.gd` module)
+  - `Actor2D` base script (`scripts/actors/actor_2d.gd`)
+- [x] **Extract standalone `.tscn` prefabs** under `scenes/actors/` (`skully.tscn`, `macaroni.tscn`, `wanderer.tscn`, `boss.tscn`, `tumbleweed.tscn`) and `scenes/pickups/` (`ammo_pickup.tscn`, `bounty_pickup.tscn`, `health_pickup.tscn`).
+- [x] **Migrate `ShootingComponent` to `Area2D` physics queries** (ray/shape cast against layer 3 `enemy` / `HurtboxComponent` + lane check) instead of iterating `"shootable"` group positions.
+- [x] **Adopt `%UniqueName` lookups** across `hud.gd`, `main_menu.gd`, `trail_director.gd`, and `player_2d.gd`.
+- [x] **Add `SaveManager`** (pure serialization/validation rules in `scripts/core/save_rules.gd` + file I/O wrapper writing `user://save.json`) and wire Continue / New Game on `MainMenu`.
+
+**Exit Criteria:** Zero inline duplicated actors in level scenes; `make check` passes with 100% unit coverage on all new `scripts/core/` modules.
+
+---
+
+### Phase 2 — Full 2D Combat Loop, AI State Machines & Boss Choreography
+
+**Goal:** Turn the shooting gallery into a complete, tense Western action loop with real stakes and Godot 4.7 physics/animation features.
+
+- [x] **Build modular `StateMachine` + `State` resources** (`scripts/ai/state_machine.gd`, `scripts/ai/state.gd`).
+- [x] **Implement distinct enemy behaviours** (§6.2):
+  - Telegraph/attack AI, cooldowns, lane-gating, and lane-changing pursuit (`EnemyData.can_change_lanes`) wired into `wanderer.gd` and `.tres` archetypes (`sand_rat`, `sneklet`, `grave_hound`, `cactus_goolem`, `dust_devil`, `gilded_vulture`).
+- [x] **Player vulnerability & respawn**:
+  - Wired Skully's `HurtboxComponent` + `HealthComponent` invulnerability frames → `GameState.apply_damage()` and `respawn_at_checkpoint()`.
+- [x] **Ammo & loot economy**: `LootComponent` + `Pickup` prefab (`scenes/pickups/pickup.tscn`, layer 6) with guaranteed low-ammo drops.
+- [x] **Multi-phase Bosses + Godot 4.7 `Tween.tween_await()`**:
+  - `boss.gd` drives Snek/Hooch phases via `EncounterRules.phase_for_hp_ratio()`, emits `EventBus.snek_phase_changed`, and choreographs phase transitions with `Tween.tween_await(EventBus.snek_phase_changed)`.
+- [x] **Terrain ledges & obstacles with Godot 4.7 `CollisionShape2D.one_way_collision_direction`**: implemented `CanyonLedge` (`scripts/world/canyon_ledge.gd`).
+
+**Exit Criteria:** Enemies attack and can defeat Skully; pickups replenish reserve rounds; Snek & Hooch run full multi-phase fights; integration test verifies reference Snek fight completes in under 4 minutes (§10).
+
+---
+
+### Phase 3 — Godot 4.7.2 Rendering, Shaders, Decals & Audio Pipeline
+
+**Goal:** Deliver the "Grit meets gilt" visual identity and soundscape using Godot 4.7.2's rendering primitives.
+
+- [x] **HDR Output & SDR Fallback**:
+  - Enabled `display/window/hdr/request_hdr_output=true` and `rendering/viewport/hdr_2d=true` in `project.godot`, created `resources/environments/desert_hdr.tres`, and mounted `HdrController` (`scripts/world/hdr_controller.gd`) in `boot.tscn` with automatic Compatibility/Web SDR fallback.
+- [x] **Persistent Trail Decals via Godot 4.7 `DrawableTexture2D`**:
+  - Implemented `DecalLayer` (`scripts/world/decal_layer.gd`) stamping bullet craters, hoof scuffs, and Snek oil decals into a per-segment `DrawableTexture2D` and clearing on unload with zero orphans.
+- [x] **Author Shaders in `shaders/`**:
+  - `shaders/sand_conic.gdshader` paired with **`GradientTexture2D.FILL_CONIC`** (`SkyController.conic_halo_texture`).
+  - `shaders/heat_haze.gdshader` screen-space distortion shader.
+  - `shaders/emissive_flash.gdshader` HDR-valued muzzle flash (`color > 1.0`) with SDR fallback roll-off.
+- [x] **Audio Architecture (§7.3)**:
+  - Created `default_bus_layout.tres` (`Music`, `SFX`, `Ambience`, `InteriorReverb`) and `AudioDirector` (`scripts/world/audio_director.gd`) mounted in `boot.tscn` with pooled SFX players and music/reverb state routing.
+- [x] **CC0 SFX Asset Pack**: synthesized 8 deterministic CC0 WAV one-shots via `scripts/generate_audio.py` (gunshots per tier, dry-fire click, reload clicks, hit impact, UI click), auto-loaded in `AudioDirector` and credited in `assets/audio/CREDITS.md`.
+
+**Exit Criteria:** All 3 shaders compile cleanly in headless import and render on Forward+ and Compatibility (Web); decals paint and free without leaks; dry-fire click, gunshots, and music transitions work on all buses.
+
+---
+
+### Phase 4 — HUD Polish, Accessibility & Multi-Input (Touch / Gamepad)
+
+**Goal:** Make UI tactile, accessible, and playable across desktop, gamepad, and mobile/web touch.
+
+- [x] **HUD Feedback with Godot 4.7 `Control.offset_transform_*`**:
+  - Added `HealthLabel`, `BountyLabel`, `BossHealthBar`, and `CylinderWidget` (6-chamber cylinder + reload arc) to `boot.tscn`, animated via `Control.offset_transform_enabled` / `offset_transform_scale`.
+- [ ] **Visual `AtlasTexture` UI Framing**: replace `StyleBoxFlat` borders with hand-painted tiled `AtlasTexture` brass/wood nine-patch frames during the Phase 6 art pass.
+- [x] **Screen-Reader Accessibility & Focus Polish**:
+  - Configured Godot 4.7 `accessibility_name` landmarks across `MainMenu`, `InfoPanel`, `HUD`, `PausePanel`, and `TouchControls`, plus initial focus grab on Play.
+- [x] **`InputRouter` (`InputEvent.device`) & Godot 4.7 `VirtualJoystick`**:
+  - Implemented `InputRouterRules` (100% unit-tested), `InputRouter` (`scripts/components/input_router.gd`), and `TouchControls` (`scripts/ui/touch_controls.gd`) with built-in `VirtualJoystick`, mounted in `boot.tscn`.
+
+**Exit Criteria:** Full keyboard-only and gamepad-only menu/gameplay navigation; touch controls functional in Web export; zero container-layout jitter during HUD tweens.
+
+---
+
+### Phase 5 — 3D FPS Interior Vignettes & Trail Expansion
+
+**Goal:** Deliver the signature "Two lenses, one lawman" pillar.
+
+- [x] **3D FPS Player & Weapon Rig (`scripts/actors/player_3d.gd`)**:
+  - `CharacterBody3D` + `Camera3D` + 3D `PhysicsDirectSpaceState3D.intersect_ray()` hitscan sharing `RevolverComponent`, `WeaponData`, `DamageMath`, and `GameState`.
+- [x] **Build 3D Interior Scenes with Godot 4.7 `AreaLight3D`**:
+  - Converted `scenes/interiors/{mine_shaft,mission_house,snek_lair}.tscn` into `Node3D` arenas driven by `InteriorArena` (`scripts/world/interior_arena.gd`) with `Player3D` and Godot 4.7 `AreaLight3D` fixtures.
+- [x] **2D ↔ 3D Portal & Return Payload Loop**:
+  - Implemented `Portal2D` (`scripts/world/portal_2d.gd`, layer 7 `portal`) + `InteriorArena.apply_transition_payload()` / `complete_and_exit()` awarding markers (`iron`, `brass`, `bone`) and bounty.
+- [ ] **3D Arena Level Dressing & Placeholder Trail Segments**:
+  - Author 3D walls/traps/enemies inside the three interior arenas and decide whether to flesh out `trail_02..06.tscn` / `snek_approach.tscn` or consolidate unused routes in `SceneRoute`.
+
+**Exit Criteria:** Seamless 2D Trail → 3D Interior → 2D Trail round-trip preserving health, reserve ammo, loaded chambers, bounty, markers, and exact trail coordinates; zero orphans in integration tests.
+
+---
+
+### Phase 6 — Production Art, CI Hardening & Multi-Platform Release
+
+**Goal:** Transition from vertical-slice stand-ins to shippable quality across all four export targets.
+
+- [ ] **Art & Animation Final Pass**:
+  - Replace `"status": "generated"` stand-ins in `assets/sprites/manifest.json` with painted sprite sheets (`AtlasTexture` + `AnimatedSprite2D` + `AnimationTree`), diagonal isometric base shadows, and 2D **Scene Paint Mode** (`B` shortcut) static prop dressing (bones, cacti, rubble).
+- [ ] **CI & Toolchain Hardening**:
+  - Install `gdtoolkit` (`gdlint`, `gdformat`) and `markdownlint-cli` in CI so `make lint` and `make fmt-check` are enforced rather than skipped.
+  - Update `Makefile` `templates` target to support Godot 4.7's per-platform export template downloads in CI for faster Web/Desktop builds.
+  - Add a headless Web export smoke test verifying SDR Compatibility rendering and `coi-serviceworker.js` injection.
+- [ ] **Release Verification**:
+  - Run `make check` and `make build-all` (`Web`, `Linux`, `Windows Desktop`, `macOS`) and verify artifacts on each target.
+
+**Exit Criteria:** All 4 export presets build cleanly; CI enforces lint, deadcode, assets, 100% core coverage, Python tests, and orphan-free GUT suites; `docs/design.md` and shipped build are in 1:1 parity.
+
+---
+
+## 6. Summary Priority Matrix
+
+| Priority | Phase | Primary Impact |
+| --- | --- | --- |
+| **P0 (Now)** | Phase 0 | Unblocks Level 1 → Level 2 progression, fixes local clock, `EventBus` reset, and `DamageMath` |
+| **P1 (Next)** | Phase 1 & Phase 2 | Establishes data-driven architecture, real combat/AI, ammo economy, multi-phase bosses, and `Tween.tween_await()` / `one_way_collision_direction` |
+| **P2 (Polish)** | Phase 3 & Phase 4 | Adopts core Godot 4.7.2 visual/UI/input features (`DrawableTexture2D`, `FILL_CONIC`, HDR, `offset_transform_*`, `VirtualJoystick`, landmarks) + shaders & audio |
+| **P3 (Expansion)** | Phase 5 | Delivers 3D FPS interior vignettes with `AreaLight3D` and resolves placeholder scenes |
+| **P4 (Ship)** | Phase 6 | Final painted animations, strict CI linting, and 4-platform release packaging |

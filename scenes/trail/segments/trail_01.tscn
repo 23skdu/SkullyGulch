@@ -51,7 +51,7 @@ script = ExtResource("11_day_cycle")
 leader_path = NodePath("../DepthSorted/Skully")
 tint_path = NodePath("../DayTint")
 progress_start_x = 220.0
-progress_end_x = 4200.0
+progress_end_x = 6400.0
 
 [node name="Road" type="Node2D" parent="."]
 script = ExtResource("16_road")

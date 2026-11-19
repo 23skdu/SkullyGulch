@@ -9,6 +9,9 @@ var _ammo_label: Label = null
 var _weapon_label: Label = null
 var _progress_label: Label = null
 var _status_label: Label = null
+var _health_label: Label = null
+var _bounty_label: Label = null
+var _boss_health_bar: ProgressBar = null
 var _pause_panel: PanelContainer = null
 
 var _chambers: int = Revolver.CAPACITY
@@ -21,12 +24,18 @@ var _boss_state: String = "SNEK AWAITS"
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_ammo_label = get_node_or_null("TopBar/Stack/AmmoLabel") as Label
-	_weapon_label = get_node_or_null("TopBar/Stack/WeaponLabel") as Label
-	_progress_label = get_node_or_null("TopBar/Stack/ProgressLabel") as Label
-	_status_label = get_node_or_null("TopBar/Stack/StatusLabel") as Label
-	_pause_panel = get_node_or_null("PausePanel") as PanelContainer
+	_ammo_label = _find_node("%AmmoLabel", "TopBar/Stack/AmmoLabel") as Label
+	_weapon_label = _find_node("%WeaponLabel", "TopBar/Stack/WeaponLabel") as Label
+	_progress_label = _find_node("%ProgressLabel", "TopBar/Stack/ProgressLabel") as Label
+	_status_label = _find_node("%StatusLabel", "TopBar/Stack/StatusLabel") as Label
+	_health_label = _find_node("%HealthLabel", "TopBar/Stack/HealthLabel") as Label
+	_bounty_label = _find_node("%BountyLabel", "TopBar/Stack/BountyLabel") as Label
+	_boss_health_bar = _find_node("%BossHealthBar", "BossHealthBar") as ProgressBar
+	_pause_panel = _find_node("%PausePanel", "PausePanel") as PanelContainer
+	_configure_accessibility()
 
+	GameState.health_changed.connect(_on_health_changed)
+	GameState.bounty_changed.connect(_on_bounty_changed)
 	GameState.ammo_changed.connect(_on_ammo_changed)
 	GameState.level_changed.connect(_on_level_changed)
 	EventBus.chambers_changed.connect(_on_chambers_changed)
@@ -45,6 +54,24 @@ func _ready() -> void:
 
 	_on_state_reset()
 	_on_scene_changed(SceneDirector.current_key)
+
+func _configure_accessibility() -> void:
+	if _ammo_label != null:
+		_ammo_label.accessibility_name = "Ammunition readout"
+	if _status_label != null:
+		_status_label.accessibility_name = "World and boss status"
+	if _pause_panel != null:
+		_pause_panel.accessibility_name = "Pause menu"
+
+func pulse_control(control: Control, scale_peak: float = 1.12) -> void:
+	if control == null or not is_inside_tree():
+		return
+	# Godot 4.7 Control.offset_transform_* animates without fighting Container layout.
+	control.offset_transform_enabled = true
+	control.offset_transform_pivot_ratio = Vector2(0.5, 0.5)
+	control.offset_transform_scale = Vector2(scale_peak, scale_peak)
+	var tw: Tween = create_tween()
+	tw.tween_property(control, "offset_transform_scale", Vector2.ONE, 0.16)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(PAUSE_ACTION) and visible:
@@ -88,9 +115,22 @@ func _refresh() -> void:
 			Weather.label_for(_weather),
 			_boss_state,
 		]
+	if _health_label != null:
+		_health_label.text = "HP  %d / %d" % [GameState.health, GameState.max_health]
+	if _bounty_label != null:
+		_bounty_label.text = "BOUNTY  $%d" % GameState.bounty
+
+func _on_health_changed(_current: int, _maximum: int) -> void:
+	_refresh()
+	pulse_control(_health_label, 1.1)
+
+func _on_bounty_changed(_total: int) -> void:
+	_refresh()
+	pulse_control(_bounty_label, 1.15)
 
 func _on_ammo_changed(_current: int) -> void:
 	_refresh()
+	pulse_control(_ammo_label, 1.08)
 
 func _on_chambers_changed(loaded: int, _capacity: int) -> void:
 	_chambers = loaded
@@ -112,10 +152,17 @@ func _on_level_changed(level: int) -> void:
 
 func _on_boss_ready() -> void:
 	_boss_state = "BOSS AWAITS"
+	if _boss_health_bar != null:
+		_boss_health_bar.value = _boss_health_bar.max_value
+		_boss_health_bar.visible = true
+		pulse_control(_boss_health_bar, 1.08)
 	_refresh()
 
 func _on_boss_defeated() -> void:
 	_boss_state = "BOSS DOWN"
+	if _boss_health_bar != null:
+		_boss_health_bar.value = 0.0
+		_boss_health_bar.visible = false
 	_refresh()
 
 func _on_day_phase_changed(phase: StringName, _hour: float) -> void:
@@ -140,6 +187,12 @@ func _on_scene_changed(key: StringName) -> void:
 	visible = key != &"boot" and key != &"main_menu"
 	if not visible:
 		resume()
+
+func _find_node(unique_path: String, fallback_path: String) -> Node:
+	var found: Node = get_node_or_null(unique_path)
+	if found != null:
+		return found
+	return get_node_or_null(fallback_path)
 
 func _bind_button(name: String, callback: Callable) -> void:
 	# The authored scene nests the buttons in a VBoxContainer; tests may attach

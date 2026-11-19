@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/weapon_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+weapon_id = &"repeater_rifle"
+display_name = "REPEATER RIFLE"
+tier = 1
+damage = 6
+fire_interval = 0.12
+automatic = true
+magazine_size = 6
+reload_duration = 1.6
+spread_degrees = 1.0
+range_2d = 1100.0
+range_3d = 75.0
+crit_chance = 0.12
+

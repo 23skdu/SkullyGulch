@@ -54,7 +54,9 @@ var info_body: RichTextLabel = null
 var last_opened_url: String = ""
 
 func _ready() -> void:
-	info_panel = get_node_or_null("InfoPanel") as PanelContainer
+	info_panel = get_node_or_null("%InfoPanel") as PanelContainer
+	if info_panel == null:
+		info_panel = get_node_or_null("InfoPanel") as PanelContainer
 	info_title = get_node_or_null("InfoPanel/Margin/Stack/Title") as Label
 	info_body = get_node_or_null("InfoPanel/Margin/Stack/Body") as RichTextLabel
 	_bind_button("Play", play)
@@ -65,6 +67,13 @@ func _ready() -> void:
 	_bind_button("Back", hide_info)
 	if info_body != null:
 		info_body.meta_clicked.connect(_on_meta_clicked)
+	accessibility_name = "Main menu"
+	if info_panel != null:
+		info_panel.accessibility_name = "Information panel"
+	var play_btn: Button = _get_button("Play")
+	if play_btn != null:
+		play_btn.accessibility_name = "Play Skully Gulch"
+		play_btn.grab_focus()
 	hide_info()
 
 func play() -> void:

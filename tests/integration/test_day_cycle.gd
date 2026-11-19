@@ -28,7 +28,7 @@ func test_crossing_sunset_announces_sun_event() -> void:
 	trail = _make_trail_at(17.5)
 	var controller: Node = trail.get_node("DayCycleController")
 	var skully: Node2D = trail.get_node("DepthSorted/Skully") as Node2D
-	skully.global_position.x = 2000.0
+	skully.global_position.x = 3200.0
 	controller.refresh()
 	assert_eq(controller.current_phase(), DayCycle.PHASE_NIGHT)
 	assert_eq(controller.last_sun_event, &"sunset")
@@ -40,7 +40,7 @@ func test_crossing_sunrise_announces_sun_event() -> void:
 	trail = _make_trail_at(4.5)
 	var controller: Node = trail.get_node("DayCycleController")
 	var skully: Node2D = trail.get_node("DepthSorted/Skully") as Node2D
-	skully.global_position.x = 4400.0
+	skully.global_position.x = 6400.0
 	controller.refresh()
 	assert_eq(controller.current_phase(), DayCycle.PHASE_DAY)
 	assert_eq(controller.last_sun_event, &"sunrise")

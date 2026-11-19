@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/enemy_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/sand_rat.png" id="2_tex"]
+[ext_resource type="Resource" path="res://resources/loot/level1_drops.tres" id="3_loot"]
+
+[resource]
+script = ExtResource("1_script")
+enemy_id = &"enemy.sand_rat"
+display_name = "Sand Rat"
+max_health = 1
+armor = 0
+resist_percent = 0.0
+move_speed = 58.0
+patrol_width = 100.0
+alert_range = 320.0
+attack_range = 76.0
+attack_damage = 8
+attack_cooldown = 1.3
+telegraph_duration = 0.3
+bounty_reward = 2
+can_change_lanes = false
+sprite_texture = ExtResource("2_tex")
+sprite_scale = Vector2(0.2, 0.2)
+loot_table = ExtResource("3_loot")
+

@@ -1,15 +1,17 @@
 extends Node2D
 
-## Hitscan feedback for the drawn shot. The revolver owns the ammunition and
-## timing; this component finds the nearest visible, lane-reachable target and
-## draws a short-lived tracer. Shots only travel forward along the trail.
+## Hitscan feedback for the drawn shot. Uses 2D physics raycasting against
+## layer 3 (enemy HurtboxComponents) gated by DepthSort lanes, with a safe
+## group fallback for actors spawned before the first physics tick.
 
 signal target_hit(target: Node2D, damage: int)
 
+@export var weapon_data: WeaponData
 @export var shooter_path: NodePath = NodePath("../DepthSorted/Skully")
 @export var target_parent_path: NodePath = NodePath("../DepthSorted")
 @export var range: float = 900.0
 @export var damage: int = 4
+@export var stance_multiplier: float = 1.0
 @export var tracer_lifetime: float = 0.09
 
 var shots_fired: int = 0
@@ -22,6 +24,9 @@ var _tracer_to: Vector2 = Vector2.ZERO
 var _tracer_timer: float = 0.0
 
 func _ready() -> void:
+	if weapon_data != null:
+		range = weapon_data.range_2d
+		damage = weapon_data.damage
 	_shooter = get_node_or_null(shooter_path) as Node2D
 	_target_parent = get_node_or_null(target_parent_path)
 	EventBus.revolver_fired.connect(_on_revolver_fired)
@@ -35,19 +40,60 @@ func fire_hitscan() -> void:
 		return
 	var from: Vector2 = _shooter.global_position
 	var to: Vector2 = from + Vector2(range, 0.0)
-	var target: Node2D = _find_target(from)
+	var target: Node2D = _find_target_physics(from)
+	if target == null:
+		target = _find_target_lane_group(from)
 	if target != null:
 		to = target.global_position
 		if target.has_method("apply_damage"):
-			target.call("apply_damage", damage)
+			var target_armor: int = int(target.get("armor")) if target.get("armor") != null else 0
+			var target_resist: float = (
+				float(target.get("resist_percent"))
+				if target.get("resist_percent") != null
+				else 0.0
+			)
+			var resolved: int = DamageMath.resolve(
+				damage, stance_multiplier, false, target_armor, target_resist, false
+			)
+			target.call("apply_damage", resolved)
 			hits_landed += 1
-			target_hit.emit(target, damage)
+			target_hit.emit(target, resolved)
 	_tracer_from = from
 	_tracer_to = to
 	_tracer_timer = tracer_lifetime
 	queue_redraw()
 
-func _find_target(from: Vector2) -> Node2D:
+func _find_target_physics(from: Vector2) -> Node2D:
+	var world: World2D = get_world_2d()
+	if world == null:
+		return null
+	var space: PhysicsDirectSpaceState2D = world.direct_space_state
+	if space == null:
+		return null
+	var query := PhysicsRayQueryParameters2D.create(from, from + Vector2(range, 0.0), 4)
+	query.collide_with_areas = true
+	query.collide_with_bodies = true
+	var hit: Dictionary = space.intersect_ray(query)
+	if hit.is_empty():
+		return null
+	var collider: Object = hit.get("collider", null)
+	if not (collider is Node):
+		return null
+	var node: Node = collider as Node
+	var actor: Node2D = node as Node2D
+	if actor != null and not actor.has_method("apply_damage") and actor.get_parent() is Node2D:
+		actor = actor.get_parent() as Node2D
+	if actor == null or not actor.visible or not actor.has_method("apply_damage"):
+		return null
+	if _target_parent != null and actor.get_parent() != _target_parent:
+		return null
+	if not DepthSort.can_interact_lanes(
+		DepthSort.lane_for_y(from.y), DepthSort.lane_for_y(actor.global_position.y)
+	):
+		return null
+	return actor
+
+func _find_target_lane_group(from: Vector2) -> Node2D:
 	var best: Node2D = null
 	var best_x: float = INF
 	for node in get_tree().get_nodes_in_group("shootable"):

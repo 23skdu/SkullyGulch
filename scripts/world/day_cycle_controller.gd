@@ -69,7 +69,7 @@ func progress() -> float:
 	return clampf((_leader.global_position.x - progress_start_x) / span, 0.0, 1.0)
 
 func _system_hour() -> float:
-	var clock: Dictionary = Time.get_datetime_dict_from_system(true)
+	var clock: Dictionary = Time.get_datetime_dict_from_system(false)
 	var hour: float = float(clock.get("hour", 12))
 	var minute: float = float(clock.get("minute", 0))
 	var second: float = float(clock.get("second", 0))

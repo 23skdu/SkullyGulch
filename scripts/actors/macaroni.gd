@@ -1,4 +1,4 @@
-extends CharacterBody2D
+extends Actor2D
 
 ## Macaroni, the black tabby sidekick. Drifts around Skully as he pushes right,
 ## keeps to the three depth lanes, and calls out on a seeded cadence.

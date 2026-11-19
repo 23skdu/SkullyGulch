@@ -40,6 +40,10 @@ func reset() -> void:
 	level = DEFAULT_LEVEL
 	cleared_in_level = 0
 	state_reset.emit()
+	if is_inside_tree() and get_node_or_null("/root/GameState") == self:
+		var bus: Node = get_node_or_null("/root/EventBus")
+		if bus != null:
+			bus.state_reset.emit()
 	health_changed.emit(health, max_health)
 	ammo_changed.emit(ammo)
 	bounty_changed.emit(bounty)

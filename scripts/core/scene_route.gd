@@ -22,7 +22,7 @@ const ROUTES: Dictionary = {
 const ADJACENT: Dictionary = {
 	&"boot": [&"main_menu", &"trail_01"],
 	&"main_menu": [&"trail_01"],
-	&"trail_01": [&"trail_02", &"main_menu"],
+	&"trail_01": [&"trail_02", &"level_02", &"main_menu"],
 	&"trail_02": [&"trail_03", &"mine_shaft", &"main_menu"],
 	&"mine_shaft": [&"trail_02", &"main_menu"],
 	&"trail_03": [&"trail_04", &"main_menu"],

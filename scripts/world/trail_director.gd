@@ -67,6 +67,14 @@ func reveal_boss() -> void:
 		_boss.call("reveal")
 	EventBus.boss_ready.emit()
 
+func apply_transition_payload(payload: Dictionary) -> void:
+	if _leader == null:
+		_leader = get_node_or_null(leader_path) as Node2D
+	if _leader != null and payload.has("return_position"):
+		var pos: Variant = payload.get("return_position")
+		if pos is Vector2:
+			_leader.global_position = pos as Vector2
+
 func _on_enemy_defeated(_enemy_id: StringName, enemy: Node) -> void:
 	if not is_instance_valid(enemy):
 		return
