@@ -142,6 +142,11 @@ func _on_scene_changed(key: StringName) -> void:
 		resume()
 
 func _bind_button(name: String, callback: Callable) -> void:
-	var button: Button = get_node_or_null("PausePanel/%s" % name) as Button
+	# The authored scene nests the buttons in a VBoxContainer; tests may attach
+	# them directly. Search the whole pause panel so both shapes stay wired.
+	var pause_panel: Node = get_node_or_null("PausePanel")
+	if pause_panel == null:
+		return
+	var button: Button = pause_panel.find_child(name, true, false) as Button
 	if button != null:
 		button.pressed.connect(callback)

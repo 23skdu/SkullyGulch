@@ -37,10 +37,13 @@ func _make_hud() -> CanvasLayer:
 	hud.add_child(top)
 	var pause := PanelContainer.new()
 	pause.name = "PausePanel"
+	var pause_stack := VBoxContainer.new()
+	pause_stack.name = "Stack"
 	for button_name: String in ["Resume", "ExitToMenu", "Quit"]:
 		var button := Button.new()
 		button.name = button_name
-		pause.add_child(button)
+		pause_stack.add_child(button)
+	pause.add_child(pause_stack)
 	hud.add_child(pause)
 	add_child_autofree(hud)
 	return hud
@@ -128,12 +131,16 @@ func test_hud_shows_ammo_and_can_pause_and_exit() -> void:
 	hud.toggle_pause()
 	assert_true(hud.is_paused())
 	assert_true((hud.get_node("PausePanel") as PanelContainer).visible)
-	hud.resume()
+	var resume_button: Button = hud.get_node("PausePanel/Stack/Resume") as Button
+	assert_not_null(resume_button, "the authored pause panel nests buttons in Stack")
+	resume_button.pressed.emit()
 	assert_false(hud.is_paused())
 	GameState.set_level(2)
 	GameState.apply_damage(5)
 	SceneDirector.is_transitioning = true
-	hud.exit_to_menu()
+	var exit_button: Button = hud.get_node("PausePanel/Stack/ExitToMenu") as Button
+	assert_not_null(exit_button, "the authored pause panel nests buttons in Stack")
+	exit_button.pressed.emit()
 	assert_eq(GameState.level, GameState.DEFAULT_LEVEL)
 	assert_false(hud.is_paused())
 	SceneDirector.is_transitioning = false
