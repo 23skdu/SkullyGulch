@@ -39,8 +39,7 @@ jobs:
           set -euo pipefail
           make check
           make build-web
-          test -f build/web/index.html
-          test -f build/web/coi-serviceworker.js
+          make smoke-web
           touch build/web/.nojekyll
 
       - name: Configure GitHub Pages

@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/actors/player_2d.gd" id="1_player"]
 [ext_resource type="Texture2D" path="res://assets/sprites/characters/skully_gulch.png" id="2_tex"]
@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/components/health_component.gd" id="4_health"]
 [ext_resource type="Script" path="res://scripts/components/motion_component.gd" id="5_motion"]
 [ext_resource type="Script" path="res://scripts/components/hurtbox_component.gd" id="6_hurtbox"]
+[ext_resource type="Script" path="res://scripts/world/base_shadow.gd" id="7_shadow"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(52, 96)
@@ -22,6 +23,10 @@ script = ExtResource("1_player")
 [node name="Sprite2D" type="Sprite2D" parent="."]
 texture = ExtResource("2_tex")
 scale = Vector2(0.32, 0.32)
+
+[node name="BaseShadow" type="Node2D" parent="."]
+position = Vector2(0, 44)
+script = ExtResource("7_shadow")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("RectangleShape2D_body")

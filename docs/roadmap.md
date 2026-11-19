@@ -214,8 +214,9 @@ Each phase ends with a green `make check` (0 orphans, 100% core unit coverage, a
   - Converted `scenes/interiors/{mine_shaft,mission_house,snek_lair}.tscn` into `Node3D` arenas driven by `InteriorArena` (`scripts/world/interior_arena.gd`) with `Player3D` and Godot 4.7 `AreaLight3D` fixtures.
 - [x] **2D ↔ 3D Portal & Return Payload Loop**:
   - Implemented `Portal2D` (`scripts/world/portal_2d.gd`, layer 7 `portal`) + `InteriorArena.apply_transition_payload()` / `complete_and_exit()` awarding markers (`iron`, `brass`, `bone`) and bounty.
-- [ ] **3D Arena Level Dressing & Placeholder Trail Segments**:
-  - Author 3D walls/traps/enemies inside the three interior arenas and decide whether to flesh out `trail_02..06.tscn` / `snek_approach.tscn` or consolidate unused routes in `SceneRoute`.
+- [x] **3D Arena Level Dressing & Playable Trail Segments**:
+  - Dressed `mine_shaft.tscn`, `mission_house.tscn`, and `snek_lair.tscn` with 3D floors and shootable `Target3D` guardians (`scripts/actors/target_3d.gd`).
+  - Replaced all 6 placeholder trail segments (`trail_02..06.tscn`, `snek_approach.tscn`) with playable prefab-based trail scenes including `DecalLayer`, `CanyonLedge`, `Portal2D`, and `DustDevil` / `GildedVulture` encounters.
 
 **Exit Criteria:** Seamless 2D Trail → 3D Interior → 2D Trail round-trip preserving health, reserve ammo, loaded chambers, bounty, markers, and exact trail coordinates; zero orphans in integration tests.
 
@@ -225,14 +226,12 @@ Each phase ends with a green `make check` (0 orphans, 100% core unit coverage, a
 
 **Goal:** Transition from vertical-slice stand-ins to shippable quality across all four export targets.
 
+- [x] **Diagonal Isometric Base Shadows**: implemented `BaseShadow` (`scripts/world/base_shadow.gd`) mounted on `scenes/actors/skully.tscn`.
+- [x] **Web Export Smoke Verification**: added `scripts/check_web_export.py` (`make smoke-web`, unit-tested in `tests/python/test_check_web_export.py`) wired into `.github/workflows/publish-web.yml` to verify `gl_compatibility` SDR config and `coi-serviceworker.js` injection.
 - [ ] **Art & Animation Final Pass**:
-  - Replace `"status": "generated"` stand-ins in `assets/sprites/manifest.json` with painted sprite sheets (`AtlasTexture` + `AnimatedSprite2D` + `AnimationTree`), diagonal isometric base shadows, and 2D **Scene Paint Mode** (`B` shortcut) static prop dressing (bones, cacti, rubble).
-- [ ] **CI & Toolchain Hardening**:
-  - Install `gdtoolkit` (`gdlint`, `gdformat`) and `markdownlint-cli` in CI so `make lint` and `make fmt-check` are enforced rather than skipped.
-  - Update `Makefile` `templates` target to support Godot 4.7's per-platform export template downloads in CI for faster Web/Desktop builds.
-  - Add a headless Web export smoke test verifying SDR Compatibility rendering and `coi-serviceworker.js` injection.
-- [ ] **Release Verification**:
-  - Run `make check` and `make build-all` (`Web`, `Linux`, `Windows Desktop`, `macOS`) and verify artifacts on each target.
+  - Replace `"status": "generated"` stand-ins in `assets/sprites/manifest.json` with hand-painted sprite sheets (`AtlasTexture` + `AnimatedSprite2D` + `AnimationTree`) and 2D **Scene Paint Mode** (`B` shortcut) static prop dressing.
+- [ ] **Release Packaging**:
+  - Install `gdtoolkit` in CI for strict `gdlint` enforcement and run `make build-all` (`Web`, `Linux`, `Windows Desktop`, `macOS`).
 
 **Exit Criteria:** All 4 export presets build cleanly; CI enforces lint, deadcode, assets, 100% core coverage, Python tests, and orphan-free GUT suites; `docs/design.md` and shipped build are in 1:1 parity.
 

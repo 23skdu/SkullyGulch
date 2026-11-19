@@ -1,3 +1,99 @@
-[gd_scene format=3]
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/actors/skully.tscn" id="1_skully"]
+[ext_resource type="PackedScene" path="res://scenes/actors/macaroni.tscn" id="2_mac"]
+[ext_resource type="PackedScene" path="res://scenes/actors/wanderer.tscn" id="3_wanderer"]
+[ext_resource type="PackedScene" path="res://scenes/actors/tumbleweed.tscn" id="4_weed"]
+[ext_resource type="Resource" path="res://resources/enemies/gilded_vulture.tres" id="5_vulture"]
+[ext_resource type="Resource" path="res://resources/enemies/grave_hound.tres" id="6_hound"]
+[ext_resource type="Script" path="res://scripts/world/day_cycle_controller.gd" id="7_day"]
+[ext_resource type="Script" path="res://scripts/world/sky_controller.gd" id="8_sky"]
+[ext_resource type="Script" path="res://scripts/world/weather_controller.gd" id="9_weather"]
+[ext_resource type="Script" path="res://scripts/world/road.gd" id="10_road"]
+[ext_resource type="Script" path="res://scripts/world/shooting_component.gd" id="11_shoot"]
+[ext_resource type="Script" path="res://scripts/world/decal_layer.gd" id="12_decals"]
+[ext_resource type="Script" path="res://scripts/world/canyon_ledge.gd" id="13_ledge"]
+[ext_resource type="Script" path="res://scripts/world/portal_2d.gd" id="14_portal"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_portal"]
+size = Vector2(96, 120)
 
 [node name="Trail04" type="Node2D"]
+
+[node name="Sky" type="CanvasLayer" parent="."]
+layer = -20
+
+[node name="SkyView" type="Node2D" parent="Sky"]
+script = ExtResource("8_sky")
+day_cycle_path = NodePath("../../DayCycleController")
+
+[node name="Weather" type="CanvasLayer" parent="."]
+layer = 5
+
+[node name="WeatherView" type="Node2D" parent="Weather"]
+script = ExtResource("9_weather")
+hour_source_path = NodePath("../../Sky/SkyView")
+
+[node name="DayTint" type="CanvasModulate" parent="."]
+color = Color(1, 0.96, 0.85, 1)
+
+[node name="DayCycleController" type="Node" parent="."]
+script = ExtResource("7_day")
+leader_path = NodePath("../DepthSorted/Skully")
+tint_path = NodePath("../DayTint")
+progress_start_x = 180.0
+progress_end_x = 2560.0
+
+[node name="Road" type="Node2D" parent="."]
+script = ExtResource("10_road")
+length = 2800.0
+center_y = 96.0
+width = 268.0
+
+[node name="DecalLayer" type="Node2D" parent="."]
+script = ExtResource("12_decals")
+
+[node name="MissionBeam" type="StaticBody2D" parent="."]
+position = Vector2(1020, 20)
+script = ExtResource("13_ledge")
+one_way_direction = Vector2(0, -1)
+
+[node name="MissionHousePortal" type="Area2D" parent="."]
+position = Vector2(1880, 96)
+script = ExtResource("14_portal")
+destination_key = &"mission_house"
+return_scene_key = &"trail_04"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="MissionHousePortal"]
+shape = SubResource("RectangleShape2D_portal")
+
+[node name="DepthSorted" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Skully" parent="DepthSorted" instance=ExtResource("1_skully")]
+position = Vector2(180, 192)
+
+[node name="Macaroni" parent="DepthSorted" instance=ExtResource("2_mac")]
+position = Vector2(120, 96)
+
+[node name="GildedVultureA" parent="DepthSorted" instance=ExtResource("3_wanderer")]
+position = Vector2(780, 0)
+data = ExtResource("5_vulture")
+seed_value = 131
+
+[node name="GraveHoundA" parent="DepthSorted" instance=ExtResource("3_wanderer")]
+position = Vector2(1420, 96)
+data = ExtResource("6_hound")
+seed_value = 137
+
+[node name="TumbleweedA" parent="DepthSorted" instance=ExtResource("4_weed")]
+position = Vector2(-40, 168)
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(640, 96)
+enabled = true
+
+[node name="ShootingComponent" type="Node2D" parent="."]
+script = ExtResource("11_shoot")
+shooter_path = NodePath("../DepthSorted/Skully")
+target_parent_path = NodePath("../DepthSorted")

@@ -35,12 +35,12 @@ LINUX_DIR     ?= $(BUILD_DIR)/linux
 WINDOWS_DIR   ?= $(BUILD_DIR)/windows
 MACOS_DIR     ?= $(BUILD_DIR)/macos
 
-PYTHON_SCRIPTS := scripts/check_assets.py scripts/check_coverage.py scripts/check_deadcode.py scripts/generate_sprites.py scripts/generate_audio.py tests/python/test_verification_scripts.py tests/python/test_generate_sprites.py tests/python/test_generate_audio.py
+PYTHON_SCRIPTS := scripts/check_assets.py scripts/check_coverage.py scripts/check_deadcode.py scripts/check_web_export.py scripts/generate_sprites.py scripts/generate_audio.py tests/python/test_verification_scripts.py tests/python/test_generate_sprites.py tests/python/test_generate_audio.py tests/python/test_check_web_export.py
 
 .PHONY: all help ci check check-godot deps deps-python sprites sprites-force install-gut templates install-templates \
 	build-info prep-build import run editor test test-unit test-integration test-python \
 	lint lint-gd lint-python lint-docs fmt fmt-check check-assets check-coverage check-orphans \
-	deadcode build build-web build-linux build-windows build-macos build-all serve-web clean clean-all
+	deadcode build build-web build-linux build-windows build-macos build-all smoke-web serve-web clean clean-all
 
 all: check
 
@@ -281,6 +281,9 @@ build-macos: check-godot templates prep-build import
 	@echo "macOS build exported to $(MACOS_DIR)/"
 
 build-all: build-web build-linux build-windows build-macos
+
+smoke-web:
+	$(PYTHON) scripts/check_web_export.py "$(WEB_DIR)"
 
 serve-web:
 	@test -f "$(WEB_DIR)/index.html" || { echo "Run 'make build-web' first."; exit 1; }

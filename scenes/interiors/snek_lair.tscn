@@ -1,19 +1,58 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/interior_arena.gd" id="1_arena"]
 [ext_resource type="Script" path="res://scripts/actors/player_3d.gd" id="2_player3d"]
 [ext_resource type="Script" path="res://scripts/components/revolver_component.gd" id="3_revolver"]
 [ext_resource type="Resource" path="res://resources/weapons/repeater_rifle.tres" id="4_weapon"]
+[ext_resource type="Script" path="res://scripts/actors/target_3d.gd" id="5_target3d"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
 radius = 0.4
 height = 1.7
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
+size = Vector3(22.0, 0.5, 28.0)
+
+[sub_resource type="BoxMesh" id="BoxMesh_floor"]
+size = Vector3(22.0, 0.5, 28.0)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_target"]
+size = Vector3(2.4, 2.6, 2.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_target"]
+size = Vector3(2.4, 2.6, 2.4)
 
 [node name="SnekLair" type="Node3D"]
 script = ExtResource("1_arena")
 room_key = &"snek_lair"
 return_scene_key = &"level_02"
 reward_marker = &"bone"
+
+[node name="Floor" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -4)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("BoxShape3D_floor")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("BoxMesh_floor")
+
+[node name="LairSnekEffigy" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, -10.0)
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("5_target3d")
+target_id = &"boss.snek"
+max_health = 16
+bounty_reward = 25
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="LairSnekEffigy"]
+shape = SubResource("BoxShape3D_target")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="LairSnekEffigy"]
+mesh = SubResource("BoxMesh_target")
 
 [node name="Player3D" type="CharacterBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
