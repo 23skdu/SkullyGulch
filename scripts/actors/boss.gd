@@ -23,11 +23,19 @@ var current_phase: StringName = &"coil"
 var _health_comp: HealthComponent = null
 var _loot_comp: LootComponent = null
 var _phase_tween: Tween = null
+var _snake_anim: SnakeAnimator = null
 
 func _ready() -> void:
 	_apply_data()
 	health = max_health
 	current_phase = EncounterRules.phase_for_hp_ratio(1.0)
+	if boss_id == &"boss.snek":
+		_snake_anim = get_node_or_null("SnakeAnimator") as SnakeAnimator
+		if _snake_anim == null:
+			_snake_anim = SnakeAnimator.new()
+			_snake_anim.name = "SnakeAnimator"
+			_snake_anim.is_boss = true
+			add_child(_snake_anim)
 	_health_comp = get_node_or_null("HealthComponent") as HealthComponent
 	if _health_comp != null:
 		_health_comp.configure(max_health, armor, resist_percent)
@@ -88,8 +96,12 @@ func apply_damage(amount: int) -> void:
 	var next_phase: StringName = EncounterRules.phase_for_hp_ratio(hp_ratio())
 	if next_phase != current_phase:
 		current_phase = next_phase
+		if _snake_anim != null:
+			_snake_anim.sync_boss_phase(current_phase)
 		phase_changed.emit(current_phase)
 		EventBus.snek_phase_changed.emit(current_phase)
+	elif _snake_anim != null:
+		_snake_anim.trigger_strike(0.28)
 	if health > 0:
 		return
 	if _loot_comp != null and get_parent() != null:

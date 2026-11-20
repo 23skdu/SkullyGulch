@@ -40,6 +40,10 @@ func test_menu_has_all_options_and_a_sunset_backdrop() -> void:
 	var unlicense_btn: Button = menu.get_node("UnlicenseLink") as Button
 	assert_not_null(unlicense_btn)
 	assert_eq(unlicense_btn.icon.resource_path, "res://assets/sprites/ui/unlicense_logo.png")
+	var intro_music: AudioStreamPlayer = menu.get_node("IntroMusic") as AudioStreamPlayer
+	assert_not_null(intro_music)
+	assert_eq(intro_music.bus, &"Music")
+	assert_eq(intro_music.stream.resource_path, "res://assets/audio/music_menu_cowboy.wav")
 	assert_eq(menu.get_node("Tumbleweeds").get_child_count(), 2)
 	var weed: Sprite2D = menu.get_node("Tumbleweeds/TumbleweedA/Sprite2D") as Sprite2D
 	assert_true(weed.scale.x <= 0.06, "menu tumbleweeds should stay small")

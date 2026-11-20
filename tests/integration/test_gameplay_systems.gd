@@ -241,6 +241,35 @@ func test_visible_bullet_and_skully_animations() -> void:
 	EventBus.revolver_reload_finished.emit(1)
 	assert_eq(anim.current_anim, &"idle")
 
+func test_snake_poses_and_macaroni_eats_nearby_mouse() -> void:
+	_make_trail()
+	var sneklet: Node2D = trail.get_node("DepthSorted/SnekletA") as Node2D
+	var snek_anim: SnakeAnimator = sneklet.get_node("SnakeAnimator") as SnakeAnimator
+	assert_not_null(snek_anim)
+	assert_eq(snek_anim.current_pose, &"slither")
+	snek_anim.sync_wanderer_state(&"telegraph", 0.016)
+	assert_eq(snek_anim.current_pose, &"coil")
+	snek_anim.sync_wanderer_state(&"attack", 0.016)
+	assert_eq(snek_anim.current_pose, &"strike")
+
+	var boss: Node2D = trail.get_node("DepthSorted/Snek") as Node2D
+	var boss_anim: SnakeAnimator = boss.get_node("SnakeAnimator") as SnakeAnimator
+	assert_not_null(boss_anim)
+	assert_eq(boss_anim.current_pose, &"coil")
+	boss_anim.sync_boss_phase(&"burrow")
+	assert_eq(boss_anim.current_pose, &"burrow")
+
+	var mac: CharacterBody2D = trail.get_node("DepthSorted/Macaroni") as CharacterBody2D
+	var mac_anim: MacaroniAnimator = mac.get_node("MacaroniAnimator") as MacaroniAnimator
+	assert_not_null(mac_anim)
+	var rat: Node2D = trail.get_node("DepthSorted/SandRatA") as Node2D
+	watch_signals(mac)
+	mac.global_position = rat.global_position + Vector2(10.0, 0.0)
+	mac._physics_process(0.016)
+	assert_signal_emitted_with_parameters(mac, "ate_mouse", [&"enemy.sand_rat"])
+	assert_eq(int(mac.get("mice_eaten")), 1)
+	assert_eq(mac_anim.current_anim, &"pounce_eat")
+
 func test_defeating_snek_requests_legal_transition_to_level_two() -> void:
 	watch_signals(SceneDirector)
 	_make_trail()

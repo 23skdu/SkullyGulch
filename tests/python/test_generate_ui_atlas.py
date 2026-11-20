@@ -26,6 +26,17 @@ class GenerateUiAtlasTests(unittest.TestCase):
             self.assertTrue(raw_a.startswith(b"\x89PNG\r\n\x1a\n"))
             self.assertGreater(len(raw_a), 300)
 
+    def test_generate_app_icon_and_favicon_ico(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            icon, fav = generate_ui_atlas.generate_app_icon_and_favicon(
+                Path(tmp) / "app_icon.png", Path(tmp) / "favicon.ico"
+            )
+            self.assertTrue(icon.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))
+            raw_ico = fav.read_bytes()
+            # ICO header: reserved=0, type=1 (icon), count=3 (16, 32, 48)
+            self.assertTrue(raw_ico.startswith(b"\x00\x00\x01\x00\x03\x00"))
+            self.assertGreater(len(raw_ico), 500)
+
 
 if __name__ == "__main__":
     unittest.main()

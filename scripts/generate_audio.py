@@ -68,6 +68,95 @@ def _reload_sequence(clicks: int, spacing: float, base_hz: float, seed: int) -> 
     return out
 
 
+def _plucked_note(freq: float, duration: float, amp: float) -> list[float]:
+    count = int(SAMPLE_RATE * duration)
+    out: list[float] = []
+    for i in range(count):
+        t = i / SAMPLE_RATE
+        env = math.exp(-t * 3.8) * min(1.0, t / 0.008)
+        # Twangy spaghetti-western baritone guitar harmonics
+        val = (
+            math.sin(2.0 * math.pi * freq * t) * 0.55
+            + math.sin(2.0 * math.pi * freq * 2.0 * t) * 0.30 * math.exp(-t * 2.0)
+            + math.sin(2.0 * math.pi * freq * 3.0 * t) * 0.18 * math.exp(-t * 4.0)
+            + math.sin(2.0 * math.pi * freq * 4.0 * t) * 0.09 * math.exp(-t * 6.0)
+        )
+        out.append(val * env * amp)
+    return out
+
+
+def _cowboy_intro_music() -> list[float]:
+    """Synthesize a ~9.6s looping spaghetti-western cowboy intro theme with canyon reverb."""
+    bpm = 100.0
+    beat = 60.0 / bpm  # 0.6s per beat, 16 beats = 9.6s
+    total_samples = int(SAMPLE_RATE * beat * 16.0)
+    dry = [0.0] * total_samples
+
+    def add_at(start_beat: float, buf: list[float]) -> None:
+        offset = int(start_beat * beat * SAMPLE_RATE)
+        for j, v in enumerate(buf):
+            idx = (offset + j) % total_samples
+            dry[idx] += v
+
+    # D minor spaghetti-western twangy guitar arpeggio & bass (Dm -> Bb -> C -> A7)
+    guitar_notes = [
+        # Bar 1 (Dm)
+        (0.0, 146.83, 1.1, 0.34), (0.5, 220.00, 0.7, 0.24), (1.0, 293.66, 0.8, 0.26),
+        (1.5, 349.23, 0.7, 0.24), (2.0, 293.66, 0.9, 0.28), (3.0, 220.00, 0.8, 0.24),
+        # Bar 2 (Bb)
+        (4.0, 116.54, 1.1, 0.34), (4.5, 174.61, 0.7, 0.24), (5.0, 233.08, 0.8, 0.26),
+        (5.5, 293.66, 0.7, 0.24), (6.0, 233.08, 0.9, 0.28), (7.0, 174.61, 0.8, 0.24),
+        # Bar 3 (C)
+        (8.0, 130.81, 1.1, 0.34), (8.5, 196.00, 0.7, 0.24), (9.0, 261.63, 0.8, 0.26),
+        (9.5, 329.63, 0.7, 0.24), (10.0, 261.63, 0.9, 0.28), (11.0, 196.00, 0.8, 0.24),
+        # Bar 4 (A7 western turnaround)
+        (12.0, 110.00, 1.1, 0.34), (12.5, 164.81, 0.7, 0.24), (13.0, 220.00, 0.8, 0.26),
+        (13.5, 277.18, 0.7, 0.25), (14.0, 329.63, 0.9, 0.28), (15.0, 220.00, 0.9, 0.26),
+    ]
+    for b_start, freq, dur, amp in guitar_notes:
+        add_at(b_start, _plucked_note(freq, dur, amp))
+
+    # Haunting desert whistle lead (vibrato sine)
+    whistle_melody = [
+        (0.5, 587.33, 1.4), (2.0, 698.46, 0.9), (3.0, 659.25, 0.9),
+        (4.5, 587.33, 1.4), (6.0, 523.25, 1.4),
+        (8.5, 523.25, 1.2), (10.0, 587.33, 1.3),
+        (12.5, 554.37, 1.4), (14.2, 440.00, 1.4),
+    ]
+    for b_start, freq, dur in whistle_melody:
+        count = int(SAMPLE_RATE * dur * beat)
+        buf: list[float] = []
+        for i in range(count):
+            t = i / SAMPLE_RATE
+            env = min(1.0, t / 0.08) * min(1.0, (count - i) / (SAMPLE_RATE * 0.12))
+            vib = 1.0 + 0.012 * math.sin(2.0 * math.pi * 5.2 * t)
+            buf.append(math.sin(2.0 * math.pi * freq * vib * t) * env * 0.16)
+        add_at(b_start, buf)
+
+    # Distant Gothic mission bell toll on beat 0 and beat 8
+    for bell_beat in (0.0, 8.0):
+        count = int(SAMPLE_RATE * 2.2)
+        bell = [
+            (math.sin(2.0 * math.pi * 293.66 * (i / SAMPLE_RATE)) * 0.14
+             + math.sin(2.0 * math.pi * 587.33 * (i / SAMPLE_RATE)) * 0.08
+             + math.sin(2.0 * math.pi * 880.00 * (i / SAMPLE_RATE)) * 0.05)
+            * math.exp(-(i / SAMPLE_RATE) * 1.9)
+            for i in range(count)
+        ]
+        add_at(bell_beat, bell)
+
+    # Multi-tap desert canyon reverb (wrapped cleanly so the loop is seamless)
+    wet = list(dry)
+    taps = ((0.17, 0.36), (0.31, 0.25), (0.49, 0.17), (0.71, 0.11))
+    for delay_s, gain in taps:
+        shift = int(delay_s * SAMPLE_RATE)
+        for i in range(total_samples):
+            wet[i] += dry[(i - shift) % total_samples] * gain
+
+    peak = max(1.0, max(abs(x) for x in wet))
+    return [x / peak * 0.85 for x in wet]
+
+
 def generate_all(audio_dir: Path) -> list[Path]:
     specs: dict[str, list[float]] = {
         "sfx_gunshot_pistol.wav": _gunshot(0.22, 16.0, 165.0, 101),
@@ -78,6 +167,7 @@ def generate_all(audio_dir: Path) -> list[Path]:
         "sfx_reload_finish.wav": _metallic_click(0.10, 1320.0, 2640.0, 606),
         "sfx_hit_impact.wav": _gunshot(0.12, 26.0, 110.0, 707),
         "sfx_ui_click.wav": _metallic_click(0.05, 1480.0, 2220.0, 808),
+        "music_menu_cowboy.wav": _cowboy_intro_music(),
     }
     written: list[Path] = []
     for filename, samples in specs.items():

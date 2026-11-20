@@ -35,7 +35,7 @@ LINUX_DIR     ?= $(BUILD_DIR)/linux
 WINDOWS_DIR   ?= $(BUILD_DIR)/windows
 MACOS_DIR     ?= $(BUILD_DIR)/macos
 
-PYTHON_SCRIPTS := scripts/check_assets.py scripts/check_coverage.py scripts/check_deadcode.py scripts/check_web_export.py scripts/generate_sprites.py scripts/generate_audio.py scripts/generate_ui_atlas.py scripts/generate_skully_sheet.py tests/python/test_verification_scripts.py tests/python/test_generate_sprites.py tests/python/test_generate_audio.py tests/python/test_check_web_export.py tests/python/test_generate_ui_atlas.py tests/python/test_generate_skully_sheet.py
+PYTHON_SCRIPTS := scripts/check_assets.py scripts/check_coverage.py scripts/check_deadcode.py scripts/check_web_export.py scripts/generate_sprites.py scripts/generate_audio.py scripts/generate_ui_atlas.py scripts/generate_skully_sheet.py scripts/generate_snake_sheets.py scripts/generate_macaroni_sheet.py tests/python/test_verification_scripts.py tests/python/test_generate_sprites.py tests/python/test_generate_audio.py tests/python/test_check_web_export.py tests/python/test_generate_ui_atlas.py tests/python/test_generate_skully_sheet.py tests/python/test_generate_snake_sheets.py tests/python/test_generate_macaroni_sheet.py
 
 .PHONY: all help ci check check-godot deps deps-python sprites sprites-force install-gut templates install-templates \
 	build-info prep-build import run editor test test-unit test-integration test-python \
@@ -258,10 +258,14 @@ build: build-web
 build-web: check-godot templates prep-build import
 	@mkdir -p "$(WEB_DIR)"
 	"$(GODOT)" --headless --export-release "Web" "$(WEB_DIR)/index.html"
+	cp assets/web/favicon.ico "$(WEB_DIR)/favicon.ico"
 	$(CURL) -fsSL -o "$(WEB_DIR)/coi-serviceworker.js" "$(COI_SW_URL)"
 	@echo "$(COI_SW_SHA256)  $(WEB_DIR)/coi-serviceworker.js" | sha256sum -c -
 	@if ! grep -q 'coi-serviceworker.js' "$(WEB_DIR)/index.html"; then \
 		sed -i 's|<head>|<head><script src="coi-serviceworker.js"></script>|g' "$(WEB_DIR)/index.html"; \
+	fi
+	@if ! grep -q 'favicon.ico' "$(WEB_DIR)/index.html"; then \
+		sed -i 's|<head>|<head><link rel="icon" type="image/x-icon" href="favicon.ico" />|g' "$(WEB_DIR)/index.html"; \
 	fi
 	@echo "Web build exported to $(WEB_DIR)/"
 

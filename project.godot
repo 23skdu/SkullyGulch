@@ -3,9 +3,10 @@ config_version=5
 [application]
 
 config/name="Skully Gulch"
-config/version="0.2.1"
+config/version="0.2.2"
 run/main_scene="res://scenes/boot/boot.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
+config/icon="res://assets/sprites/ui/app_icon.png"
 
 [autoload]
 

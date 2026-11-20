@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1_menu"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/main_menu_background.png" id="2_backdrop"]
@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/aboot_boot.png" id="5_boot"]
 [ext_resource type="Texture2D" path="res://resources/ui/hud_frame_atlas.tres" id="6_frame_atlas"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/unlicense_logo.png" id="7_unlicense"]
+[ext_resource type="AudioStream" path="res://assets/audio/music_menu_cowboy.wav" id="8_intro_music"]
 
 [sub_resource type="SystemFont" id="SystemFont_gothic"]
 font_names = PackedStringArray("UnifrakturMaguntia", "Old English Text MT", "Cinzel", "Palatino Linotype", "Book Antiqua", "Georgia", "Liberation Serif", "serif")
@@ -37,6 +38,12 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_menu")
+
+[node name="IntroMusic" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("8_intro_music")
+volume_db = -3.0
+autoplay = true
+bus = &"Music"
 
 [node name="Backdrop" type="TextureRect" parent="."]
 layout_mode = 1

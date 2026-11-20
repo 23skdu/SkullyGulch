@@ -12,6 +12,7 @@ REQUIRED_WEB_FILES = (
     "index.pck",
     "index.wasm",
     "coi-serviceworker.js",
+    "favicon.ico",
 )
 
 

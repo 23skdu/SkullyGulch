@@ -30,10 +30,18 @@ var _telegraph_timer: float = 0.0
 var _health_comp: HealthComponent = null
 var _hitbox_comp: HitboxComponent = null
 var _loot_comp: LootComponent = null
+var _snake_anim: SnakeAnimator = null
 
 func _ready() -> void:
 	_apply_data()
 	health = max_health
+	if enemy_id == &"enemy.sneklet":
+		_snake_anim = get_node_or_null("SnakeAnimator") as SnakeAnimator
+		if _snake_anim == null:
+			_snake_anim = SnakeAnimator.new()
+			_snake_anim.name = "SnakeAnimator"
+			_snake_anim.is_boss = false
+			add_child(_snake_anim)
 	_health_comp = get_node_or_null("HealthComponent") as HealthComponent
 	if _health_comp != null:
 		_health_comp.configure(max_health, armor, resist_percent)
@@ -77,6 +85,8 @@ func _process(delta: float) -> void:
 		visible = true
 	_attack_timer = maxf(0.0, _attack_timer - delta)
 	_update_combat_ai(delta)
+	if _snake_anim != null:
+		_snake_anim.sync_wanderer_state(ai_state, delta)
 	_phase += delta * speed / maxf(patrol_width, 1.0)
 	global_position.x = _origin_x + sin(_phase) * patrol_width
 	z_index = DepthSort.z_index_for_y(global_position.y)
