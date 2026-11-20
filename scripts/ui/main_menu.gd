@@ -74,6 +74,13 @@ func _ready() -> void:
 	if version_label != null:
 		var ver: String = String(ProjectSettings.get_setting("application/config/version", "0.2.0"))
 		version_label.text = "v%s" % ver
+	var daily_label: Label = get_node_or_null("%DailyBestLabel") as Label
+	if daily_label == null:
+		daily_label = get_node_or_null("DailyBestLabel") as Label
+	if daily_label != null:
+		var store := DailyHighScoreStore.new()
+		daily_label.text = store.banner_text()
+		daily_label.accessibility_name = "Daily high score"
 	var unlicense_btn: Button = get_node_or_null("%UnlicenseLink") as Button
 	if unlicense_btn == null:
 		unlicense_btn = get_node_or_null("UnlicenseLink") as Button

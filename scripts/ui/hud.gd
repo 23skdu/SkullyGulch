@@ -21,6 +21,8 @@ var _total_screens: int = TrailProgress.SCREENS_TO_BOSS
 var _phase: StringName = DayCycle.PHASE_DAY
 var _weather: StringName = Weather.WEATHER_CLEAR
 var _boss_state: String = "SNEK AWAITS"
+var _daily_scores: DailyHighScoreStore = DailyHighScoreStore.new()
+var _daily_best: int = 0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -145,7 +147,9 @@ func _refresh() -> void:
 	if _health_label != null:
 		_health_label.text = "HP  %d / %d" % [GameState.health, GameState.max_health]
 	if _bounty_label != null:
-		_bounty_label.text = "BOUNTY  $%d" % GameState.bounty
+		_bounty_label.text = "BOUNTY  $%d   |   DAILY BEST  $%d" % [
+			GameState.bounty, maxi(_daily_best, GameState.bounty)
+		]
 
 func _on_ordnance_changed(_current: int) -> void:
 	_refresh()
@@ -157,7 +161,10 @@ func _on_health_changed(_current: int, _maximum: int) -> void:
 	_refresh()
 	pulse_control(_health_label, 1.1)
 
-func _on_bounty_changed(_total: int) -> void:
+func _on_bounty_changed(total: int) -> void:
+	if total > _daily_best:
+		var board: Dictionary = _daily_scores.submit(total, GameState.level)
+		_daily_best = DailyHighScoreRules.best_for_day(board, _daily_scores.today_key())
 	_refresh()
 	pulse_control(_bounty_label, 1.15)
 
@@ -228,6 +235,7 @@ func _on_state_reset() -> void:
 	_phase = DayCycle.PHASE_DAY
 	_weather = Weather.WEATHER_CLEAR
 	_boss_state = "SNEK AWAITS"
+	_daily_best = _daily_scores.best_today()
 	_refresh()
 
 func _on_scene_changed(key: StringName) -> void:
