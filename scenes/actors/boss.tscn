@@ -18,7 +18,7 @@ script = ExtResource("1_boss")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
 texture = ExtResource("2_tex")
-scale = Vector2(0.26, 0.26)
+scale = Vector2(0.13, 0.13)
 
 [node name="HealthComponent" type="Node" parent="."]
 script = ExtResource("3_health")

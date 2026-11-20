@@ -24,44 +24,47 @@ func _generate_layout() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 
-	# Sparse saguaro cacti (well-spaced ~420-620 px apart)
+	# Sparse saguaro cacti (well-spaced ~440-660 px apart, always below the horizon)
 	var x: float = 280.0
 	while x < length - 200.0:
 		var side: float = -1.0 if rng.randi_range(0, 1) == 0 else 1.0
 		var road_y: float = _road_y(road, x)
-		var offset_y: float = side * rng.randf_range(195.0, 275.0)
+		var offset_y: float = side * rng.randf_range(165.0, 235.0)
+		var py: float = maxf(-70.0, road_y + offset_y)
 		_props.append({
 			"kind": &"cactus",
-			"pos": Vector2(x, road_y + offset_y),
-			"scale": rng.randf_range(0.75, 1.15),
+			"pos": Vector2(x, py),
+			"scale": rng.randf_range(0.65, 0.95),
 			"flip": rng.randi_range(0, 1) == 1,
 		})
 		x += rng.randf_range(440.0, 660.0)
 
-	# Sun-bleached bison skulls (sparse ~950-1350 px apart)
+	# Sun-bleached bison skulls (sparse ~950-1350 px apart, always below the horizon)
 	x = 520.0
 	while x < length - 300.0:
 		var side: float = -1.0 if rng.randi_range(0, 1) == 0 else 1.0
 		var road_y: float = _road_y(road, x)
-		var offset_y: float = side * rng.randf_range(172.0, 235.0)
+		var offset_y: float = side * rng.randf_range(155.0, 215.0)
+		var py: float = maxf(-65.0, road_y + offset_y)
 		_props.append({
 			"kind": &"bison_skull",
-			"pos": Vector2(x, road_y + offset_y),
-			"scale": rng.randf_range(0.85, 1.1),
+			"pos": Vector2(x, py),
+			"scale": rng.randf_range(0.75, 0.95),
 			"flip": rng.randi_range(0, 1) == 1,
 		})
 		x += rng.randf_range(950.0, 1380.0)
 
-	# Rare stagecoach wreckages (landmarks ~1700-2200 px apart, never cluttering)
+	# Rare stagecoach wreckages (landmarks ~1750-2250 px apart, never cluttering)
 	x = 1120.0
 	while x < length - 500.0:
 		var side: float = -1.0 if int(x) % 2 == 0 else 1.0
 		var road_y: float = _road_y(road, x)
-		var offset_y: float = side * rng.randf_range(215.0, 260.0)
+		var offset_y: float = side * rng.randf_range(185.0, 240.0)
+		var py: float = maxf(-55.0, road_y + offset_y)
 		_props.append({
 			"kind": &"coach_wreck",
-			"pos": Vector2(x, road_y + offset_y),
-			"scale": rng.randf_range(0.9, 1.05),
+			"pos": Vector2(x, py),
+			"scale": rng.randf_range(0.8, 0.95),
 			"flip": rng.randi_range(0, 1) == 1,
 		})
 		x += rng.randf_range(1750.0, 2250.0)

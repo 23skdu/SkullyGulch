@@ -7,8 +7,8 @@ extends Node2D
 @export var day_cycle_path: NodePath = NodePath("../DayCycleController")
 @export var use_fixed_hour: bool = false
 @export var fixed_hour: float = 18.0
-@export var horizon_ratio: float = 0.62
-@export var arc_height: float = 190.0
+@export var horizon_ratio: float = 0.34
+@export var arc_height: float = 150.0
 @export var star_count: int = 36
 @export var seed_value: int = 1977
 
@@ -74,16 +74,32 @@ func _draw() -> void:
 		var t: float = float(i) / float(maxi(1, bands - 1))
 		var color: Color = daylight.lerp(dusk, t * 0.55)
 		draw_rect(Rect2(0.0, horizon * t, size.x, horizon / float(bands) + 1.0), color)
-	draw_rect(Rect2(0.0, horizon, size.x, size.y - horizon), Color(0.35, 0.25, 0.19))
+	draw_rect(Rect2(0.0, horizon, size.x, size.y - horizon), Color(0.56, 0.42, 0.28))
+	draw_rect(Rect2(0.0, horizon, size.x, 42.0), Color(0.48, 0.35, 0.24, 0.72))
 	if current_phase == DayCycle.PHASE_NIGHT:
 		_draw_stars(size, horizon)
+	_draw_body()
+	# Distant desert mesa silhouettes anchored on the horizon line
+	var mesa := PackedVector2Array([
+		Vector2(0.0, horizon),
+		Vector2(90.0, horizon - 26.0),
+		Vector2(240.0, horizon - 26.0),
+		Vector2(300.0, horizon - 8.0),
+		Vector2(540.0, horizon - 10.0),
+		Vector2(610.0, horizon - 34.0),
+		Vector2(780.0, horizon - 34.0),
+		Vector2(845.0, horizon - 6.0),
+		Vector2(1040.0, horizon - 20.0),
+		Vector2(1170.0, horizon - 20.0),
+		Vector2(size.x, horizon),
+	])
+	draw_colored_polygon(mesa, Color(0.32, 0.21, 0.17, 0.85))
 	draw_line(
 		Vector2(0.0, horizon),
 		Vector2(size.x, horizon),
-		Color(1.0, 0.90, 0.66, 0.92),
-		3.0
+		Color(1.0, 0.88, 0.62, 0.92),
+		2.5
 	)
-	_draw_body()
 
 func _draw_stars(size: Vector2, horizon: float) -> void:
 	var rng := RandomNumberGenerator.new()

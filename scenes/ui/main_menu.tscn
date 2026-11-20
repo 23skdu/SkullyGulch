@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1_menu"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/main_menu_background.png" id="2_backdrop"]
@@ -6,6 +6,15 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/tumbleweed.png" id="4_weed_tex"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/aboot_boot.png" id="5_boot"]
 [ext_resource type="Texture2D" path="res://resources/ui/hud_frame_atlas.tres" id="6_frame_atlas"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/unlicense_logo.png" id="7_unlicense"]
+
+[sub_resource type="SystemFont" id="SystemFont_gothic"]
+font_names = PackedStringArray("UnifrakturMaguntia", "Old English Text MT", "Cinzel", "Palatino Linotype", "Book Antiqua", "Georgia", "Liberation Serif", "serif")
+font_weight = 600
+
+[sub_resource type="FontVariation" id="FontVariation_gothic"]
+base_font = SubResource("SystemFont_gothic")
+spacing_glyph = 2
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_panel"]
 texture = ExtResource("6_frame_atlas")
@@ -88,73 +97,100 @@ color = Color(0.05, 0.03, 0.04, 0.42)
 [node name="Title" type="Label" parent="."]
 layout_mode = 1
 anchor_right = 1.0
-offset_top = 34.0
-offset_bottom = 132.0
+offset_top = 42.0
+offset_bottom = 136.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.97, 0.87, 0.68, 1)
 theme_override_colors/font_shadow_color = Color(0.12, 0.06, 0.05, 0.85)
 theme_override_constants/shadow_offset_x = 3
 theme_override_constants/shadow_offset_y = 4
-theme_override_font_sizes/font_size = 62
+theme_override_fonts/font = SubResource("FontVariation_gothic")
+theme_override_font_sizes/font_size = 58
 text = "SKULLY GULCH"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Menu" type="VBoxContainer" parent="."]
 layout_mode = 1
+anchor_left = 0.5
 anchor_top = 0.5
+anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = 148.0
-offset_top = -176.0
-offset_right = 468.0
-offset_bottom = 208.0
-theme_override_constants/separation = 12
+offset_left = -165.0
+offset_top = -112.0
+offset_right = 165.0
+offset_bottom = 112.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 10
 
 [node name="Play" type="Button" parent="Menu"]
 layout_mode = 2
-custom_minimum_size = Vector2(300, 58)
-theme_override_font_sizes/font_size = 24
-text = "PLAY"
+custom_minimum_size = Vector2(330, 46)
+theme_override_fonts/font = SubResource("FontVariation_gothic")
+theme_override_font_sizes/font_size = 18
+text = "Play"
 
 [node name="Controls" type="Button" parent="Menu"]
 layout_mode = 2
-custom_minimum_size = Vector2(300, 58)
-theme_override_font_sizes/font_size = 22
-text = "GAME KEYS"
-
-[node name="Story" type="Button" parent="Menu"]
-layout_mode = 2
-custom_minimum_size = Vector2(300, 58)
-theme_override_font_sizes/font_size = 22
-text = "STORY"
+custom_minimum_size = Vector2(330, 46)
+theme_override_fonts/font = SubResource("FontVariation_gothic")
+theme_override_font_sizes/font_size = 17
+text = "Game Keys"
 
 [node name="Aboot" type="Button" parent="Menu"]
 layout_mode = 2
-custom_minimum_size = Vector2(300, 58)
-theme_override_constants/icon_max_width = 44
-theme_override_font_sizes/font_size = 22
+custom_minimum_size = Vector2(330, 46)
+theme_override_constants/icon_max_width = 28
+theme_override_fonts/font = SubResource("FontVariation_gothic")
+theme_override_font_sizes/font_size = 17
 icon = ExtResource("5_boot")
-text = "ABOOT"
+text = "Aboot Skully Gulch 🥾💀"
 
 [node name="Exit" type="Button" parent="Menu"]
 layout_mode = 2
-custom_minimum_size = Vector2(300, 58)
-theme_override_font_sizes/font_size = 22
-text = "EXIT"
+custom_minimum_size = Vector2(330, 46)
+theme_override_fonts/font = SubResource("FontVariation_gothic")
+theme_override_font_sizes/font_size = 17
+text = "Exit"
 
-[node name="Footer" type="Label" parent="."]
+[node name="VersionLabel" type="Label" parent="."]
+unique_name_in_owner = true
 layout_mode = 1
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -52.0
-offset_bottom = -14.0
+offset_top = -42.0
+offset_bottom = -12.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.86, 0.7, 0.52, 0.8)
-theme_override_font_sizes/font_size = 14
-text = "SIX SHOTS  •  R TO RELOAD  •  MACARONI APPROVES"
+theme_override_colors/font_color = Color(0.95, 0.88, 0.74, 0.94)
+theme_override_colors/font_shadow_color = Color(0.06, 0.04, 0.04, 0.85)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 15
+text = "v0.2.0"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="UnlicenseLink" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -168.0
+offset_top = -48.0
+offset_right = -16.0
+offset_bottom = -10.0
+grow_horizontal = 0
+grow_vertical = 0
+flat = true
+theme_override_colors/font_color = Color(0.94, 0.84, 0.66, 0.92)
+theme_override_constants/icon_max_width = 26
+theme_override_font_sizes/font_size = 14
+icon = ExtResource("7_unlicense")
+text = "Unlicense"
 
 [node name="InfoPanel" type="PanelContainer" parent="."]
 unique_name_in_owner = true
@@ -184,7 +220,8 @@ theme_override_constants/separation = 14
 [node name="Title" type="Label" parent="InfoPanel/Margin/Stack"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.97, 0.83, 0.6, 1)
-theme_override_font_sizes/font_size = 34
+theme_override_fonts/font = SubResource("FontVariation_gothic")
+theme_override_font_sizes/font_size = 30
 text = "CONTROLS"
 
 [node name="Body" type="RichTextLabel" parent="InfoPanel/Margin/Stack"]
@@ -198,7 +235,8 @@ fit_content = false
 
 [node name="Back" type="Button" parent="InfoPanel/Margin/Stack"]
 layout_mode = 2
-custom_minimum_size = Vector2(150, 46)
+custom_minimum_size = Vector2(150, 42)
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 20
-text = "BACK"
+theme_override_fonts/font = SubResource("FontVariation_gothic")
+theme_override_font_sizes/font_size = 17
+text = "Back"

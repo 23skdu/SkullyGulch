@@ -9,7 +9,7 @@ signal animation_changed(anim_name: StringName)
 const SHEET_PATH: String = "res://assets/sprites/characters/skully_gulch_sheet.png"
 const FRAME_SIZE: int = 256
 const COLS: int = 4
-const DISPLAY_SCALE: Vector2 = Vector2(0.64, 0.64)  # 164 px tall = 1/2 of original 328 px
+const DISPLAY_SCALE: Vector2 = Vector2(0.32, 0.32)  # 82 px tall = crisp open-desert scale
 
 var anim_sprite: AnimatedSprite2D = null
 var current_anim: StringName = &"idle"

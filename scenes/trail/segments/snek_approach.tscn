@@ -74,7 +74,7 @@ data = ExtResource("4_sneklet")
 seed_value = 173
 
 [node name="Camera2D" type="Camera2D" parent="."]
-position = Vector2(640, 96)
+position = Vector2(640, 20)
 enabled = true
 
 [node name="ShootingComponent" type="Node2D" parent="."]

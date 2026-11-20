@@ -85,10 +85,57 @@ def generate_hud_frame_atlas(output_path: Path) -> Path:
     return output_path
 
 
+def generate_unlicense_logo(output_path: Path) -> Path:
+    """Generate a crisp 128x128 RGBA public-domain / Unlicense crossed-C badge."""
+    import math
+
+    size = 128
+    pixels = bytearray(size * size * 4)
+    cx = cy = 63.5
+    outer_r = 56.0
+    inner_r = 45.0
+    c_outer = 32.0
+    c_inner = 21.0
+
+    for y in range(size):
+        for x in range(size):
+            dx = x - cx
+            dy = y - cy
+            dist = math.hypot(dx, dy)
+            angle = math.atan2(dy, dx)
+            r = g = b = a = 0
+
+            # Outer ring
+            if inner_r <= dist <= outer_r:
+                r, g, b, a = 236, 214, 170, 255
+            # Inner dark translucent backing
+            elif dist < inner_r:
+                r, g, b, a = 24, 18, 20, 175
+                # "C" letter arc (open on the right: -0.58..0.58 rad)
+                if c_inner <= dist <= c_outer and not (-0.58 <= angle <= 0.58):
+                    r, g, b, a = 236, 214, 170, 255
+
+            # Diagonal strike-through slash (top-left to bottom-right)
+            if dist <= outer_r - 2.0:
+                perp = abs(dx - dy) / math.sqrt(2.0)
+                if perp <= 5.5:
+                    r, g, b, a = 236, 214, 170, 255
+
+            idx = (y * size + x) * 4
+            pixels[idx] = r
+            pixels[idx + 1] = g
+            pixels[idx + 2] = b
+            pixels[idx + 3] = a
+
+    _write_rgba_png(output_path, size, size, pixels)
+    return output_path
+
+
 def main() -> int:
     root = Path(__file__).resolve().parent.parent
     out = generate_hud_frame_atlas(root / "assets" / "sprites" / "ui" / "hud_frame_atlas.png")
-    print(f"generate_ui_atlas: wrote {out.relative_to(root)}")
+    logo = generate_unlicense_logo(root / "assets" / "sprites" / "ui" / "unlicense_logo.png")
+    print(f"generate_ui_atlas: wrote {out.relative_to(root)} and {logo.relative_to(root)}")
     return 0
 
 
