@@ -167,6 +167,10 @@ import: check-godot
 run: check-godot
 	"$(GODOT)" --path .
 
+godot-lsp: check-godot
+	@echo "Starting Godot GDScript LSP on port 6005 (run 'make godot-lsp' in one terminal, then use OpenCode)..."
+	"$(GODOT)" --headless --editor --lsp-port 6005 --path .
+
 editor: check-godot
 	"$(GODOT)" --editor --path .
 

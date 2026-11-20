@@ -194,7 +194,7 @@ func _build_cow_skull() -> void:
 
 	var skull := Node3D.new()
 	skull.name = "CowSkull"
-	skull.position = Vector3(1.1, 0.25, 1.4)
+	skull.position = Vector3(1.1, 0.35, 1.4)
 	skull.rotation_degrees = Vector3(-12.0, -22.0, 6.0)
 	add_child(skull)
 

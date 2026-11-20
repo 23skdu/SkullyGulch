@@ -210,14 +210,14 @@ func _draw() -> void:
 	draw_line(
 		Vector2(-10.0 * f, 0.0 - bob),
 		Vector2(-18.0 * f, -14.0 + tail_wag - bob),
-		Color(0.14, 0.10, 0.12),
+		Color(0.35, 0.18, 0.06),
 		5.0 if is_mad else 3.5
 	)
 	draw_circle(Vector2(-18.0 * f, -15.0 + tail_wag - bob), (6.5 if is_mad else 5.0) * flick, Color(1.0, 0.52, 0.08, 0.9))
 
 	# Cute small charcoal cat body
-	draw_circle(Vector2(-2.0 * f, 2.0 - bob), 9.5, Color(0.14, 0.11, 0.14))
-	draw_circle(Vector2(6.0 * f, 1.0 - bob), 7.5, Color(0.14, 0.11, 0.14))
+	draw_circle(Vector2(-2.0 * f, 2.0 - bob), 9.5, Color(0.95, 0.52, 0.12))
+	draw_circle(Vector2(6.0 * f, 1.0 - bob), 7.5, Color(0.95, 0.52, 0.12))
 
 	# Little paws
 	var stride: float = sin(_elapsed * 11.0) * 3.0
@@ -226,7 +226,7 @@ func _draw() -> void:
 
 	# Cute round head & pointy ears with soft pink inner ears
 	var head := Vector2(11.0 * f, -6.0 - bob)
-	draw_circle(head, 7.6, Color(0.14, 0.11, 0.14))
+	draw_circle(head, 7.6, Color(0.95, 0.52, 0.12))
 	var ear1 := PackedVector2Array([
 		head + Vector2(-4.5 * f, -4.0),
 		head + Vector2(-6.5 * f, -13.0),
@@ -237,8 +237,8 @@ func _draw() -> void:
 		head + Vector2(5.5 * f, -13.0),
 		head + Vector2(6.0 * f, -3.5),
 	])
-	draw_colored_polygon(ear1, Color(0.16, 0.12, 0.16))
-	draw_colored_polygon(ear2, Color(0.16, 0.12, 0.16))
+	draw_colored_polygon(ear1, Color(0.98, 0.62, 0.18))
+	draw_colored_polygon(ear2, Color(0.98, 0.62, 0.18))
 	draw_circle(head + Vector2(-4.0 * f, -7.8), 1.4, Color(0.95, 0.58, 0.65))
 	draw_circle(head + Vector2(3.8 * f, -7.8), 1.4, Color(0.95, 0.58, 0.65))
 

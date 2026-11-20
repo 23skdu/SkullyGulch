@@ -29,8 +29,8 @@ func _ready() -> void:
 	EventBus.state_reset.connect(_on_state_reset)
 	EventBus.boss_defeated.connect(_on_boss_defeated)
 	call_deferred("_collect_enemies")
-	if enable_random_zagreus:
-		_maybe_spawn_zagreus(GameState.level * 101 + 7)
+	# Zagreus makes a delayed appearance: never on the first screen, only
+	# after Skully has cleared at least one screen of the trail.
 
 func _maybe_spawn_zagreus(seed_value: int) -> void:
 	if _enemy_parent == null or is_instance_valid(zagreus):
