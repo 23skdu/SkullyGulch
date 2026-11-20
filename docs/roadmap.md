@@ -252,7 +252,19 @@ Each phase ends with a green `make check` (0 orphans, 100% core unit coverage, a
   - Added **Zagreus**, the cute aflame cat who makes random trail appearances, leaves collectible **flaming cat turds** (craft 2 turds into 1 dynamite stick via `C`), and gets **mad** and hurls a flaming turd at Skully for damage if shot!
 - [ ] **Optional Future Hand-Painted Art Pass**: replace `"status": "generated"` stand-ins in `assets/sprites/manifest.json` with commissioned hand-painted Aseprite sheets when desired.
 
-**Exit Criteria:** All 4 export presets build cleanly; CI enforces lint, deadcode, assets, 100% core coverage, Python tests, and orphan-free GUT suites; `docs/design.md` and shipped build are in 1:1 parity.
+### Phase 9 — Deep Gap Audit & Polish Plan (Post-Phase 8)
+
+**Goal:** Close every gameplay, audio, UI, prefab-deduplication, and developer-tooling gap discovered in the post-Phase 8 codebase audit.
+
+- [ ] **Gap 1 — Roadside Pickups in Levels 2–5**: add bullets, shotgun shells, and tequila bottle `Pickup` nodes to `level_02.tscn`, `level_03.tscn`, `level_04.tscn`, and `level_05.tscn` (especially shells in Level 4 where the 8-shot Double-Barrel Shotgun unlocks).
+- [ ] **Gap 2 — Deduplicate Pickup Prefab**: consolidate `scenes/actors/pickup.tscn` into the canonical `scenes/pickups/pickup.tscn` across `trail_01.tscn`, `level_06.tscn`, and `level_07.tscn`, and remove the duplicate scene file.
+- [ ] **Gap 3 — Wire `sfx_tequila_gulp.wav` in `AudioDirector`**: emit `EventBus.tequila_drunk` when Skully drinks a bottle of tequila and connect `AudioDirector` to trigger `&"tequila_gulp"` so the synthesized WAV is played on every drink.
+- [ ] **Gap 4 — `CylinderWidget` Infinite-Ammo Mode**: connect `CylinderWidget` to `EventBus.weapon_tier_changed` so switching (`Tab`) to Big Bowie Knife or Bullwhip renders an `INF` steel-emblem state instead of stale bullet chambers.
+- [ ] **Gap 5 — Drunk Visual Wobble & Drunk Knife Scatter**: add a subtle tipsy sway/tint to `SkullyAnimator` while `GameState.is_drunk()` is true, and apply `TequilaRules` aim scatter/lane drift to `OrdnanceComponent.try_throw_knife()` so Skully cannot throw straight while drunk either.
+- [ ] **Gap 6 — `TouchControls` Action Buttons**: add compact on-screen touch buttons (`Draw`, `Reload`, `Switch`, `Dyn`, `Knife`) alongside `VirtualJoystick` in `scripts/ui/touch_controls.gd`.
+- [ ] **Gap 7 — Godot 4.7.2 IDE Language Server (LSP) Setup**: add `.vscode/settings.json` (pointing `godotTools.editorPath.godot4` to `/usr/local/bin/godot`, port `6005`, headless LSP), `.vscode/extensions.json` (`geequlim.godot-tools`), and a `make lsp` target in `Makefile`.
+
+**Exit Criteria:** All 7 gaps closed with unit + integration test coverage, `make check` and `make lint-docs` green with 0 orphans and 100% core coverage.
 
 ---
 
