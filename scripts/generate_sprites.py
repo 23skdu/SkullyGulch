@@ -1102,6 +1102,103 @@ def draw_pale_marshal(c: Canvas, seed: int) -> None:
     c.rect(412, 134, 200, 20, BRASS, shade=bright_shade)
 
 
+def draw_obsidian_rattler(c: Canvas, seed: int) -> None:
+    """Volcanic-glass desert rattlesnake with ember seams and brass rattle."""
+    for i in range(42):
+        t = i / 41.0
+        angle = -math.pi * 0.4 + t * math.pi * 3.1
+        rad = 240 - t * 140
+        cx = 512 + math.cos(angle) * rad
+        cy = 620 + math.sin(angle) * rad * 0.6
+        c.ellipse(cx, cy, 42 - t * 18, 34 - t * 14, CHARCOAL, shade=dark_shade)
+        if i % 4 == 0:
+            c.ellipse(cx, cy, 18 - t * 8, 12 - t * 5, (242, 112, 34), shade=bright_shade)
+    c.ellipse(500, 340, 74, 52, CHARCOAL, shade=dark_shade)
+    c.ellipse(522, 330, 14, 10, (255, 168, 42), shade=None)
+    for i in range(5):
+        c.ellipse(710 + i * 24, 540 - i * 16, 16, 14, BRASS, shade=bright_shade)
+
+
+def draw_lantern_jackal(c: Canvas, seed: int) -> None:
+    """Sleek desert jackal carrying a glowing brass miner lantern."""
+    c.ellipse(490, 580, 195, 88, (64, 52, 58), shade=dark_shade)
+    c.ellipse(685, 450, 78, 64, (74, 60, 66), shade=bright_shade)
+    c.fill_polygon([(646, 396), (674, 270), (710, 396)], CHARCOAL, shade=dark_shade)
+    c.fill_polygon([(706, 396), (748, 278), (766, 404)], CHARCOAL, shade=dark_shade)
+    c.ellipse(724, 444, 14, 10, (255, 196, 56), shade=None)
+    for lx in (370, 445, 565, 635):
+        c.line(lx, 640, lx + (14 if lx > 500 else -14), 835, 24, CHARCOAL, shade=dark_shade)
+    c.ellipse(815, 520, 62, 62, (255, 196, 68), alpha=96, shade=None)
+    c.rect(786, 480, 58, 82, BRASS, shade=bright_shade)
+    c.ellipse(815, 520, 22, 26, (255, 238, 168), shade=None)
+
+
+def draw_phantom_outlaw(c: Canvas, seed: int) -> None:
+    """Spectral crimson-duster gunslinger with hollow ember eyes."""
+    c.fill_polygon(
+        [(512, 240), (690, 380), (740, 860), (590, 790), (512, 870), (434, 790), (284, 860), (334, 380)],
+        (108, 28, 34),
+        shade=dark_shade,
+    )
+    c.ellipse(512, 290, 76, 80, VOID, shade=None)
+    c.ellipse(484, 286, 14, 10, (255, 128, 72), shade=None)
+    c.ellipse(540, 286, 14, 10, (255, 128, 72), shade=None)
+    c.ellipse(512, 224, 168, 30, CHARCOAL, shade=dark_shade)
+    c.rect(436, 140, 152, 86, CHARCOAL, shade=dark_shade)
+    c.line(620, 460, 800, 450, 28, SILVER, shade=bright_shade)
+    c.line(404, 460, 224, 450, 28, SILVER, shade=bright_shade)
+
+
+def draw_brimstone_drake(c: Canvas, seed: int) -> None:
+    """Winged desert fire-lizard with charred ember scales and molten horns."""
+    c.fill_polygon([(460, 480), (190, 250), (260, 560)], (142, 42, 26), shade=dark_shade)
+    c.fill_polygon([(564, 480), (834, 250), (764, 560)], (142, 42, 26), shade=dark_shade)
+    c.ellipse(512, 560, 154, 118, CHARCOAL, shade=dark_shade)
+    c.ellipse(512, 540, 118, 86, RUST, shade=bright_shade)
+    c.ellipse(512, 368, 82, 74, CHARCOAL, shade=dark_shade)
+    c.fill_polygon([(452, 320), (410, 200), (484, 308)], (255, 146, 36), shade=bright_shade)
+    c.fill_polygon([(572, 320), (614, 200), (540, 308)], (255, 146, 36), shade=bright_shade)
+    c.ellipse(484, 366, 15, 11, (255, 208, 62), shade=None)
+    c.ellipse(540, 366, 15, 11, (255, 208, 62), shade=None)
+
+
+def draw_big_red(c: Canvas, seed: int) -> None:
+    """Level 6 Boss: Towering crimson quarry bull-golem with brass furnace horns."""
+    c.ellipse(512, 560, 260, 220, (148, 28, 24), shade=dark_shade)
+    c.ellipse(512, 520, 210, 170, (192, 46, 34), shade=bright_shade)
+    c.rect(390, 470, 244, 110, (255, 138, 36), shade=bright_shade)
+    for gx in range(414, 620, 36):
+        c.line(gx, 466, gx, 584, 12, CHARCOAL, shade=None)
+    # Massive bull head + curved brass horns
+    c.ellipse(512, 300, 116, 102, (168, 34, 28), shade=dark_shade)
+    c.line(412, 260, 240, 160, 42, BRASS, shade=bright_shade)
+    c.line(612, 260, 784, 160, 42, BRASS, shade=bright_shade)
+    c.ellipse(470, 296, 22, 16, (255, 218, 66), shade=None)
+    c.ellipse(554, 296, 22, 16, (255, 218, 66), shade=None)
+    for lx in (350, 674):
+        c.rect(lx - 52, 680, 104, 180, (112, 22, 20), shade=dark_shade)
+
+
+def draw_sunless_warden(c: Canvas, seed: int) -> None:
+    """Level 7 Finale Boss: Eclipse-crowned frontier arch-sentinel with brass halo."""
+    # Blazing eclipse halo
+    c.ellipse(512, 270, 230, 230, (255, 152, 38), alpha=96, shade=None)
+    c.star(512, 270, 210, 140, 12, BRASS, shade=bright_shade)
+    c.ellipse(512, 270, 116, 116, VOID, shade=None)
+    # Obsidian cathedral armor + twin cannon arms
+    c.fill_polygon(
+        [(512, 290), (770, 380), (830, 880), (194, 880), (254, 380)],
+        CHARCOAL,
+        shade=dark_shade,
+    )
+    c.rect(356, 360, 312, 340, (44, 36, 48), shade=dark_shade)
+    c.star(512, 510, 96, 42, 8, BRASS, shade=bright_shade)
+    c.ellipse(476, 268, 20, 14, (255, 96, 42), shade=None)
+    c.ellipse(548, 268, 20, 14, (255, 96, 42), shade=None)
+    c.rect(140, 440, 210, 64, SILVER, shade=bright_shade)
+    c.rect(674, 440, 210, 64, SILVER, shade=bright_shade)
+
+
 RENDERERS: dict[str, Callable[[Canvas, int], None]] = {
     "player.skully": draw_skully,
     "sidekick.macaroni": draw_macaroni,
@@ -1118,11 +1215,17 @@ RENDERERS: dict[str, Callable[[Canvas, int], None]] = {
     "enemy.cinder_coyote": draw_cinder_coyote,
     "enemy.clockwork_bandit": draw_clockwork_bandit,
     "enemy.ash_revenant": draw_ash_revenant,
+    "enemy.obsidian_rattler": draw_obsidian_rattler,
+    "enemy.lantern_jackal": draw_lantern_jackal,
+    "enemy.phantom_outlaw": draw_phantom_outlaw,
+    "enemy.brimstone_drake": draw_brimstone_drake,
     "boss.snek": draw_snek,
     "boss.hooch": draw_hooch,
     "boss.ironjaw": draw_ironjaw,
     "boss.el_vesper": draw_el_vesper,
     "boss.pale_marshal": draw_pale_marshal,
+    "boss.big_red": draw_big_red,
+    "boss.sunless_warden": draw_sunless_warden,
 }
 
 

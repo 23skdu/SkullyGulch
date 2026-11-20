@@ -1,0 +1,156 @@
+[gd_scene load_steps=20 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/actors/skully.tscn" id="1_skully"]
+[ext_resource type="PackedScene" path="res://scenes/actors/macaroni.tscn" id="2_mac"]
+[ext_resource type="PackedScene" path="res://scenes/actors/wanderer.tscn" id="3_wanderer"]
+[ext_resource type="PackedScene" path="res://scenes/actors/boss.tscn" id="4_boss"]
+[ext_resource type="PackedScene" path="res://scenes/actors/tumbleweed.tscn" id="5_weed"]
+[ext_resource type="PackedScene" path="res://scenes/actors/pickup.tscn" id="18_pickup"]
+[ext_resource type="Resource" path="res://resources/enemies/phantom_outlaw.tres" id="6_outlaw"]
+[ext_resource type="Resource" path="res://resources/enemies/brimstone_drake.tres" id="7_drake"]
+[ext_resource type="Resource" path="res://resources/bosses/sunless_warden.tres" id="8_warden"]
+[ext_resource type="Script" path="res://scripts/world/day_cycle_controller.gd" id="9_day"]
+[ext_resource type="Script" path="res://scripts/world/sky_controller.gd" id="10_sky"]
+[ext_resource type="Script" path="res://scripts/world/weather_controller.gd" id="11_weather"]
+[ext_resource type="Script" path="res://scripts/world/road.gd" id="12_road"]
+[ext_resource type="Script" path="res://scripts/world/desert_scenery.gd" id="13_scenery"]
+[ext_resource type="Script" path="res://scripts/world/shooting_component.gd" id="14_shoot"]
+[ext_resource type="Script" path="res://scripts/world/weapon_upgrade_controller.gd" id="15_upgrades"]
+[ext_resource type="Script" path="res://scripts/world/trail_director.gd" id="16_director"]
+[ext_resource type="Script" path="res://scripts/world/decal_layer.gd" id="17_decals"]
+
+[node name="Level07" type="Node2D"]
+
+[node name="Sky" type="CanvasLayer" parent="."]
+layer = -20
+
+[node name="SkyView" type="Node2D" parent="Sky"]
+script = ExtResource("10_sky")
+day_cycle_path = NodePath("../../DayCycleController")
+
+[node name="Weather" type="CanvasLayer" parent="."]
+layer = 5
+
+[node name="WeatherView" type="Node2D" parent="Weather"]
+script = ExtResource("11_weather")
+hour_source_path = NodePath("../../Sky/SkyView")
+
+[node name="DayTint" type="CanvasModulate" parent="."]
+color = Color(0.92, 0.80, 0.84, 1)
+
+[node name="DayCycleController" type="Node" parent="."]
+script = ExtResource("9_day")
+leader_path = NodePath("../DepthSorted/Skully")
+tint_path = NodePath("../DayTint")
+progress_start_x = 220.0
+progress_end_x = 3840.0
+
+[node name="Road" type="Node2D" parent="."]
+script = ExtResource("12_road")
+length = 4800.0
+center_y = 96.0
+width = 268.0
+curve_amplitude = 64.0
+
+[node name="DesertScenery" type="Node2D" parent="."]
+script = ExtResource("13_scenery")
+road_path = NodePath("../Road")
+length = 4800.0
+seed_value = 1887
+
+[node name="DecalLayer" type="Node2D" parent="."]
+script = ExtResource("17_decals")
+
+[node name="DepthSorted" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Skully" parent="DepthSorted" instance=ExtResource("1_skully")]
+position = Vector2(220, 192)
+
+[node name="Macaroni" parent="DepthSorted" instance=ExtResource("2_mac")]
+position = Vector2(168, 96)
+
+[node name="PhantomOutlawA" parent="DepthSorted" instance=ExtResource("3_wanderer")]
+position = Vector2(680, 96)
+data = ExtResource("6_outlaw")
+screen_index = 0
+seed_value = 701
+
+[node name="BrimstoneDrakeB" parent="DepthSorted" instance=ExtResource("3_wanderer")]
+position = Vector2(1040, 0)
+data = ExtResource("7_drake")
+screen_index = 0
+seed_value = 709
+
+[node name="ShellsPickupA" parent="DepthSorted" instance=ExtResource("18_pickup")]
+position = Vector2(1260, 192)
+kind = &"shells"
+amount = 8
+
+[node name="PhantomOutlawC" parent="DepthSorted" instance=ExtResource("3_wanderer")]
+position = Vector2(1940, 192)
+data = ExtResource("6_outlaw")
+screen_index = 1
+activation_x = 1300.0
+seed_value = 719
+
+[node name="TequilaPickupA" parent="DepthSorted" instance=ExtResource("18_pickup")]
+position = Vector2(2160, 96)
+kind = &"tequila"
+amount = 1
+
+[node name="BrimstoneDrakeD" parent="DepthSorted" instance=ExtResource("3_wanderer")]
+position = Vector2(2380, 96)
+data = ExtResource("7_drake")
+screen_index = 1
+activation_x = 1300.0
+seed_value = 727
+
+[node name="AmmoPickupA" parent="DepthSorted" instance=ExtResource("18_pickup")]
+position = Vector2(2880, 0)
+kind = &"ammo"
+amount = 12
+
+[node name="PhantomOutlawE" parent="DepthSorted" instance=ExtResource("3_wanderer")]
+position = Vector2(3160, 0)
+data = ExtResource("6_outlaw")
+screen_index = 2
+activation_x = 2580.0
+seed_value = 733
+
+[node name="BrimstoneDrakeF" parent="DepthSorted" instance=ExtResource("3_wanderer")]
+position = Vector2(3580, 192)
+data = ExtResource("7_drake")
+screen_index = 2
+activation_x = 2580.0
+seed_value = 743
+
+[node name="SunlessWarden" parent="DepthSorted" instance=ExtResource("4_boss")]
+position = Vector2(4100, 192)
+data = ExtResource("8_warden")
+
+[node name="TumbleweedA" parent="DepthSorted" instance=ExtResource("5_weed")]
+position = Vector2(-48, 168)
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(640, 20)
+enabled = true
+
+[node name="ShootingComponent" type="Node2D" parent="."]
+script = ExtResource("14_shoot")
+shooter_path = NodePath("../DepthSorted/Skully")
+target_parent_path = NodePath("../DepthSorted")
+range = 1200.0
+damage = 10
+
+[node name="WeaponUpgradeController" type="Node" parent="."]
+script = ExtResource("15_upgrades")
+
+[node name="TrailDirector" type="Node" parent="."]
+script = ExtResource("16_director")
+leader_path = NodePath("../DepthSorted/Skully")
+boss_path = NodePath("../DepthSorted/SunlessWarden")
+enemy_parent_path = NodePath("../DepthSorted")
+total_screens = 3
+gate_x = 3840.0
+next_scene_key = "main_menu"

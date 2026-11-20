@@ -137,4 +137,4 @@ boss_path = NodePath("../DepthSorted/PaleMarshal")
 enemy_parent_path = NodePath("../DepthSorted")
 total_screens = 3
 gate_x = 3840.0
-next_scene_key = "main_menu"
+next_scene_key = "level_06"

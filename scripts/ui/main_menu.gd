@@ -11,15 +11,19 @@ const GITHUB_URL: String = "https://github.com/23skdu/SkullyGulch"
 const UNLICENSE_URL: String = "https://github.com/23skdu/SkullyGulch/blob/main/LICENSE"
 
 const CONTROLS_TEXT: String = (
-	"[b]MOVE[/b]   A / D or Left / Right — ride the trail toward Snek\n"
+	"[b]MOVE[/b]   A / D or Left / Right — ride the trail\n"
 	+ "[b]LANES[/b]   W / S or Up / Down — shift between three depth lanes\n"
-	+ "[b]DRAW[/b]   Left mouse or Space — fire the six-shooter\n"
-	+ "[b]RELOAD[/b]   R — 1.6 second reload from your reserve rounds\n"
+	+ "[b]DRAW / STRIKE[/b]   Left mouse or Space — fire weapon, lash bullwhip, or slash Bowie knife\n"
+	+ "[b]SWITCH WEAPON[/b]   Tab — cycle unlocked weapons (Peacemaker, Bowie Knife, Bullwhip, Rifle, Gatling, 8-Shot Shotgun)\n"
+	+ "[b]RELOAD[/b]   R — reload bullets or shotgun shells from your reserve\n"
+	+ "[b]DYNAMITE[/b]   G — lob a lit stick of dynamite (AoE blast across lanes)\n"
+	+ "[b]THROWING KNIVES[/b]   F — throw a spinning silver blade\n"
+	+ "[b]CRAFT DYNAMITE[/b]   C — turn 2 of Zagreus's flaming cat turds into dynamite\n"
 	+ "[b]INTERACT[/b]   E — doors, pickups, and markers\n"
 	+ "[b]PAUSE[/b]   Esc — Resume, Exit to Menu, or Quit\n\n"
-	+ "Six shots, then you must reload. Clear five screens to reach Snek. "
-	+ "After he falls, Level 2 unlocks the repeater rifle and then the Gatling. "
-	+ "Macaroni calls out; tumbleweeds are harmless, so save your lead."
+	+ "You start with the Big Bowie Knife (infinite) and Peacemaker with 18 bullets. "
+	+ "Scavenge bullets, shotgun shells, and bottles of tequila (heals you — but 3+ makes you drunk for 60s!). "
+	+ "Watch for cute flaming cat Zagreus: collect his flaming turds, and don't shoot him!"
 )
 
 const STORY_TEXT: String = (

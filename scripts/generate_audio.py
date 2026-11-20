@@ -157,11 +157,54 @@ def _cowboy_intro_music() -> list[float]:
     return [x / peak * 0.85 for x in wet]
 
 
+def _whip_crack(seed: int) -> list[float]:
+    rng = random.Random(seed)
+    count = int(SAMPLE_RATE * 0.22)
+    out: list[float] = []
+    for i in range(count):
+        t = i / SAMPLE_RATE
+        whoosh = math.sin(2.0 * math.pi * (280.0 + t * 900.0) * t) * 0.25 * math.exp(-t * 10.0)
+        crack = 0.0
+        if 0.09 <= t <= 0.14:
+            crack = rng.uniform(-1.0, 1.0) * math.exp(-(t - 0.09) * 85.0) * 0.95
+        out.append(whoosh + crack)
+    return out
+
+
+def _blade_slash(seed: int) -> list[float]:
+    rng = random.Random(seed)
+    count = int(SAMPLE_RATE * 0.16)
+    out: list[float] = []
+    for i in range(count):
+        t = i / SAMPLE_RATE
+        env = math.exp(-t * 18.0)
+        shing = math.sin(2.0 * math.pi * (1600.0 - t * 4200.0) * t) * 0.35
+        air = rng.uniform(-0.4, 0.4) * env
+        out.append((shing + air) * env)
+    return out
+
+
+def _tequila_gulp(seed: int) -> list[float]:
+    count = int(SAMPLE_RATE * 0.30)
+    out: list[float] = []
+    for i in range(count):
+        t = i / SAMPLE_RATE
+        env = math.sin(math.pi * min(1.0, t / 0.30))
+        glug = math.sin(2.0 * math.pi * (210.0 + math.sin(t * 42.0) * 65.0) * t)
+        out.append(glug * env * 0.45)
+    return out
+
+
 def generate_all(audio_dir: Path) -> list[Path]:
     specs: dict[str, list[float]] = {
         "sfx_gunshot_pistol.wav": _gunshot(0.22, 16.0, 165.0, 101),
         "sfx_gunshot_rifle.wav": _gunshot(0.18, 20.0, 210.0, 202),
         "sfx_gunshot_gatling.wav": _gunshot(0.11, 28.0, 260.0, 303),
+        "sfx_gunshot_shotgun.wav": _gunshot(0.36, 9.0, 92.0, 909),
+        "sfx_dynamite_boom.wav": _gunshot(0.65, 5.5, 58.0, 1010),
+        "sfx_whip_crack.wav": _whip_crack(1111),
+        "sfx_knife_throw.wav": _blade_slash(1212),
+        "sfx_tequila_gulp.wav": _tequila_gulp(1313),
         "sfx_dry_fire.wav": _metallic_click(0.08, 1850.0, 3420.0, 404),
         "sfx_reload_start.wav": _reload_sequence(3, 0.07, 920.0, 505),
         "sfx_reload_finish.wav": _metallic_click(0.10, 1320.0, 2640.0, 606),

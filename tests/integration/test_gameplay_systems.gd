@@ -124,9 +124,9 @@ func test_hud_shows_ammo_and_can_pause_and_exit() -> void:
 	watch_signals(EventBus)
 	var hud: CanvasLayer = _make_hud()
 	var ammo_label: Label = hud.get_node("TopBar/Stack/AmmoLabel") as Label
-	assert_eq(ammo_label.text, "AMMO  6 / 24")
+	assert_eq(ammo_label.text, "AMMO  6 / 12")
 	EventBus.chambers_changed.emit(4, 6)
-	assert_eq(ammo_label.text, "AMMO  4 / 24")
+	assert_eq(ammo_label.text, "AMMO  4 / 12")
 	assert_true(hud.visible)
 	hud.toggle_pause()
 	assert_true(hud.is_paused())
@@ -201,7 +201,7 @@ func test_levels_three_four_five_have_themed_bosses_and_scenery() -> void:
 			"path": "res://scenes/trail/segments/level_05.tscn",
 			"boss_node": "DepthSorted/PaleMarshal",
 			"boss_id": &"boss.pale_marshal",
-			"next": &"main_menu",
+			"next": &"level_06",
 		},
 	]
 	for spec: Dictionary in specs:
@@ -288,10 +288,10 @@ func test_game_state_reset_broadcasts_event_bus_and_resets_hud() -> void:
 	var hud: CanvasLayer = _make_hud()
 	EventBus.chambers_changed.emit(1, 6)
 	var ammo_label: Label = hud.get_node("TopBar/Stack/AmmoLabel") as Label
-	assert_eq(ammo_label.text, "AMMO  1 / 24")
+	assert_eq(ammo_label.text, "AMMO  1 / 12")
 	GameState.reset()
 	assert_signal_emitted(EventBus, "state_reset")
-	assert_eq(ammo_label.text, "AMMO  6 / 24")
+	assert_eq(ammo_label.text, "AMMO  6 / 12")
 
 func test_shooting_resolves_damage_through_damage_math() -> void:
 	_make_trail()

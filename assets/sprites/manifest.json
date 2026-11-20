@@ -203,6 +203,66 @@
       "requires_alpha": true,
       "status": "generated",
       "prompt": "Game-ready realistic 2D boss sprite of The Pale Marshal, a colossal gilded skeleton warlord in cathedral armor with a giant silver marshal star and wide-brim hat, three-quarter isometric view, upper-left key light, transparent background, 1024x1024."
+    },
+    {
+      "id": "enemy.obsidian_rattler",
+      "path": "assets/sprites/enemies/obsidian_rattler.png",
+      "role": "later_level_monster",
+      "expected_width": 1024,
+      "expected_height": 1024,
+      "requires_alpha": true,
+      "status": "generated",
+      "prompt": "Game-ready realistic 2D enemy sprite of an Obsidian Rattler, a volcanic glass desert rattlesnake with glowing magma cracks and brass rattle rings, three-quarter isometric view, upper-left key light, transparent background, 1024x1024."
+    },
+    {
+      "id": "enemy.lantern_jackal",
+      "path": "assets/sprites/enemies/lantern_jackal.png",
+      "role": "later_level_monster",
+      "expected_width": 1024,
+      "expected_height": 1024,
+      "requires_alpha": true,
+      "status": "generated",
+      "prompt": "Game-ready realistic 2D enemy sprite of a Lantern Jackal, a sleek desert jackal carrying a glowing amber miner lantern in its jaws, three-quarter isometric view, upper-left key light, transparent background, 1024x1024."
+    },
+    {
+      "id": "enemy.phantom_outlaw",
+      "path": "assets/sprites/enemies/phantom_outlaw.png",
+      "role": "later_level_monster",
+      "expected_width": 1024,
+      "expected_height": 1024,
+      "requires_alpha": true,
+      "status": "generated",
+      "prompt": "Game-ready realistic 2D enemy sprite of a Phantom Outlaw, a spectral crimson-duster gunslinger with hollow glowing eyes and twin silver pistols, three-quarter isometric view, upper-left key light, transparent background, 1024x1024."
+    },
+    {
+      "id": "enemy.brimstone_drake",
+      "path": "assets/sprites/enemies/brimstone_drake.png",
+      "role": "later_level_monster",
+      "expected_width": 1024,
+      "expected_height": 1024,
+      "requires_alpha": true,
+      "status": "generated",
+      "prompt": "Game-ready realistic 2D enemy sprite of a Brimstone Drake, a winged desert fire-lizard with charred ember scales and molten horns, three-quarter isometric view, upper-left key light, transparent background, 1024x1024."
+    },
+    {
+      "id": "boss.big_red",
+      "path": "assets/sprites/boss/big_red.png",
+      "role": "boss",
+      "expected_width": 1024,
+      "expected_height": 1024,
+      "requires_alpha": true,
+      "status": "generated",
+      "prompt": "Game-ready realistic 2D boss sprite of Big Red, a towering crimson-armored quarry bull-golem with brass furnace horns and lava cracks, three-quarter isometric view, upper-left key light, transparent background, 1024x1024."
+    },
+    {
+      "id": "boss.sunless_warden",
+      "path": "assets/sprites/boss/sunless_warden.png",
+      "role": "boss",
+      "expected_width": 1024,
+      "expected_height": 1024,
+      "requires_alpha": true,
+      "status": "generated",
+      "prompt": "Game-ready realistic 2D boss sprite of The Sunless Warden, an eclipse-crowned frontier arch-sentinel in obsidian plate with a blazing brass halo and twin cannon arms, three-quarter isometric view, upper-left key light, transparent background, 1024x1024."
     }
   ]
 }

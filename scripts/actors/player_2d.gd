@@ -17,6 +17,8 @@ var camera: Camera2D = null
 var _motion: MotionComponent = null
 var _health: HealthComponent = null
 var _animator: SkullyAnimator = null
+var _ordnance: OrdnanceComponent = null
+var _drunk_elapsed: float = 0.0
 
 func _ready() -> void:
 	camera = get_node_or_null(camera_path) as Camera2D
@@ -27,6 +29,11 @@ func _ready() -> void:
 		_animator = SkullyAnimator.new()
 		_animator.name = "SkullyAnimator"
 		add_child(_animator)
+	_ordnance = get_node_or_null("OrdnanceComponent") as OrdnanceComponent
+	if _ordnance == null:
+		_ordnance = OrdnanceComponent.new()
+		_ordnance.name = "OrdnanceComponent"
+		add_child(_ordnance)
 	if _health != null:
 		_health.configure(GameState.max_health)
 		_health.health = GameState.health
@@ -35,6 +42,7 @@ func _ready() -> void:
 	refresh_depth()
 
 func _physics_process(delta: float) -> void:
+	GameState.advance_drunk(delta)
 	var axis: float = Input.get_axis(&"move_left", &"move_right")
 	if Input.is_action_just_pressed(&"lane_up"):
 		lane = clampi(lane - 1, 0, lane_count - 1)
@@ -53,7 +61,14 @@ func _physics_process(delta: float) -> void:
 			-lane_change_speed,
 			lane_change_speed
 		)
+	if GameState.is_drunk():
+		_drunk_elapsed += delta
+		velocity += TequilaRules.walk_sway(_drunk_elapsed)
+	else:
+		_drunk_elapsed = 0.0
 	move_and_slide()
+	if GameState.is_drunk():
+		position.y = clampf(position.y, DepthSort.y_for_lane(0) - 24.0, DepthSort.y_for_lane(lane_count - 1) + 24.0)
 	refresh_depth()
 	if _animator != null:
 		_animator.update_motion(velocity, delta)

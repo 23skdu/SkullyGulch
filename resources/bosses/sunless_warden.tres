@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="BossData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/boss_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/boss/sunless_warden.png" id="2_tex"]
+[ext_resource type="Resource" path="res://resources/loot/boss_drops.tres" id="3_loot"]
+
+[resource]
+script = ExtResource("1_script")
+boss_id = &"boss.sunless_warden"
+display_name = "THE SUNLESS WARDEN"
+max_health = 78
+armor = 5
+resist_percent = 0.22
+attack_damage = 34
+attack_cooldown = 1.15
+bounty_reward = 500
+reward_level = 8
+next_scene_key = &"main_menu"
+sprite_texture = ExtResource("2_tex")
+sprite_scale = Vector2(0.155, 0.155)
+loot_table = ExtResource("3_loot")

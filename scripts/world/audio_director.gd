@@ -16,6 +16,11 @@ const DEFAULT_STREAMS: Dictionary = {
 	&"gunshot": "res://assets/audio/sfx_gunshot_pistol.wav",
 	&"gunshot_rifle": "res://assets/audio/sfx_gunshot_rifle.wav",
 	&"gunshot_gatling": "res://assets/audio/sfx_gunshot_gatling.wav",
+	&"gunshot_shotgun": "res://assets/audio/sfx_gunshot_shotgun.wav",
+	&"dynamite_boom": "res://assets/audio/sfx_dynamite_boom.wav",
+	&"whip_crack": "res://assets/audio/sfx_whip_crack.wav",
+	&"knife_throw": "res://assets/audio/sfx_knife_throw.wav",
+	&"tequila_gulp": "res://assets/audio/sfx_tequila_gulp.wav",
 	&"dry_fire_click": "res://assets/audio/sfx_dry_fire.wav",
 	&"reload_start": "res://assets/audio/sfx_reload_start.wav",
 	&"reload_finish": "res://assets/audio/sfx_reload_finish.wav",
@@ -47,6 +52,8 @@ func _ready() -> void:
 	EventBus.boss_ready.connect(_on_boss_ready)
 	EventBus.boss_defeated.connect(_on_boss_defeated)
 	EventBus.room_entered.connect(_on_room_entered)
+	EventBus.dynamite_exploded.connect(_on_dynamite_exploded)
+	EventBus.knife_thrown.connect(_on_knife_thrown)
 
 func _load_default_streams() -> void:
 	for cue: StringName in DEFAULT_STREAMS.keys():
@@ -91,11 +98,24 @@ func _build_pool() -> void:
 
 func _on_revolver_fired(_chambers_remaining: int) -> void:
 	var cue: StringName = &"gunshot"
-	if _weapon_tier == WeaponUpgrades.TIER_RIFLE:
-		cue = &"gunshot_rifle"
-	elif _weapon_tier >= WeaponUpgrades.TIER_GATLING:
-		cue = &"gunshot_gatling"
+	match _weapon_tier:
+		WeaponUpgrades.TIER_RIFLE:
+			cue = &"gunshot_rifle"
+		WeaponUpgrades.TIER_GATLING:
+			cue = &"gunshot_gatling"
+		WeaponUpgrades.TIER_SHOTGUN:
+			cue = &"gunshot_shotgun"
+		WeaponUpgrades.TIER_BULLWHIP:
+			cue = &"whip_crack"
+		WeaponUpgrades.TIER_BOWIE:
+			cue = &"knife_throw"
 	play_sfx(cue)
+
+func _on_dynamite_exploded(_pos: Vector2, _hits: int) -> void:
+	play_sfx(&"dynamite_boom")
+
+func _on_knife_thrown(_pos: Vector2) -> void:
+	play_sfx(&"knife_throw")
 
 func _on_weapon_tier_changed(tier: int) -> void:
 	_weapon_tier = tier

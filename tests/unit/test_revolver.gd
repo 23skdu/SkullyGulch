@@ -74,3 +74,13 @@ func test_cancel_reload_keeps_chambers_and_emits() -> void:
 	assert_eq(revolver.chambers, 5)
 	assert_signal_emitted(revolver, "reload_cancelled")
 	assert_false(revolver.cancel_reload())
+
+func test_set_capacity_supports_eight_shot_shotgun() -> void:
+	revolver.set_capacity(8)
+	assert_eq(revolver.capacity, 8)
+	revolver.reset(8)
+	assert_eq(revolver.chambers, 8)
+	for _i in range(8):
+		assert_true(revolver.fire())
+	assert_eq(revolver.chambers, 0)
+	assert_false(revolver.fire())

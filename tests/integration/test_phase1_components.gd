@@ -66,7 +66,7 @@ func test_health_component_applies_damage_math_and_invulnerability() -> void:
 	assert_signal_emitted(health, "damaged")
 
 func test_pickup_and_loot_component_replenish_game_state() -> void:
-	GameState.spend_ammo(20)
+	GameState.spend_ammo(8)
 	assert_eq(GameState.ammo, 4)
 	var loot := LootComponent.new()
 	loot.loot_table = load("res://resources/loot/level1_drops.tres") as LootTable

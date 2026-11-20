@@ -11,9 +11,11 @@ extends Node
 @export var total_screens: int = TrailProgress.SCREENS_TO_BOSS
 @export var gate_x: float = 6400.0
 @export var next_scene_key: StringName = &"level_02"
+@export var enable_random_zagreus: bool = true
 
 var cleared_screens: int = 0
 var boss_is_revealed: bool = false
+var zagreus: ZagreusCat = null
 
 var _leader: Node2D = null
 var _boss: Node2D = null
@@ -27,6 +29,20 @@ func _ready() -> void:
 	EventBus.state_reset.connect(_on_state_reset)
 	EventBus.boss_defeated.connect(_on_boss_defeated)
 	call_deferred("_collect_enemies")
+	if enable_random_zagreus:
+		_maybe_spawn_zagreus(GameState.level * 101 + 7)
+
+func _maybe_spawn_zagreus(seed_value: int) -> void:
+	if _enemy_parent == null or is_instance_valid(zagreus):
+		return
+	if not ZagreusRules.should_appear(seed_value):
+		return
+	var cat := ZagreusCat.new()
+	cat.name = "Zagreus"
+	var base_pos: Vector2 = _leader.global_position if _leader != null else Vector2(260.0, 560.0)
+	cat.global_position = base_pos + Vector2(180.0, 18.0)
+	_enemy_parent.add_child(cat)
+	zagreus = cat
 
 func _collect_enemies() -> void:
 	_remaining.clear()
@@ -56,6 +72,8 @@ func _process(_delta: float) -> void:
 	cleared_screens += 1
 	GameState.note_screen_cleared()
 	EventBus.screen_cleared.emit(cleared_screens, total_screens)
+	if enable_random_zagreus:
+		_maybe_spawn_zagreus(GameState.level * 101 + cleared_screens * 31 + 17)
 	if cleared_screens >= total_screens:
 		reveal_boss()
 

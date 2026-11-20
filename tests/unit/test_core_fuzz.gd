@@ -80,7 +80,7 @@ func test_fuzz_depth_sort_trail_progress_and_weapon_upgrades() -> void:
 		var cleared: int = rng.randi_range(-5, 12)
 		var tier: int = WeaponUpgrades.tier_for_progress(level, cleared)
 		assert_gte(tier, WeaponUpgrades.TIER_PISTOL)
-		assert_lte(tier, WeaponUpgrades.TIER_GATLING)
+		assert_lte(tier, WeaponUpgrades.TIER_SHOTGUN)
 		assert_gt(WeaponUpgrades.fire_interval_for(tier), 0.0)
 		var screens: int = TrailProgress.screens_for_level(level)
 		assert_gt(screens, 0)

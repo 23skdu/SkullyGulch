@@ -13,12 +13,17 @@ entries = Array[Dictionary]([{
 "kind": "bounty",
 "max_amount": 10,
 "min_amount": 4,
+"weight": 15
+}, {
+"kind": "shells",
+"max_amount": 6,
+"min_amount": 3,
 "weight": 20
 }, {
-"kind": "health",
-"max_amount": 25,
-"min_amount": 15,
-"weight": 20
+"kind": "tequila",
+"max_amount": 1,
+"min_amount": 1,
+"weight": 15
 }])
 low_ammo_threshold = 8
 low_ammo_grant = 8

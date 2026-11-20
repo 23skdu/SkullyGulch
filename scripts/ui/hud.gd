@@ -37,6 +37,11 @@ func _ready() -> void:
 	GameState.health_changed.connect(_on_health_changed)
 	GameState.bounty_changed.connect(_on_bounty_changed)
 	GameState.ammo_changed.connect(_on_ammo_changed)
+	GameState.shotgun_shells_changed.connect(_on_ordnance_changed)
+	GameState.dynamite_changed.connect(_on_ordnance_changed)
+	GameState.knives_changed.connect(_on_ordnance_changed)
+	GameState.flaming_turds_changed.connect(_on_ordnance_changed)
+	GameState.drunk_changed.connect(_on_drunk_changed)
 	GameState.level_changed.connect(_on_level_changed)
 	EventBus.chambers_changed.connect(_on_chambers_changed)
 	EventBus.weapon_tier_changed.connect(_on_tier_changed)
@@ -101,24 +106,52 @@ func is_paused() -> bool:
 
 func _refresh() -> void:
 	if _ammo_label != null:
-		_ammo_label.text = "AMMO  %d / %d" % [_chambers, GameState.ammo]
+		if not WeaponUpgrades.uses_ammo(_weapon_tier):
+			_ammo_label.text = "AMMO  INF"
+		elif WeaponUpgrades.uses_shells(_weapon_tier):
+			_ammo_label.text = "SHELLS  %d / %d" % [_chambers, GameState.shotgun_shells]
+		else:
+			_ammo_label.text = "AMMO  %d / %d" % [_chambers, GameState.ammo]
 	if _weapon_label != null:
-		_weapon_label.text = WeaponUpgrades.name_for(_weapon_tier)
+		var craft_hint: String = (
+			" [C]" if ZagreusRules.can_craft_dynamite(
+				GameState.flaming_turds, GameState.dynamite, GameState.max_dynamite
+			) else ""
+		)
+		_weapon_label.text = "%s   |   DYN %d  KNV %d  TURDS %d%s" % [
+			WeaponUpgrades.name_for(_weapon_tier),
+			GameState.dynamite,
+			GameState.knives,
+			GameState.flaming_turds,
+			craft_hint,
+		]
 	if _progress_label != null:
 		var screen: int = mini(_cleared + 1, _total_screens)
 		_progress_label.text = "LEVEL %d   SCREEN %d / %d" % [
 			GameState.level, screen, _total_screens
 		]
 	if _status_label != null:
-		_status_label.text = "%s   %s   %s" % [
+		var drunk_tag: String = (
+			"   DRUNK %ds" % int(ceilf(GameState.drunk_timer))
+			if GameState.is_drunk()
+			else ""
+		)
+		_status_label.text = "%s   %s   %s%s" % [
 			DayCycle.label_for(_phase),
 			Weather.label_for(_weather),
 			_boss_state,
+			drunk_tag,
 		]
 	if _health_label != null:
 		_health_label.text = "HP  %d / %d" % [GameState.health, GameState.max_health]
 	if _bounty_label != null:
 		_bounty_label.text = "BOUNTY  $%d" % GameState.bounty
+
+func _on_ordnance_changed(_current: int) -> void:
+	_refresh()
+
+func _on_drunk_changed(_is_drunk: bool, _remaining: float) -> void:
+	_refresh()
 
 func _on_health_changed(_current: int, _maximum: int) -> void:
 	_refresh()
@@ -156,8 +189,12 @@ func _on_level_changed(level: int) -> void:
 			_boss_state = "IRONJAW AWAITS"
 		4:
 			_boss_state = "EL VESPER AWAITS"
-		_:
+		5:
 			_boss_state = "PALE MARSHAL AWAITS"
+		6:
+			_boss_state = "BIG RED AWAITS"
+		_:
+			_boss_state = "SUNLESS WARDEN AWAITS"
 	_refresh()
 
 func _on_boss_ready() -> void:

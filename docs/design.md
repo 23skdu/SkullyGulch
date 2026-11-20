@@ -359,17 +359,22 @@ Each monster's `StateMachine` is a `Node` with `State` resources. States are sma
 
 `ShootingComponent` listens to `EventBus.revolver_fired`, resolves the nearest lane-reachable target ahead of Skully via 2D physics raycasting + `DamageMath.resolve()`, and spawns a visible `Bullet2D` projectile that streaks across the screen at high speed from Skully's revolver barrel to the target with a glowing brass slug, hot-core trail, and impact spark burst. The revolver still owns chamber count, cadence, and reserve ammo.
 
-### 5.7 Weapon tiers (pistol → rifle → Gatling)
+### 5.7 Weapons, switching, ordnance, tequila & Zagreus
 
-`WeaponUpgrades` is the pure unlock rule; `WeaponUpgradeController` watches `GameState.level` / `level_progress_changed` and emits `EventBus.weapon_tier_changed`, and `RevolverComponent` applies the cadence.
+`WeaponUpgrades` is the pure unlock and switching rule; `RevolverComponent` handles weapon switching (`Tab` / `switch_weapon`), separate bullet and shotgun-shell reserve pools, and infinite-ammo melee strikes; `OrdnanceComponent` handles Dynamite (`G`), Throwing Knives (`F`), and Turd-to-Dynamite Crafting (`C`).
 
-| Tier | Unlock | Fire interval | Trigger |
+| Weapon / Item | Unlock / Supply | Capacity / Ammo | Mechanic |
 | --- | --- | --- | --- |
-| Peacemaker pistol | Start, and all of Level 1 | 0.34 s | Semi-automatic (one shot per press) |
-| Repeater rifle | Entering Level 2 (Snek defeated) | 0.12 s | Automatic while held |
-| Gatling gun | Two Level 2 screens cleared (or level > 2) | 0.055 s | Automatic while held |
-
-All three tiers share the same six chambers and the same reserve pool in `GameState`; tiers change cadence and name only, so ammo rules never diverge. The HUD label updates on `weapon_tier_changed`.
+| Peacemaker revolver | Start (Level 1) | 6 loaded + 12 reserve = **18 starting bullets** | Semi-auto; scavenge bullets along the trail |
+| Big Bowie Knife | Start (Level 1) | **Infinite ammo** | Close-range heavy steel crescent slash (2× damage) |
+| Bullwhip | Level 2 | **Infinite ammo** | Mid-range leather lash crack |
+| Repeater Rifle | Level 2 | 6 chambers (bullets) | Automatic while held (`0.12 s`) |
+| Gatling Gun | Level 2 (2 screens) | 6 chambers (bullets) | Rapid automatic while held (`0.055 s`) |
+| Double-Barrel Shotgun | Level 4+ | **8 shots** (**separate `shotgun_shells` ammo**) | 3-pellet spread fan across lanes |
+| Sticks of Dynamite (`G`) | Start 3 (max 6) + craftable | `GameState.dynamite` | Arcing throw, fuse countdown, multi-lane AoE blast |
+| Throwing Knives (`F`) | Start 6 (max 12) | `GameState.knives` | Fast spinning silver blade with close-range bonus |
+| Bottles of Tequila | Roadside & enemy pickups | `LootRules.KIND_TEQUILA` | Heals +25 HP, but **3+ bottles makes Skully drunk for 60 seconds** (`TequilaRules`: wandering walk sway + aim scatter so he cannot walk or shoot straight) |
+| Zagreus (flaming cat) | Random trail appearances | `ZagreusCat` / `ZagreusRules` | Cute aflame cat who drops collectible **flaming cat turds** (2 turds craft 1 stick of dynamite via `C`); if shot, Zagreus gets **mad** and hurls a flaming turd at Skully for 15 HP damage |
 
 ### 5.8 Sky, horizon, and celestial bodies
 
@@ -451,16 +456,20 @@ Art direction note: "realistic" here means believable materials, anatomy, and we
 | Hooch (`boss.hooch`) | `level_02.tscn` | x = 4100 | 24 | 3 | `level_03` |
 | Ironjaw (`boss.ironjaw`) | `level_03.tscn` | x = 4100 | 32 | 4 | `level_04` |
 | El Vesper (`boss.el_vesper`) | `level_04.tscn` | x = 4100 | 40 | 5 | `level_05` |
-| The Pale Marshal (`boss.pale_marshal`) | `level_05.tscn` | x = 4100 | 52 | 6 | `main_menu` |
+| The Pale Marshal (`boss.pale_marshal`) | `level_05.tscn` | x = 4100 | 52 | 6 | `level_06` |
+| Big Red (`boss.big_red`) | `level_06.tscn` | x = 4100 | 64 | 7 | `level_07` |
+| The Sunless Warden (`boss.sunless_warden`) | `level_07.tscn` | x = 4100 | 78 | 8 | `main_menu` |
 
-`tests/integration/test_gameplay_systems.gd` asserts that five cleared screens reveal Snek, that every level boss starts hidden and can be revealed, and that each boss carries the right reward and destination.
+`tests/integration/test_gameplay_systems.gd` and `tests/integration/test_new_weapons_and_levels.gd` assert that every level boss starts hidden and can be revealed, and that each boss carries the right reward and destination.
 
-### 6.5 Levels 2–5: the Frontier Gauntlet
+### 6.5 Levels 2–7: the Frontier Gauntlet
 
-- **Level 2 (`level_02.tscn` — The Hooch Road):** 3 screens of Grave Hounds and Cactus Golems; unlocks the Repeater Rifle on entry and the Gatling after two cleared screens; ends with **Hooch** (`boss.hooch`) → `level_03`.
+- **Level 2 (`level_02.tscn` — The Hooch Road):** 3 screens of Grave Hounds and Cactus Golems; unlocks the Bullwhip and Repeater Rifle on entry and the Gatling after two cleared screens; ends with **Hooch** (`boss.hooch`) → `level_03`.
 - **Level 3 (`level_03.tscn` — Iron Mesa):** 3 screens of Dust Devils and Gilded Vultures; ends with **Ironjaw** (`boss.ironjaw`, cursed clockwork locomotive steed) → `level_04`.
-- **Level 4 (`level_04.tscn` — Brimstone Canyon):** 3 screens of Brimstone Scorpions and Cinder Coyotes; ends with **El Vesper** (`boss.el_vesper`, cathedral bell-wraith gunslinger) → `level_05`.
-- **Level 5 (`level_05.tscn` — Cathedral of Dust):** 3 screens of Clockwork Bandits and Ash Revenants; ends with **The Pale Marshal** (`boss.pale_marshal`, gilded skeleton warlord) → returns to `main_menu`, completing the campaign.
+- **Level 4 (`level_04.tscn` — Brimstone Canyon):** 3 screens of Brimstone Scorpions and Cinder Coyotes; unlocks the 8-shot **Double-Barrel Shotgun**; ends with **El Vesper** (`boss.el_vesper`, cathedral bell-wraith gunslinger) → `level_05`.
+- **Level 5 (`level_05.tscn` — Cathedral of Dust):** 3 screens of Clockwork Bandits and Ash Revenants; ends with **The Pale Marshal** (`boss.pale_marshal`, gilded skeleton warlord) → `level_06`.
+- **Level 6 (`level_06.tscn` — Deadwood Quarry):** 3 screens of Obsidian Rattlers and Lantern Jackals with roadside shells, bullets, and tequila; ends with **Big Red** (`boss.big_red`, crimson furnace bull-golem) → `level_07`.
+- **Level 7 (`level_07.tscn` — The Crimson Terminus):** 3 screens of Phantom Outlaws and Brimstone Drakes; ends with **The Sunless Warden** (`boss.sunless_warden`, eclipse-crowned arch-sentinel) → returns to `main_menu`, completing the 7-level campaign.
 
 Interiors (`mine_shaft.tscn`, `mission_house.tscn`, `snek_lair.tscn`) and later trail segments remain routed placeholders for future content; the shipped two-level loop is entirely 2D.
 

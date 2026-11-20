@@ -245,6 +245,11 @@ Each phase ends with a green `make check` (0 orphans, 100% core unit coverage, a
   - Macaroni 4×4 sheet (`macaroni_sheet.png` + `MacaroniAnimator`: `idle`, `trot`, `meow`, `pounce_eat`) plus mouse-eating mechanic (`macaroni.gd` pounces on nearby `enemy.sand_rat`).
 - [x] **Main Menu Redesign, Cowboy Intro Music & `favicon.ico` (`v0.2.1` / `v0.2.2`)**:
   - Centered smaller Gothic serif menu buttons, unified **Aboot Skully Gulch 🥾💀**, live bottom version tag, bottom-right **Unlicense** logo & repo link, looping spaghetti-western `music_menu_cowboy.wav` on the `CanyonReverb` `Music` bus, and custom multi-size `assets/web/favicon.ico` + `app_icon.png`.
+- [x] **Phase 8 — Arsenal Expansion, Levels 6–7, Tequila & Zagreus**:
+  - Added Levels 6 & 7 (`level_06.tscn` Deadwood Quarry → **Big Red**, `level_07.tscn` The Crimson Terminus → **The Sunless Warden**) and expanded `assets/sprites/manifest.json` to 26 validated sprites.
+  - Added **Weapon Switching** (`Tab`), **8-shot Double-Barrel Shotgun** (3-pellet spread + separate `shotgun_shells` ammo pool), **Sticks of Dynamite** (`G`, arcing fuse + multi-lane AoE blast), **Throwing Knives** (`F`, spinning silver blades), infinite-ammo **Bullwhip** (Level 2), and infinite-ammo **Big Bowie Knife** (Level 1 starting loadout alongside Peacemaker with **18 starting bullets**).
+  - Added roadside and enemy-dropped **bullets**, **shotgun shells**, and **bottles of tequila** (heal +25 HP; 3+ bottles trigger **60 seconds of drunkenness** with walk sway and aim scatter).
+  - Added **Zagreus**, the cute aflame cat who makes random trail appearances, leaves collectible **flaming cat turds** (craft 2 turds into 1 dynamite stick via `C`), and gets **mad** and hurls a flaming turd at Skully for damage if shot!
 - [ ] **Optional Future Hand-Painted Art Pass**: replace `"status": "generated"` stand-ins in `assets/sprites/manifest.json` with commissioned hand-painted Aseprite sheets when desired.
 
 **Exit Criteria:** All 4 export presets build cleanly; CI enforces lint, deadcode, assets, 100% core coverage, Python tests, and orphan-free GUT suites; `docs/design.md` and shipped build are in 1:1 parity.

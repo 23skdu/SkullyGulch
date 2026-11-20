@@ -15,8 +15,8 @@ class GenerateAudioTests(unittest.TestCase):
             out_b = Path(tmp) / "b"
             files_a = generate_audio.generate_all(out_a)
             files_b = generate_audio.generate_all(out_b)
-            self.assertEqual(len(files_a), 9)
-            self.assertEqual(len(files_b), 9)
+            self.assertEqual(len(files_a), 14)
+            self.assertEqual(len(files_b), 14)
             for path_a, path_b in zip(files_a, files_b):
                 self.assertEqual(path_a.read_bytes(), path_b.read_bytes())
                 with wave.open(str(path_a), "rb") as wav:

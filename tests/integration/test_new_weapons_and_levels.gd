@@ -1,0 +1,136 @@
+extends GutTest
+
+## Integration tests for new weapons, ordnance, tequila drunkenness,
+## Zagreus the flaming cat, and Levels 6 & 7.
+
+const RevolverComponentScript = preload("res://scripts/components/revolver_component.gd")
+const PickupScript = preload("res://scripts/actors/pickup.gd")
+const Level06Scene: PackedScene = preload("res://scenes/trail/segments/level_06.tscn")
+const Level07Scene: PackedScene = preload("res://scenes/trail/segments/level_07.tscn")
+
+
+func before_each() -> void:
+	GameState.reset()
+
+
+func after_each() -> void:
+	assert_no_new_orphans()
+
+
+func test_weapon_switching_infinite_melee_and_separate_shotgun_shells() -> void:
+	var gun: Node = RevolverComponentScript.new()
+	add_child_autofree(gun)
+
+	# Level 1 starts with Peacemaker + Big Bowie Knife, and 18 total bullets (6 + 12)
+	assert_eq(gun.tier, WeaponUpgrades.TIER_PISTOL)
+	assert_eq(gun.chambers() + GameState.ammo, 18)
+
+	# Switch to Big Bowie Knife (infinite ammo)
+	assert_eq(gun.cycle_weapon(1), WeaponUpgrades.TIER_BOWIE)
+	for _i in range(5):
+		gun._cooldown = 0.0
+		assert_true(gun.try_fire())
+	assert_eq(GameState.ammo, 12)
+
+	# Level 2 unlocks Bullwhip (infinite ammo)
+	GameState.set_level(2)
+	gun.set_tier(WeaponUpgrades.TIER_BULLWHIP)
+	for _i in range(5):
+		gun._cooldown = 0.0
+		assert_true(gun.try_fire())
+	assert_eq(GameState.ammo, 12)
+
+	# Level 4 unlocks 8-shot Double-Barrel Shotgun using separate shotgun shells
+	GameState.set_level(4)
+	gun.set_tier(WeaponUpgrades.TIER_SHOTGUN)
+	assert_eq(gun.chambers(), 8)
+	for _i in range(8):
+		assert_true(gun.try_fire())
+	assert_eq(gun.chambers(), 0)
+	# Cannot reload shotgun from regular bullets when shells == 0
+	assert_false(gun.try_reload())
+	# Collect shotgun shells and reload
+	GameState.add_shotgun_shells(8)
+	assert_true(gun.try_reload())
+	gun.advance(Revolver.RELOAD_DURATION)
+	assert_eq(gun.chambers(), 8)
+	assert_eq(GameState.shotgun_shells, 0)
+	assert_eq(GameState.ammo, 12)
+
+
+func test_ordnance_dynamite_knives_and_turd_crafting() -> void:
+	var host := Node2D.new()
+	add_child_autofree(host)
+	var ordnance := OrdnanceComponent.new()
+	ordnance.target_parent_path = NodePath("..")
+	host.add_child(ordnance)
+
+	var start_dyn: int = GameState.dynamite
+	assert_true(ordnance.try_throw_dynamite())
+	assert_eq(GameState.dynamite, start_dyn - 1)
+	assert_not_null(ordnance.last_dynamite)
+
+	var start_knives: int = GameState.knives
+	assert_true(ordnance.try_throw_knife())
+	assert_eq(GameState.knives, start_knives - 1)
+	assert_not_null(ordnance.last_knife)
+
+	# Collect Zagreus's flaming turds and craft dynamite
+	GameState.add_flaming_turds(2)
+	var before_dyn: int = GameState.dynamite
+	assert_eq(ordnance.try_craft_dynamite(), 1)
+	assert_eq(GameState.dynamite, before_dyn + 1)
+	assert_eq(GameState.flaming_turds, 0)
+
+
+func test_tequila_heals_and_causes_60s_drunk_state() -> void:
+	GameState.apply_damage(60)
+	for _i in range(3):
+		var bottle := Area2D.new()
+		bottle.set_script(PickupScript)
+		bottle.kind = LootRules.KIND_TEQUILA
+		bottle.amount = 1
+		add_child_autofree(bottle)
+		assert_true(bottle.collect())
+	assert_eq(GameState.health, GameState.max_health)
+	assert_true(GameState.is_drunk())
+	assert_almost_eq(GameState.drunk_timer, 60.0, 0.05)
+
+
+func test_zagreus_drops_flaming_turds_and_retaliates_when_shot() -> void:
+	var host := Node2D.new()
+	add_child_autofree(host)
+	var skully := Node2D.new()
+	skully.name = "Skully"
+	skully.position = Vector2(200, 96)
+	host.add_child(skully)
+
+	var zag := ZagreusCat.new()
+	zag.position = Vector2(360, 96)
+	host.add_child(zag)
+
+	var turd: Area2D = zag.drop_flaming_turd()
+	assert_not_null(turd)
+	assert_true(turd.collect())
+	assert_eq(GameState.flaming_turds, 1)
+
+	# Shooting Zagreus makes him mad and hurl a flaming turd for damage!
+	var hp_before: int = GameState.health
+	assert_true(zag.take_hit(4))
+	assert_true(zag.is_mad)
+	zag._physics_process(0.6)
+	assert_eq(GameState.health, hp_before - ZagreusRules.TURD_THROW_DAMAGE)
+
+
+func test_levels_six_and_seven_instantiate_cleanly() -> void:
+	var lvl6: Node = Level06Scene.instantiate()
+	add_child_autofree(lvl6)
+	assert_not_null(lvl6.get_node_or_null("DepthSorted/BigRed"))
+	assert_not_null(lvl6.get_node_or_null("DepthSorted/ShellsPickupA"))
+	assert_not_null(lvl6.get_node_or_null("DepthSorted/TequilaPickupA"))
+
+	var lvl7: Node = Level07Scene.instantiate()
+	add_child_autofree(lvl7)
+	assert_not_null(lvl7.get_node_or_null("DepthSorted/SunlessWarden"))
+	assert_not_null(lvl7.get_node_or_null("DepthSorted/ShellsPickupA"))
+	assert_not_null(lvl7.get_node_or_null("DepthSorted/TequilaPickupA"))

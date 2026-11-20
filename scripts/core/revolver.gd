@@ -18,6 +18,7 @@ signal reload_cancelled()
 const CAPACITY: int = 6
 const RELOAD_DURATION: float = 1.6
 
+var capacity: int = CAPACITY
 var chambers: int = CAPACITY
 var is_reloading: bool = false
 var reload_target: int = 0
@@ -26,12 +27,18 @@ var reload_elapsed: float = 0.0
 func _init(starting_rounds: int = CAPACITY) -> void:
 	reset(starting_rounds)
 
-func reset(starting_rounds: int = CAPACITY) -> void:
-	chambers = clampi(starting_rounds, 0, CAPACITY)
+func set_capacity(new_capacity: int) -> void:
+	capacity = maxi(1, new_capacity)
+	chambers = clampi(chambers, 0, capacity)
+	chambers_changed.emit(chambers, capacity)
+
+func reset(starting_rounds: int = -1) -> void:
+	var target: int = capacity if starting_rounds == -1 else starting_rounds
+	chambers = clampi(target, 0, capacity)
 	is_reloading = false
 	reload_target = 0
 	reload_elapsed = 0.0
-	chambers_changed.emit(chambers, CAPACITY)
+	chambers_changed.emit(chambers, capacity)
 
 func can_fire() -> bool:
 	return not is_reloading and chambers > 0
@@ -43,14 +50,14 @@ func fire() -> bool:
 		dry_fired.emit()
 		return false
 	chambers -= 1
-	chambers_changed.emit(chambers, CAPACITY)
+	chambers_changed.emit(chambers, capacity)
 	fired.emit(chambers)
 	return true
 
 func start_reload(reserve: int) -> bool:
-	if is_reloading or reserve <= 0 or chambers >= CAPACITY:
+	if is_reloading or reserve <= 0 or chambers >= capacity:
 		return false
-	reload_target = mini(CAPACITY - chambers, maxi(0, reserve))
+	reload_target = mini(capacity - chambers, maxi(0, reserve))
 	reload_elapsed = 0.0
 	is_reloading = true
 	reload_started.emit(reload_target, RELOAD_DURATION)
@@ -65,7 +72,7 @@ func advance_reload(delta: float, reserve: int) -> int:
 	if reload_elapsed < RELOAD_DURATION:
 		return 0
 	var loaded: int = mini(reload_target, maxi(0, reserve))
-	chambers = mini(CAPACITY, chambers + loaded)
+	chambers = mini(capacity, chambers + loaded)
 	_finish_reload()
 	reload_finished.emit(loaded)
 	return loaded
@@ -86,4 +93,4 @@ func _finish_reload() -> void:
 	is_reloading = false
 	reload_target = 0
 	reload_elapsed = 0.0
-	chambers_changed.emit(chambers, CAPACITY)
+	chambers_changed.emit(chambers, capacity)

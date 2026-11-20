@@ -46,7 +46,7 @@ func test_revolver_dry_fires_then_reloads_from_reserve() -> void:
 	assert_true(gun.try_reload())
 	gun.advance(Revolver.RELOAD_DURATION)
 	assert_eq(gun.chambers(), Revolver.CAPACITY)
-	assert_eq(GameState.ammo, GameState.DEFAULT_MAX_AMMO - Revolver.CAPACITY)
+	assert_eq(GameState.ammo, GameState.DEFAULT_STARTING_AMMO - Revolver.CAPACITY)
 	assert_signal_emitted(EventBus, "revolver_reload_finished")
 
 func test_macaroni_wanders_and_meows() -> void:

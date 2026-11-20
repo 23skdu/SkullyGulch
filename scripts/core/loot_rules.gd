@@ -5,12 +5,22 @@ extends RefCounted
 
 const KIND_NONE: StringName = &"none"
 const KIND_AMMO: StringName = &"ammo"
+const KIND_SHELLS: StringName = &"shells"
+const KIND_TEQUILA: StringName = &"tequila"
+const KIND_FLAMING_TURD: StringName = &"flaming_turd"
+const KIND_DYNAMITE: StringName = &"dynamite"
+const KIND_KNIVES: StringName = &"knives"
 const KIND_BOUNTY: StringName = &"bounty"
 const KIND_HEALTH: StringName = &"health"
 
 const VALID_KINDS: Array[StringName] = [
 	KIND_NONE,
 	KIND_AMMO,
+	KIND_SHELLS,
+	KIND_TEQUILA,
+	KIND_FLAMING_TURD,
+	KIND_DYNAMITE,
+	KIND_KNIVES,
 	KIND_BOUNTY,
 	KIND_HEALTH,
 ]

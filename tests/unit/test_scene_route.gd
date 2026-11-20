@@ -31,4 +31,6 @@ func test_destination_lists_are_consistent() -> void:
 	assert_true(SceneRoute.destinations_for(&"level_02").has(&"main_menu"))
 	assert_true(SceneRoute.can_transition(&"level_03", &"level_04"))
 	assert_true(SceneRoute.can_transition(&"level_04", &"level_05"))
-	assert_true(SceneRoute.can_transition(&"level_05", &"main_menu"))
+	assert_true(SceneRoute.can_transition(&"level_05", &"level_06"))
+	assert_true(SceneRoute.can_transition(&"level_06", &"level_07"))
+	assert_true(SceneRoute.can_transition(&"level_07", &"main_menu"))

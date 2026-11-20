@@ -20,6 +20,8 @@ const ROUTES: Dictionary = {
 	&"level_03": "res://scenes/trail/segments/level_03.tscn",
 	&"level_04": "res://scenes/trail/segments/level_04.tscn",
 	&"level_05": "res://scenes/trail/segments/level_05.tscn",
+	&"level_06": "res://scenes/trail/segments/level_06.tscn",
+	&"level_07": "res://scenes/trail/segments/level_07.tscn",
 }
 
 const ADJACENT: Dictionary = {
@@ -38,7 +40,9 @@ const ADJACENT: Dictionary = {
 	&"level_02": [&"level_03", &"main_menu"],
 	&"level_03": [&"level_04", &"main_menu"],
 	&"level_04": [&"level_05", &"main_menu"],
-	&"level_05": [&"main_menu"],
+	&"level_05": [&"level_06", &"main_menu"],
+	&"level_06": [&"level_07", &"main_menu"],
+	&"level_07": [&"main_menu"],
 }
 
 static func has_route(key: StringName) -> bool:
