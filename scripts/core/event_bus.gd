@@ -2,6 +2,7 @@ extends Node
 
 ## Cross-cutting signal hub (autoload name: EventBus). Holds no state; gameplay services own state.
 
+@warning_ignore_start("unused_signal")
 signal damage_dealt(amount: int, target: Node)
 signal enemy_defeated(enemy_id: StringName)
 signal room_entered(room_key: StringName)
@@ -25,3 +26,4 @@ signal dynamite_thrown(target: Vector2)
 signal dynamite_exploded(origin: Vector2, radius: float)
 signal knife_thrown(origin: Vector2)
 signal tequila_drunk(became_drunk: bool)
+@warning_ignore_restore("unused_signal")
