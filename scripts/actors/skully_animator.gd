@@ -13,16 +13,21 @@ const DISPLAY_SCALE: Vector2 = Vector2(0.32, 0.32)  # 82 px tall = crisp open-de
 
 var anim_sprite: AnimatedSprite2D = null
 var current_anim: StringName = &"idle"
+var current_weather: StringName = Weather.WEATHER_CLEAR
+var hat_flutter_angle: float = 0.0
+var hat_flutter_offset: Vector2 = Vector2.ZERO
 
 var _shoot_timer: float = 0.0
 var _reloading: bool = false
 var _drunk_phase: float = 0.0
+var _wind_phase: float = 0.0
 
 func _ready() -> void:
 	_setup_animated_sprite()
 	EventBus.revolver_fired.connect(_on_revolver_fired)
 	EventBus.revolver_reload_started.connect(_on_reload_started)
 	EventBus.revolver_reload_finished.connect(_on_reload_finished)
+	EventBus.weather_changed.connect(_on_weather_changed)
 	EventBus.state_reset.connect(_on_state_reset)
 	set_state(&"idle")
 
@@ -66,15 +71,34 @@ func _build_frames(sheet: Texture2D) -> SpriteFrames:
 			frames.add_frame(anim_name, atlas)
 	return frames
 
+func is_windy_or_storming() -> bool:
+	return current_weather == Weather.WEATHER_RAIN or current_weather == Weather.WEATHER_LIGHTNING
+
 func update_motion(velocity: Vector2, delta: float) -> void:
+	if is_windy_or_storming():
+		_wind_phase += delta
+		var gust_strength: float = 1.45 if current_weather == Weather.WEATHER_LIGHTNING else 1.0
+		hat_flutter_angle = (sin(_wind_phase * 11.5) * 0.18 + cos(_wind_phase * 19.0) * 0.07) * gust_strength
+		hat_flutter_offset = Vector2(
+			sin(_wind_phase * 9.0) * 3.0 * gust_strength,
+			-absf(sin(_wind_phase * 7.5)) * 4.5 * gust_strength
+		)
+		queue_redraw()
+	else:
+		if hat_flutter_angle != 0.0 or hat_flutter_offset != Vector2.ZERO:
+			hat_flutter_angle = 0.0
+			hat_flutter_offset = Vector2.ZERO
+			queue_redraw()
+		_wind_phase = 0.0
 	if anim_sprite != null:
+		var base_rot: float = hat_flutter_angle * 0.25
 		if GameState.is_drunk():
 			_drunk_phase += delta
-			anim_sprite.rotation = sin(_drunk_phase * 4.5) * 0.14
+			anim_sprite.rotation = base_rot + sin(_drunk_phase * 4.5) * 0.14
 			anim_sprite.modulate = Color(1.0, 0.92, 0.72, 1.0)
 		else:
 			_drunk_phase = 0.0
-			anim_sprite.rotation = 0.0
+			anim_sprite.rotation = base_rot
 			anim_sprite.modulate = Color.WHITE
 	if _shoot_timer > 0.0:
 		_shoot_timer = maxf(0.0, _shoot_timer - delta)
@@ -114,7 +138,25 @@ func _on_reload_finished(_loaded: int) -> void:
 	_reloading = false
 	set_state(&"idle")
 
+func _on_weather_changed(kind: StringName) -> void:
+	current_weather = kind
+
 func _on_state_reset() -> void:
 	_reloading = false
 	_shoot_timer = 0.0
+	current_weather = Weather.WEATHER_CLEAR
+	hat_flutter_angle = 0.0
+	hat_flutter_offset = Vector2.ZERO
 	set_state(&"idle")
+	queue_redraw()
+
+func _draw() -> void:
+	if not is_windy_or_storming():
+		return
+	# Animated cowboy hat brim flutter in storm/wind gusts above Skully's skull
+	var hat_pos: Vector2 = Vector2(0.0, -34.0) + hat_flutter_offset
+	draw_set_transform(hat_pos, hat_flutter_angle, Vector2.ONE)
+	draw_line(Vector2(-19.0, 2.0), Vector2(19.0, 0.0), Color(0.20, 0.13, 0.09, 0.92), 4.5)
+	draw_rect(Rect2(-10.0, -10.0, 20.0, 11.0), Color(0.18, 0.11, 0.08, 0.92))
+	draw_line(Vector2(-10.0, -1.0), Vector2(10.0, -1.0), Color(0.84, 0.64, 0.28, 0.95), 2.0)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

@@ -170,3 +170,32 @@ func test_phase9_gaps_resolved() -> void:
 	touch.force_visible = true
 	add_child_autofree(touch)
 	assert_eq(touch.action_buttons.size(), 5)
+
+
+func test_every_scene_has_unique_music_track() -> void:
+	var audio := AudioDirector.new()
+	add_child_autofree(audio)
+	var seen_paths: Dictionary = {}
+	for key: StringName in SceneRoute.all_keys():
+		if key == &"boot":
+			continue
+		var path: String = audio.play_music_for_scene(key)
+		assert_false(path.is_empty(), "scene %s must have a music track" % key)
+		assert_false(seen_paths.has(path), "duplicate music track %s on %s" % [path, key])
+		assert_true(ResourceLoader.exists(path), "missing music file %s" % path)
+		seen_paths[path] = key
+	assert_eq(seen_paths.size(), SceneRoute.all_keys().size() - 1)
+
+
+func test_skully_hat_moves_when_storming_or_windy() -> void:
+	var host := Node2D.new()
+	add_child_autofree(host)
+	var anim := SkullyAnimator.new()
+	host.add_child(anim)
+	anim.update_motion(Vector2.ZERO, 0.1)
+	assert_eq(anim.hat_flutter_angle, 0.0)
+	EventBus.weather_changed.emit(Weather.WEATHER_LIGHTNING)
+	anim.update_motion(Vector2.ZERO, 0.12)
+	assert_true(anim.is_windy_or_storming())
+	assert_ne(anim.hat_flutter_angle, 0.0)
+	assert_ne(anim.hat_flutter_offset, Vector2.ZERO)

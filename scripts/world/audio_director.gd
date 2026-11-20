@@ -28,9 +28,30 @@ const DEFAULT_STREAMS: Dictionary = {
 	&"ui_click": "res://assets/audio/sfx_ui_click.wav",
 }
 
+const SCENE_MUSIC: Dictionary = {
+	&"main_menu": "res://assets/audio/music_menu_cowboy.wav",
+	&"trail_01": "res://assets/audio/music_trail_01.wav",
+	&"trail_02": "res://assets/audio/music_trail_02.wav",
+	&"trail_03": "res://assets/audio/music_trail_03.wav",
+	&"trail_04": "res://assets/audio/music_trail_04.wav",
+	&"trail_05": "res://assets/audio/music_trail_05.wav",
+	&"trail_06": "res://assets/audio/music_trail_06.wav",
+	&"snek_approach": "res://assets/audio/music_snek_approach.wav",
+	&"mine_shaft": "res://assets/audio/music_mine_shaft.wav",
+	&"mission_house": "res://assets/audio/music_mission_house.wav",
+	&"snek_lair": "res://assets/audio/music_snek_lair.wav",
+	&"level_02": "res://assets/audio/music_level_02.wav",
+	&"level_03": "res://assets/audio/music_level_03.wav",
+	&"level_04": "res://assets/audio/music_level_04.wav",
+	&"level_05": "res://assets/audio/music_level_05.wav",
+	&"level_06": "res://assets/audio/music_level_06.wav",
+	&"level_07": "res://assets/audio/music_level_07.wav",
+}
+
 @export var pool_size: int = 8
 
 var current_music_state: StringName = &"trail"
+var current_music_path: String = ""
 var last_sfx_cue: StringName = &""
 var interior_reverb_active: bool = false
 var _weapon_tier: int = WeaponUpgrades.TIER_PISTOL
@@ -38,10 +59,12 @@ var _weapon_tier: int = WeaponUpgrades.TIER_PISTOL
 var _sfx_pool: Array[AudioStreamPlayer] = []
 var _pool_cursor: int = 0
 var _streams: Dictionary = {}
+var _music_player: AudioStreamPlayer = null
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build_pool()
+	_build_music_player()
 	_load_default_streams()
 	EventBus.revolver_fired.connect(_on_revolver_fired)
 	EventBus.revolver_dry_fired.connect(_on_revolver_dry_fired)
@@ -55,6 +78,38 @@ func _ready() -> void:
 	EventBus.dynamite_exploded.connect(_on_dynamite_exploded)
 	EventBus.knife_thrown.connect(_on_knife_thrown)
 	EventBus.tequila_drunk.connect(_on_tequila_drunk)
+	if SceneDirector != null and SceneDirector.has_signal("transition_finished"):
+		SceneDirector.transition_finished.connect(_on_scene_changed)
+
+func _build_music_player() -> void:
+	_music_player = AudioStreamPlayer.new()
+	_music_player.name = "SceneMusicPlayer"
+	_music_player.bus = String(BUS_MUSIC)
+	_music_player.volume_db = -5.0
+	add_child(_music_player)
+
+func play_music_for_scene(scene_key: StringName) -> String:
+	var path: String = String(SCENE_MUSIC.get(scene_key, ""))
+	if scene_key == &"main_menu" or scene_key == &"boot" or path.is_empty():
+		# MainMenu owns its own IntroMusic player so tracks never double-play.
+		if _music_player != null:
+			_music_player.stop()
+		current_music_path = path
+		return path
+	if current_music_path == path and _music_player != null and _music_player.playing:
+		return path
+	current_music_path = path
+	if _music_player != null and ResourceLoader.exists(path):
+		var stream: AudioStream = load(path) as AudioStream
+		if stream != null:
+			if stream is AudioStreamWAV:
+				(stream as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_FORWARD
+			_music_player.stream = stream
+			_music_player.play()
+	return path
+
+func _on_scene_changed(key: StringName) -> void:
+	play_music_for_scene(key)
 
 func _load_default_streams() -> void:
 	for cue: StringName in DEFAULT_STREAMS.keys():

@@ -195,6 +195,100 @@ def _tequila_gulp(seed: int) -> list[float]:
     return out
 
 
+def _scene_music_track(
+    bpm: float,
+    root_hz: float,
+    melody_semitones: tuple[int | None, ...],
+    bass_semitones: tuple[int, ...],
+    bell_every: int,
+    seed: int,
+    dark_drone: bool = False,
+) -> list[float]:
+    """Generate a distinct, loopable 8-beat spaghetti-western Gothic theme."""
+    rng = random.Random(seed)
+    beat_s = 60.0 / bpm
+    total_beats = 8
+    total_samples = int(SAMPLE_RATE * beat_s * total_beats)
+    dry = [0.0] * total_samples
+
+    def semi_to_hz(semi: int) -> float:
+        return root_hz * (2.0 ** (semi / 12.0))
+
+    def add_at(start_beat: float, buf: list[float]) -> None:
+        offset = int(start_beat * beat_s * SAMPLE_RATE)
+        for idx, val in enumerate(buf):
+            pos = (offset + idx) % total_samples
+            dry[pos] += val
+
+    # Bass pulse or eerie interior drone
+    for b in range(total_beats):
+        hz = semi_to_hz(bass_semitones[b % len(bass_semitones)])
+        dur = beat_s * (1.2 if dark_drone else 0.72)
+        count = int(SAMPLE_RATE * dur)
+        decay = 1.6 if dark_drone else 4.8
+        buf = [
+            (
+                math.sin(2.0 * math.pi * hz * (i / SAMPLE_RATE)) * 0.34
+                + math.sin(2.0 * math.pi * hz * 2.0 * (i / SAMPLE_RATE)) * (0.14 if dark_drone else 0.08)
+            )
+            * math.exp(-(i / SAMPLE_RATE) * decay)
+            for i in range(count)
+        ]
+        add_at(float(b), buf)
+        if not dark_drone:
+            # Dusty trail clip-clop percussion
+            perc_n = int(SAMPLE_RATE * 0.045)
+            perc = [
+                rng.uniform(-1.0, 1.0) * math.exp(-(i / SAMPLE_RATE) * 75.0) * 0.14
+                for i in range(perc_n)
+            ]
+            add_at(b + 0.5, perc)
+
+    # Distinct Western twang / whistle melody (half-beat steps)
+    for step, semi in enumerate(melody_semitones):
+        if semi is None:
+            continue
+        hz = semi_to_hz(semi)
+        dur = beat_s * 0.85
+        count = int(SAMPLE_RATE * dur)
+        buf = [
+            (
+                math.sin(2.0 * math.pi * hz * (i / SAMPLE_RATE)) * 0.24
+                + math.sin(2.0 * math.pi * hz * 2.0 * (i / SAMPLE_RATE)) * 0.10
+                + math.sin(2.0 * math.pi * hz * 3.0 * (i / SAMPLE_RATE)) * 0.04
+            )
+            * min(1.0, (i / SAMPLE_RATE) / 0.012)
+            * math.exp(-(i / SAMPLE_RATE) * 5.2)
+            for i in range(count)
+        ]
+        add_at(step * 0.5, buf)
+
+    # Optional Gothic mission bell accent
+    if bell_every > 0:
+        for b in range(0, total_beats, bell_every):
+            bell_hz = root_hz * 2.0
+            count = int(SAMPLE_RATE * 1.4)
+            bell = [
+                (
+                    math.sin(2.0 * math.pi * bell_hz * (i / SAMPLE_RATE)) * 0.12
+                    + math.sin(2.0 * math.pi * bell_hz * 2.0 * (i / SAMPLE_RATE)) * 0.06
+                )
+                * math.exp(-(i / SAMPLE_RATE) * 2.2)
+                for i in range(count)
+            ]
+            add_at(float(b), bell)
+
+    # Wrap-around desert canyon reverb
+    wet = list(dry)
+    for delay_s, gain in ((0.16, 0.30), (0.31, 0.18)):
+        shift = int(delay_s * SAMPLE_RATE)
+        for i in range(total_samples):
+            wet[i] += dry[(i - shift) % total_samples] * gain
+
+    peak = max(1.0, max(abs(x) for x in wet))
+    return [x / peak * 0.80 for x in wet]
+
+
 def generate_all(audio_dir: Path) -> list[Path]:
     specs: dict[str, list[float]] = {
         "sfx_gunshot_pistol.wav": _gunshot(0.22, 16.0, 165.0, 101),
@@ -211,6 +305,22 @@ def generate_all(audio_dir: Path) -> list[Path]:
         "sfx_hit_impact.wav": _gunshot(0.12, 26.0, 110.0, 707),
         "sfx_ui_click.wav": _metallic_click(0.05, 1480.0, 2220.0, 808),
         "music_menu_cowboy.wav": _cowboy_intro_music(),
+        "music_trail_01.wav": _scene_music_track(108.0, 146.83, (0, None, 3, 5, 7, None, 5, 3, 0, None, 7, 10, 12, None, 7, 5), (0, 0, -5, -5), 4, 2001),
+        "music_trail_02.wav": _scene_music_track(100.0, 164.81, (0, 2, 3, None, 7, None, 5, 3, 2, None, 0, 3, 7, 5, 3, None), (0, -2, -5, -2), 8, 2002),
+        "music_trail_03.wav": _scene_music_track(114.0, 110.00, (12, None, 10, 7, 5, None, 7, 10, 12, None, 15, 14, 12, None, 7, None), (0, 0, 3, 5), 4, 2003),
+        "music_trail_04.wav": _scene_music_track(96.0, 130.81, (0, None, 1, 3, 7, None, 6, 3, 1, None, 0, None, 7, 8, 7, 3), (0, 1, 0, -2), 4, 2004),
+        "music_trail_05.wav": _scene_music_track(104.0, 196.00, (0, 3, 7, None, 10, 7, 5, 3, 0, None, 5, 7, 8, 7, 3, 0), (0, -5, -4, -5), 2, 2005),
+        "music_trail_06.wav": _scene_music_track(118.0, 185.00, (0, 0, 3, 6, 7, None, 6, 3, 0, 3, 7, 10, 9, 7, 3, None), (0, 0, 6, 5), 4, 2006),
+        "music_snek_approach.wav": _scene_music_track(124.0, 116.54, (0, 1, None, 0, 6, 5, None, 1, 0, 1, 7, 6, 5, 1, 0, None), (0, 1, 0, 6), 4, 2007),
+        "music_mine_shaft.wav": _scene_music_track(76.0, 138.59, (0, None, None, 3, 6, None, None, 1, 0, None, 7, None, 6, None, 3, None), (0, 0, -1, 0), 4, 2008, dark_drone=True),
+        "music_mission_house.wav": _scene_music_track(72.0, 174.61, (0, None, 3, None, 7, 8, None, 7, 3, None, 2, None, 0, None, -1, None), (0, -4, -5, -1), 2, 2009, dark_drone=True),
+        "music_snek_lair.wav": _scene_music_track(128.0, 155.56, (0, 1, 6, 7, None, 6, 1, 0, 0, 3, 6, 10, 7, 6, 1, None), (0, 1, 6, 1), 2, 2010, dark_drone=True),
+        "music_level_02.wav": _scene_music_track(116.0, 164.81, (0, 3, 7, 10, 12, None, 10, 7, 3, 5, 7, None, 10, 7, 3, 0), (0, 0, 5, 7), 4, 2011),
+        "music_level_03.wav": _scene_music_track(122.0, 110.00, (0, 0, 7, 7, 10, 12, 10, 7, 5, 5, 7, 10, 7, 5, 3, 0), (0, 7, 5, 3), 4, 2012),
+        "music_level_04.wav": _scene_music_track(120.0, 130.81, (0, 1, 4, 5, 7, 8, 7, 5, 4, 1, 0, 4, 7, 5, 4, 1), (0, 1, 4, 1), 4, 2013),
+        "music_level_05.wav": _scene_music_track(106.0, 196.00, (12, None, 11, 7, 8, None, 7, 3, 5, None, 7, 8, 7, 3, 2, 0), (0, -4, -2, -5), 2, 2014),
+        "music_level_06.wav": _scene_music_track(126.0, 146.83, (0, 1, 0, 7, 8, 7, 5, 1, 0, 1, 5, 7, 10, 8, 7, 1), (0, 1, 5, 1), 4, 2015),
+        "music_level_07.wav": _scene_music_track(134.0, 123.47, (0, 3, 7, 12, 11, 12, 14, 12, 7, 8, 7, 3, 5, 7, 11, 12), (0, 7, 8, 7), 2, 2016),
     }
     written: list[Path] = []
     for filename, samples in specs.items():
