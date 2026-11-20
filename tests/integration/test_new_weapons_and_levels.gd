@@ -5,6 +5,7 @@ extends GutTest
 
 const RevolverComponentScript = preload("res://scripts/components/revolver_component.gd")
 const PickupScript = preload("res://scripts/actors/pickup.gd")
+const DailyHighScoreStoreScript = preload("res://scripts/world/daily_high_score_store.gd")
 const Level06Scene: PackedScene = preload("res://scenes/trail/segments/level_06.tscn")
 const Level07Scene: PackedScene = preload("res://scenes/trail/segments/level_07.tscn")
 
@@ -205,15 +206,15 @@ func test_daily_high_score_store_persists_and_rolls_over() -> void:
 	var tmp_path: String = "user://test_daily_scores_tmp.json"
 	if FileAccess.file_exists(tmp_path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp_path))
-	var store := DailyHighScoreStore.new(tmp_path)
+	var store: RefCounted = DailyHighScoreStoreScript.new(tmp_path)
 	var day1: String = "2026-11-19"
 	var day2: String = "2026-11-20"
-	assert_eq(store.best_today(day1), 0)
-	store.submit(125, 2, day1)
-	store.submit(260, 4, day1)
-	assert_eq(store.best_today(day1), 260)
-	assert_true(store.banner_text(day1).contains("$260"))
-	assert_eq(store.best_today(day2), 0)
+	assert_eq(int(store.call("best_today", day1)), 0)
+	store.call("submit", 125, 2, day1)
+	store.call("submit", 260, 4, day1)
+	assert_eq(int(store.call("best_today", day1)), 260)
+	assert_true(String(store.call("banner_text", day1)).contains("$260"))
+	assert_eq(int(store.call("best_today", day2)), 0)
 	if FileAccess.file_exists(tmp_path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp_path))
 
