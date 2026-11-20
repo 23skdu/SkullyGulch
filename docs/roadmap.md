@@ -2,7 +2,8 @@
 
 **Target Engine:** Godot 4.7.2 stable  
 **Reference Specification:** [`docs/design.md`](design.md)  
-**Audit Date:** 2026-11-18  
+**Latest Release:** `v0.2.2` (2026-11-19)  
+**Status:** Phases 0–6 complete; **115/115 GUT tests** (6,533 asserts, 0 orphans), **100% core coverage** (17/17 core modules + all Python scripts), **67/67 scripts referenced**, **20/20 sprites validated**, and green GitHub Pages CI.
 
 ---
 
@@ -229,8 +230,22 @@ Each phase ends with a green `make check` (0 orphans, 100% core unit coverage, a
 - [x] **Diagonal Isometric Base Shadows**: implemented `BaseShadow` (`scripts/world/base_shadow.gd`) mounted on `scenes/actors/skully.tscn`.
 - [x] **Web Export Smoke Verification**: added `scripts/check_web_export.py` (`make smoke-web`, unit-tested in `tests/python/test_check_web_export.py`) wired into `.github/workflows/publish-web.yml` to verify `gl_compatibility` SDR config and `coi-serviceworker.js` injection.
 - [x] **Animation Rig & Static Props**: added `SpriteAnimator` (`scripts/actors/sprite_animator.gd`) and Scene Paint Mode prop prefabs (`scenes/props/cactus_prop.tscn`, `scenes/props/rubble_prop.tscn`) with `BaseShadow`.
-- [x] **Release Packaging**: verified `make build-all` across all 4 targets (`Web`, `Linux`, `Windows Desktop`, `macOS`), published GitHub Release `v0.1.0`, and enabled `markdownlint-cli` in `.github/workflows/publish-web.yml`.
-- [ ] **Optional Hand-Painted Art Pass**: replace `"status": "generated"` stand-ins in `assets/sprites/manifest.json` with hand-painted Aseprite multi-frame sprite sheets when final art is commissioned.
+- [x] **Release Packaging**: verified `make build-all` across all 4 targets (`Web`, `Linux`, `Windows Desktop`, `macOS`), published GitHub Releases `v0.1.0`, `v0.2.0`, `v0.2.1`, and `v0.2.2`, and enabled `markdownlint-cli` in `.github/workflows/publish-web.yml`.
+
+### Phase 7 — Post-v0.1.0 Polish & Content Expansion (Shipped in v0.2.0 – v0.2.2)
+
+**Goal:** Deliver a full 5-level open-desert campaign, multi-pose character/enemy/sidekick animations, tactile bullet flight, cowboy menu audio, and web polish.
+
+- [x] **5-Level Campaign & 20-Asset Sprite Manifest (`v0.2.0`)**: added Levels 3–5 (`level_03.tscn` Iron Mesa → **Ironjaw**, `level_04.tscn` Brimstone Canyon → **El Vesper**, `level_05.tscn` Cathedral of Dust → **The Pale Marshal**) with themed monsters (`dust_devil`, `gilded_vulture`, `brimstone_scorpion`, `cinder_coyote`, `clockwork_bandit`, `ash_revenant`).
+- [x] **Open Desert, True Horizon & Winding Asphalt Road (`v0.2.0` / `v0.2.1`)**: reduced world sprite scales, raised crisp desert horizon (`horizon_ratio = 0.34`) with distant mesas, aligned `Camera2D`, upgraded `Road` to winding weathered asphalt, and added sparse `DesertScenery` (saguaro cacti, bison skulls, stagecoach wreckages).
+- [x] **Visible Flying Bullets (`v0.2.0`)**: implemented `Bullet2D` (`scripts/actors/bullet_2d.gd`) spawned on every shot with glowing brass slug, trail, and impact burst.
+- [x] **Multi-Pose Character Animations (`v0.2.0` / `v0.2.2`)**:
+  - Skully Gulch 4×4 sheet (`skully_gulch_sheet.png` + `SkullyAnimator`: `idle`, `walk`, `shoot`, `reload`).
+  - Sneklet & Snek 4×3 diamondback sheets (`sneklet_sheet.png`, `snek_sheet.png` + `SnakeAnimator`: `slither` / `coil` / `burrow` / `strike`).
+  - Macaroni 4×4 sheet (`macaroni_sheet.png` + `MacaroniAnimator`: `idle`, `trot`, `meow`, `pounce_eat`) plus mouse-eating mechanic (`macaroni.gd` pounces on nearby `enemy.sand_rat`).
+- [x] **Main Menu Redesign, Cowboy Intro Music & `favicon.ico` (`v0.2.1` / `v0.2.2`)**:
+  - Centered smaller Gothic serif menu buttons, unified **Aboot Skully Gulch 🥾💀**, live bottom version tag, bottom-right **Unlicense** logo & repo link, looping spaghetti-western `music_menu_cowboy.wav` on the `CanyonReverb` `Music` bus, and custom multi-size `assets/web/favicon.ico` + `app_icon.png`.
+- [ ] **Optional Future Hand-Painted Art Pass**: replace `"status": "generated"` stand-ins in `assets/sprites/manifest.json` with commissioned hand-painted Aseprite sheets when desired.
 
 **Exit Criteria:** All 4 export presets build cleanly; CI enforces lint, deadcode, assets, 100% core coverage, Python tests, and orphan-free GUT suites; `docs/design.md` and shipped build are in 1:1 parity.
 

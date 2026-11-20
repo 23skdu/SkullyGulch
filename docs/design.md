@@ -4,13 +4,13 @@
 **Genre:** Isometric-styled side-crawl / light dungeon-crawler with first-person shooter vignettes  
 **Setting:** Wild West frontier decayed into a Gothic-Victorian wasteland  
 **Protagonist:** Skully Gulch, a skeleton sheriff delivering justice on both sides of the law  
-**Sidekick:** **Macaroni**, a black tabby cat who wanders the trail and meows  
-**Signature mechanic:** Skully's **six-shooter**: six chambers, dry-fire lockout, and timed reloads from reserve rounds  
+**Sidekick:** **Macaroni**, a black tabby cat who trots the trail, meows, and pounces to eat nearby desert mice (`enemy.sand_rat`)  
+**Signature mechanic:** Skully's **six-shooter**: six chambers, dry-fire lockout, visible flying brass bullets (`Bullet2D`), and timed reloads from reserve rounds  
 **Weapon tiers:** Peacemaker pistol → repeater rifle → Gatling, locked until Level 2 is reached  
-**Level 1 wanderers:** Small desert rodents and hatchling **Sneklets**, plus harmless rolling tumbleweeds  
-**Day cycle:** Sunrise and sunset are driven by the player's local clock and advanced by trail progress; a drawn sun/moon crosses a hard horizon line  
+**Level 1 wanderers:** Small desert rodents and multi-pose diamondback **Sneklets**, plus harmless rolling tumbleweeds  
+**Day cycle:** Sunrise and sunset are driven by the player's local clock and advanced by trail progress; a drawn sun/moon crosses a crisp desert horizon (`horizon_ratio = 0.34`) with distant mesa silhouettes  
 **Weather:** Rain, lightning, and desert heat are seeded from the current day phase  
-**Main menu:** Sunset desert title screen with Game Keys, Story, Aboot/GitHub, and Exit  
+**Main menu:** Sunset desert title screen with centered Gothic serif buttons (**Play**, **Game Keys**, **Aboot Skully Gulch 🥾💀**, **Exit**), bottom version tag, bottom-right **Unlicense** logo/link, cowboy intro music with canyon reverb, and custom Skully `favicon.ico`  
 **Level 1 finale:** Five cleared screens open the gate to **Snek**, a giant desert serpent  
 **Level 2 finale:** Three cleared screens open the gate to **Hooch**, a giant ghost rat  
 **Level 3 finale:** Three cleared screens across Iron Mesa open the gate to **Ironjaw**, a cursed clockwork locomotive steed  
@@ -291,9 +291,10 @@ stateDiagram-v2
 ### 5.1 The crawl lens (2D)
 
 - Each playable level (`trail_01.tscn`, `level_02.tscn`..`level_05.tscn`) is an open desert stretch built from five (Level 1) or three (Levels 2–5) viewport-wide screens (1280 px each) with three depth lanes separated by 96 px on Y. All world sprites are authored at **half-scale** so the right-to-left desert vista feels wide and uncluttered.
-- `Road` draws a **winding hard-packed stagecoach road** (`road_y_at(x)`) meandering gently through the scene with dusty shoulders, wagon ruts, and curved center dashes.
-- `DesertScenery` scatters sparse, uncluttered Western landmarks well outside the road margins: **saguaro cacti**, sun-bleached **bison skulls**, and rare **wreckages of old stagecoaches**, complemented by rolling **tumbleweeds**.
+- `Road` draws a **winding weathered desert asphalt highway** (`road_y_at(x)`) meandering gently across the open flats with gravel shoulders, tire-wear tracks, white edge lines, and yellow dashed centerlines.
+- `DesertScenery` scatters sparse, uncluttered Western landmarks well outside the road margins and below the horizon: **saguaro cacti**, sun-bleached **bison skulls**, and rare **wreckages of old stagecoaches**, complemented by rolling **tumbleweeds**.
 - `Player2D` is a `CharacterBody2D` driven by `SkullyAnimator` (`assets/sprites/characters/skully_gulch_sheet.png`, 4×4 sprite sheet), showing distinct **idle** (standing still), **walk** (striding), **shoot** (quick-draw + muzzle flash + recoil), and **reload** (open cylinder + brass cartridges) animations.
+- `SnakeAnimator` drives multi-pose diamondback rattlesnake animations (`sneklet_sheet.png`: `slither` / `coil` / `strike`; `snek_sheet.png`: `coil` / `burrow` / `strike`), and `MacaroniAnimator` drives Macaroni's 4-state `macaroni_sheet.png` (`idle` / `trot` / `meow` / `pounce_eat`). When Macaroni gets close to a desert mouse (`enemy.sand_rat`) in an adjacent lane, Macaroni pounces and eats it.
 - `Camera2D` follows X with smoothing; Y is clamped to the current lane band so the view never bobs vertically during lane changes.
 - Isometric readability comes from art direction, not from a rotated camera: sprites are painted in three-quarter view, props use diagonal base shadows (`BaseShadow`), and `y_sort_enabled` on the shared `DepthSorted` parent handles occlusion. Every actor also refreshes `z_index = DepthSort.z_index_for_y(global_position.y)` each physics tick, so YSort, manual z-order, and hit tests all agree. Only actors in the same or adjacent lanes can interact (`DepthSort.can_interact_lanes()`), which keeps a sprite that *looks* behind another from hitting through it.
 - Each level features its own themed wandering monsters and boss: Level 1 (Sand Rats + Sneklets → **Snek**), Level 2 (Grave Hounds + Cactus Golems → **Hooch**), Level 3 (Dust Devils + Gilded Vultures → **Ironjaw**), Level 4 (Brimstone Scorpions + Cinder Coyotes → **El Vesper**), and Level 5 (Clockwork Bandits + Ash Revenants → **The Pale Marshal**).
@@ -488,7 +489,7 @@ Three buses (`Music`, `SFX`, `Ambience`) with reverb send for interiors. `AudioD
 
 ### 7.4 UI and accessibility
 
-- `scenes/ui/main_menu.tscn` is the boot destination: a full-bleed, center-cropped sunset desert plate (`ui.main_menu_background`) with saguaro cacti, small rolling tumbleweeds, and a cow skull half-buried in the sand. Buttons offer **Play**, **Game Keys** (all input actions, including R to reload), **Story**, **Aboot** (a cowboy-boot icon; 23skdu + `https://github.com/23skdu/SkullyGulch`), and **Exit**. A reusable InfoPanel shows copy with a Back button; `open_links = false` keeps automated tests from spawning a browser.
+- `scenes/ui/main_menu.tscn` is the boot destination: a full-bleed, center-cropped sunset desert plate (`ui.main_menu_background`) with saguaro cacti, small rolling tumbleweeds, and a cow skull half-buried in the sand. Centered Gothic serif buttons offer **Play**, **Game Keys** (all input actions, including R to reload), **Aboot Skully Gulch 🥾💀** (combined Story + 23skdu credits + `https://github.com/23skdu/SkullyGulch`), and **Exit**. A clear version readout (`VersionLabel`) sits at the bottom, and the **Unlicense** logo + link (`https://github.com/23skdu/SkullyGulch/blob/main/LICENSE`) sits on the bottom right. `IntroMusic` plays the looping spaghetti-western `music_menu_cowboy.wav` through the `Music` bus (`CanyonReverb`). A reusable `InfoPanel` (styled with Godot 4.7 `AtlasTexture` nine-patch tiling) shows copy with a Back button; `open_links = false` keeps automated tests from spawning a browser. Web exports embed `assets/web/favicon.ico` and `assets/sprites/ui/app_icon.png`.
 - The play HUD is a persistent `CanvasLayer` in `boot.tscn` with four live labels (ammo, weapon, level/screen, phase/weather/boss status) and a pause panel with Resume, Exit to Menu, and Quit. Esc toggles pause; exiting resets `GameState` and routes to `main_menu`.
 - Menus expose screen-reader landmarks (title, settings, credits) and respect `Control.focus_mode`.
 - Touch builds show a `VirtualJoystick` plus fire/draw buttons; device IDs from `InputEvent` prevent touch and gamepad events from double-triggering actions.
