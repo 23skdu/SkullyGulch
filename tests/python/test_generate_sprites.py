@@ -94,7 +94,7 @@ class SpriteGeneratorTests(unittest.TestCase):
 
     def test_generate_from_manifest_writes_all_files(self) -> None:
         written = generator.generate_from_manifest(self.root, self.manifest)
-        self.assertEqual(len(written), 13)
+        self.assertEqual(len(written), 20)
         for entry in self.manifest["assets"]:
             path = self.root / entry["path"]
             self.assertTrue(path.is_file())
@@ -104,7 +104,7 @@ class SpriteGeneratorTests(unittest.TestCase):
         generator.generate_from_manifest(self.root, self.manifest)
         self.assertEqual(generator.generate_from_manifest(self.root, self.manifest), [])
         forced = generator.generate_from_manifest(self.root, self.manifest, force=True)
-        self.assertEqual(len(forced), 13)
+        self.assertEqual(len(forced), 20)
 
     def test_only_filters_asset_ids(self) -> None:
         written = generator.generate_from_manifest(
