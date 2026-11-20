@@ -9,6 +9,7 @@ signal link_opened(url: String)
 
 const GITHUB_URL: String = "https://github.com/23skdu/SkullyGulch"
 const UNLICENSE_URL: String = "https://github.com/23skdu/SkullyGulch/blob/main/LICENSE"
+const DailyHighScoreStoreScript = preload("res://scripts/world/daily_high_score_store.gd")
 
 const CONTROLS_TEXT: String = (
 	"[b]MOVE[/b]   A / D or Left / Right — ride the trail\n"
@@ -78,8 +79,8 @@ func _ready() -> void:
 	if daily_label == null:
 		daily_label = get_node_or_null("DailyBestLabel") as Label
 	if daily_label != null:
-		var store := DailyHighScoreStore.new()
-		daily_label.text = store.banner_text()
+		var store: RefCounted = DailyHighScoreStoreScript.new()
+		daily_label.text = String(store.call("banner_text"))
 		daily_label.accessibility_name = "Daily high score"
 	var unlicense_btn: Button = get_node_or_null("%UnlicenseLink") as Button
 	if unlicense_btn == null:
@@ -136,14 +137,14 @@ func hide_info() -> void:
 	if info_panel != null:
 		info_panel.visible = false
 
-func _get_button(name: String) -> Button:
-	var path: String = "Menu/%s" % name
-	if name == "Back":
+func _get_button(button_name: String) -> Button:
+	var path: String = "Menu/%s" % button_name
+	if button_name == "Back":
 		path = "InfoPanel/Margin/Stack/Back"
 	return get_node_or_null(path) as Button
 
-func _bind_button(name: String, callback: Callable) -> void:
-	var button: Button = _get_button(name)
+func _bind_button(button_name: String, callback: Callable) -> void:
+	var button: Button = _get_button(button_name)
 	if button != null:
 		button.pressed.connect(callback)
 

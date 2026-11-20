@@ -4,6 +4,8 @@ extends CanvasLayer
 ## status, and a pause menu with a real exit back to the main menu.
 
 const PAUSE_ACTION: StringName = &"pause"
+const DailyHighScoreRulesScript = preload("res://scripts/core/daily_high_score_rules.gd")
+const DailyHighScoreStoreScript = preload("res://scripts/world/daily_high_score_store.gd")
 
 var _ammo_label: Label = null
 var _weapon_label: Label = null
@@ -21,7 +23,7 @@ var _total_screens: int = TrailProgress.SCREENS_TO_BOSS
 var _phase: StringName = DayCycle.PHASE_DAY
 var _weather: StringName = Weather.WEATHER_CLEAR
 var _boss_state: String = "SNEK AWAITS"
-var _daily_scores: DailyHighScoreStore = DailyHighScoreStore.new()
+var _daily_scores: RefCounted = DailyHighScoreStoreScript.new()
 var _daily_best: int = 0
 
 func _ready() -> void:
@@ -163,8 +165,8 @@ func _on_health_changed(_current: int, _maximum: int) -> void:
 
 func _on_bounty_changed(total: int) -> void:
 	if total > _daily_best:
-		var board: Dictionary = _daily_scores.submit(total, GameState.level)
-		_daily_best = DailyHighScoreRules.best_for_day(board, _daily_scores.today_key())
+		var board: Dictionary = _daily_scores.call("submit", total, GameState.level)
+		_daily_best = DailyHighScoreRulesScript.best_for_day(board, String(_daily_scores.call("today_key")))
 	_refresh()
 	pulse_control(_bounty_label, 1.15)
 
@@ -235,7 +237,7 @@ func _on_state_reset() -> void:
 	_phase = DayCycle.PHASE_DAY
 	_weather = Weather.WEATHER_CLEAR
 	_boss_state = "SNEK AWAITS"
-	_daily_best = _daily_scores.best_today()
+	_daily_best = int(_daily_scores.call("best_today"))
 	_refresh()
 
 func _on_scene_changed(key: StringName) -> void:
@@ -249,12 +251,12 @@ func _find_node(unique_path: String, fallback_path: String) -> Node:
 		return found
 	return get_node_or_null(fallback_path)
 
-func _bind_button(name: String, callback: Callable) -> void:
+func _bind_button(button_name: String, callback: Callable) -> void:
 	# The authored scene nests the buttons in a VBoxContainer; tests may attach
 	# them directly. Search the whole pause panel so both shapes stay wired.
 	var pause_panel: Node = get_node_or_null("PausePanel")
 	if pause_panel == null:
 		return
-	var button: Button = pause_panel.find_child(name, true, false) as Button
+	var button: Button = pause_panel.find_child(button_name, true, false) as Button
 	if button != null:
 		button.pressed.connect(callback)
