@@ -42,6 +42,13 @@ func _ready() -> void:
 			_snake_anim.name = "SnakeAnimator"
 			_snake_anim.is_boss = false
 			add_child(_snake_anim)
+	if get_node_or_null("BaseShadow") == null:
+		var shadow := BaseShadow.new()
+		shadow.name = "BaseShadow"
+		shadow.position = Vector2(0.0, 24.0)
+		shadow.radius_x = 28.0
+		shadow.radius_y = 10.0
+		add_child(shadow)
 	_health_comp = get_node_or_null("HealthComponent") as HealthComponent
 	if _health_comp != null:
 		_health_comp.configure(max_health, armor, resist_percent)

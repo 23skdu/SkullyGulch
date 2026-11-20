@@ -42,3 +42,13 @@ func test_on_screen_bounds() -> void:
 	assert_false(MacaroniRules.is_on_screen(Vector2(-200.0, 96.0), 0.0, 1280.0))
 	assert_false(MacaroniRules.is_on_screen(Vector2(1500.0, 96.0), 0.0, 1280.0))
 	assert_true(MacaroniRules.is_on_screen(Vector2(-200.0, 96.0), 0.0, 1280.0, 400.0))
+
+func test_pick_noise_index_covers_multiple_noises() -> void:
+	assert_eq(MacaroniRules.pick_noise_index(12, 1), 0)
+	var seen: Dictionary = {}
+	for s in range(1, 40):
+		var idx: int = MacaroniRules.pick_noise_index(s, 5)
+		assert_gte(idx, 0)
+		assert_lt(idx, 5)
+		seen[idx] = true
+	assert_gte(seen.size(), 4)

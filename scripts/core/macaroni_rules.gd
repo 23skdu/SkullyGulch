@@ -54,3 +54,10 @@ static func is_on_screen(
 	margin: float = SCREEN_MARGIN
 ) -> bool:
 	return position.x >= view_left - margin and position.x <= view_left + view_width + margin
+
+static func pick_noise_index(seed_value: int, count: int) -> int:
+	if count <= 1:
+		return 0
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	return rng.randi_range(0, count - 1)

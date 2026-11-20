@@ -45,3 +45,16 @@ func test_should_appear_is_deterministic_and_mixed_across_seeds() -> void:
 			saw_false = true
 	assert_true(saw_true and saw_false)
 	assert_eq(ZagreusRules.retaliation_damage(), ZagreusRules.TURD_THROW_DAMAGE)
+
+
+func test_should_playfight_checks_range_cooldown_and_chance() -> void:
+	assert_false(ZagreusRules.should_playfight(200.0, 0.0, 1))
+	assert_false(ZagreusRules.should_playfight(40.0, 3.0, 1))
+	var saw_true: bool = false
+	var saw_false: bool = false
+	for s in range(1, 30):
+		if ZagreusRules.should_playfight(45.0, 0.0, s):
+			saw_true = true
+		else:
+			saw_false = true
+	assert_true(saw_true and saw_false)

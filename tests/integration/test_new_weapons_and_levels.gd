@@ -216,3 +216,32 @@ func test_daily_high_score_store_persists_and_rolls_over() -> void:
 	assert_eq(store.best_today(day2), 0)
 	if FileAccess.file_exists(tmp_path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp_path))
+
+
+func test_macaroni_zagreus_playfight_noises_and_character_cast_shadows() -> void:
+	var lvl6: Node = Level06Scene.instantiate()
+	add_child_autofree(lvl6)
+	var skully: Node = lvl6.get_node("DepthSorted/Skully")
+	var mac: Node = lvl6.get_node("DepthSorted/Macaroni")
+	var enemy: Node = lvl6.get_node("DepthSorted/ObsidianRattlerA")
+	var boss: Node = lvl6.get_node("DepthSorted/BigRed")
+
+	# All characters cast 3D-grounded shadows
+	for actor: Node in [skully, mac, enemy, boss]:
+		assert_not_null(actor.get_node_or_null("BaseShadow"), "missing BaseShadow on %s" % actor.name)
+	var shadow: BaseShadow = skully.get_node("BaseShadow") as BaseShadow
+	EventBus.day_phase_changed.emit(&"dusk", 18.5)
+	assert_gt(shadow.sun_stretch, 1.0)
+
+	# Macaroni has 5 distinct noise paths loaded
+	assert_eq(mac._noise_streams.size(), 5)
+
+	# Zagreus & Macaroni playfight when close without harming Skully
+	var zag := ZagreusCat.new()
+	zag.position = (mac as Node2D).position + Vector2(30.0, 0.0)
+	lvl6.get_node("DepthSorted").add_child(zag)
+	var hp_before: int = GameState.health
+	assert_true(zag.begin_playfight(mac as Node2D))
+	assert_true(zag.is_playfighting)
+	assert_true(mac.is_playfighting)
+	assert_eq(GameState.health, hp_before)

@@ -6,6 +6,7 @@ extends Node2D
 ## If Zagreus gets shot, he gets mad and hurls a flaming turd at Skully for damage!
 
 signal angered(damage: int)
+signal playfight_started(partner: Node2D)
 
 const PICKUP_SCRIPT := preload("res://scripts/actors/pickup.gd")
 const MAX_ACTIVE_TURDS: int = 4
@@ -14,7 +15,12 @@ const THROW_FLIGHT_SEC: float = 0.55
 @export var drop_interval: float = ZagreusRules.DROP_INTERVAL_SEC
 
 var is_mad: bool = false
+var is_playfighting: bool = false
 var _mad_timer: float = 0.0
+var _playfight_timer: float = 0.0
+var _playfight_cooldown: float = 0.0
+var _playfight_check_seed: int = 901
+var _playfight_partner: Node2D = null
 var _elapsed: float = 0.0
 var _drop_timer: float = 0.0
 var _facing: float = 1.0
@@ -34,15 +40,50 @@ func _physics_process(delta: float) -> void:
 		_mad_timer = maxf(0.0, _mad_timer - delta)
 		if _mad_timer <= 0.0:
 			is_mad = false
+	if _playfight_cooldown > 0.0:
+		_playfight_cooldown = maxf(0.0, _playfight_cooldown - delta)
+	if is_playfighting:
+		_playfight_timer -= delta
+		if _playfight_timer <= 0.0 or not is_instance_valid(_playfight_partner):
+			is_playfighting = false
+			_playfight_partner = null
+	else:
+		_maybe_start_playfight()
 	_prune_turds()
 	_advance_thrown_turds(delta)
 	_follow_player(delta)
 	z_index = DepthSort.z_index_for_y(global_position.y)
-	if not is_mad and ZagreusRules.should_drop_turd(_drop_timer, drop_interval):
+	if not is_mad and not is_playfighting and ZagreusRules.should_drop_turd(_drop_timer, drop_interval):
 		_drop_timer = 0.0
 		if _spawned_turds.size() < MAX_ACTIVE_TURDS:
 			drop_flaming_turd()
 	queue_redraw()
+
+
+func _maybe_start_playfight() -> bool:
+	if is_mad or is_playfighting or get_parent() == null:
+		return false
+	var mac: Node2D = get_parent().get_node_or_null("Macaroni") as Node2D
+	if mac == null:
+		return false
+	var dist: float = global_position.distance_to(mac.global_position)
+	_playfight_check_seed += 1
+	if not ZagreusRules.should_playfight(dist, _playfight_cooldown, _playfight_check_seed):
+		return false
+	return begin_playfight(mac)
+
+
+func begin_playfight(mac: Node2D) -> bool:
+	if mac == null or is_mad:
+		return false
+	is_playfighting = true
+	_playfight_partner = mac
+	_playfight_timer = ZagreusRules.PLAYFIGHT_DURATION_SEC
+	_playfight_cooldown = ZagreusRules.PLAYFIGHT_COOLDOWN_SEC
+	if mac.has_method("start_playfight"):
+		mac.call("start_playfight", self)
+	playfight_started.emit(mac)
+	return true
 
 
 func take_hit(_amount: int = 1) -> bool:
@@ -88,6 +129,15 @@ func _advance_thrown_turds(delta: float) -> void:
 
 
 func _follow_player(delta: float) -> void:
+	if is_playfighting and is_instance_valid(_playfight_partner):
+		var angle: float = -_elapsed * 10.0
+		var orbit: Vector2 = Vector2(cos(angle) * 24.0, sin(angle) * 12.0)
+		var target_pf: Vector2 = _playfight_partner.global_position + orbit
+		var diff_pf: Vector2 = target_pf - global_position
+		if diff_pf.length() > 4.0:
+			_facing = 1.0 if diff_pf.x >= 0.0 else -1.0
+			global_position += diff_pf.normalized() * minf(diff_pf.length(), ZagreusRules.FOLLOW_SPEED * 1.5 * delta)
+		return
 	var skully: Node2D = _find_skully()
 	if skully == null:
 		return
@@ -140,8 +190,13 @@ func _draw() -> void:
 	var bob: float = absf(sin(_elapsed * (15.0 if is_mad else 9.0))) * (5.0 if is_mad else 3.0)
 	var f: float = _facing
 
-	# Ground shadow
-	draw_circle(Vector2(0.0, 12.0), 13.0, Color(0.08, 0.04, 0.02, 0.45))
+	# Grounded 3D cast shadow + playfight dust puffs
+	draw_circle(Vector2(6.0, 14.0), 17.0, Color(0.06, 0.03, 0.02, 0.28))
+	draw_circle(Vector2(0.0, 12.0), 12.0, Color(0.05, 0.02, 0.02, 0.56))
+	if is_playfighting:
+		var puff_a: float = sin(_elapsed * 16.0) * 14.0
+		draw_circle(Vector2(puff_a, 2.0), 9.0, Color(0.92, 0.78, 0.58, 0.55))
+		draw_circle(Vector2(-puff_a, -6.0), 6.5, Color(1.0, 0.74, 0.22, 0.65))
 
 	# Outer fire aura (flares bright crimson-orange when mad!)
 	var aura_outer: Color = Color(1.0, 0.16, 0.04, 0.52) if is_mad else Color(1.0, 0.36, 0.06, 0.38)

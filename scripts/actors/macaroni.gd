@@ -5,6 +5,15 @@ extends Actor2D
 
 signal meowed()
 signal ate_mouse(enemy_id: StringName)
+signal playfight_started(partner: Node2D)
+
+const NOISE_PATHS: Array[String] = [
+	"res://assets/audio/sfx_macaroni_meow.wav",
+	"res://assets/audio/sfx_macaroni_purr.wav",
+	"res://assets/audio/sfx_macaroni_chirp.wav",
+	"res://assets/audio/sfx_macaroni_mrrp.wav",
+	"res://assets/audio/sfx_macaroni_play_yowl.wav",
+]
 
 @export var leader_path: NodePath = NodePath("../Skully")
 @export var meow_player_path: NodePath = NodePath("MeowPlayer")
@@ -18,32 +27,77 @@ var target: Vector2 = Vector2.ZERO
 var elapsed: float = 0.0
 var next_meow_at: float = 0.0
 var mice_eaten: int = 0
+var is_playfighting: bool = false
+var last_noise_index: int = 0
 var leader: Node2D = null
 var camera: Camera2D = null
 var meow_player: AudioStreamPlayer2D = null
 var _animator: MacaroniAnimator = null
+var _noise_streams: Array[AudioStream] = []
+var _playfight_timer: float = 0.0
+var _playfight_partner: Node2D = null
 
 func _ready() -> void:
 	leader = get_node_or_null(leader_path) as Node2D
 	camera = get_node_or_null(camera_path) as Camera2D
 	meow_player = get_node_or_null(meow_player_path) as AudioStreamPlayer2D
+	_load_noises()
 	_animator = get_node_or_null("MacaroniAnimator") as MacaroniAnimator
 	if _animator == null:
 		_animator = MacaroniAnimator.new()
 		_animator.name = "MacaroniAnimator"
 		add_child(_animator)
+	if get_node_or_null("BaseShadow") == null:
+		var shadow := BaseShadow.new()
+		shadow.name = "BaseShadow"
+		shadow.position = Vector2(0.0, 20.0)
+		shadow.radius_x = 22.0
+		shadow.radius_y = 8.0
+		add_child(shadow)
 	next_meow_at = MacaroniRules.meow_interval(seed_value)
 	target = global_position
 	z_index = DepthSort.z_index_for_y(global_position.y)
 
+func _load_noises() -> void:
+	_noise_streams.clear()
+	for path: String in NOISE_PATHS:
+		if ResourceLoader.exists(path):
+			var stream: AudioStream = load(path) as AudioStream
+			if stream != null:
+				_noise_streams.append(stream)
+
+func start_playfight(partner: Node2D) -> void:
+	if is_playfighting or partner == null:
+		return
+	is_playfighting = true
+	_playfight_partner = partner
+	_playfight_timer = ZagreusRules.PLAYFIGHT_DURATION_SEC
+	playfight_started.emit(partner)
+	# Playful yowl/chirp at the start of a cat wrestle!
+	_play_noise(_noise_streams.size() - 1 if _noise_streams.size() > 0 else 0)
+	if _animator != null:
+		_animator.trigger_eat()
+
 func _physics_process(delta: float) -> void:
 	elapsed += delta
-	_refresh_target()
-	var step: Vector2 = MacaroniRules.step_toward(global_position, target, delta, move_speed)
+	if is_playfighting:
+		_playfight_timer -= delta
+		if _playfight_timer <= 0.0 or not is_instance_valid(_playfight_partner):
+			is_playfighting = false
+			_playfight_partner = null
+		else:
+			var angle: float = elapsed * 9.5
+			var orbit: Vector2 = Vector2(cos(angle) * 28.0, sin(angle) * 14.0)
+			target = _playfight_partner.global_position + orbit
+	else:
+		_refresh_target()
+	var eff_speed: float = move_speed * (1.7 if is_playfighting else 1.0)
+	var step: Vector2 = MacaroniRules.step_toward(global_position, target, delta, eff_speed)
 	velocity = (step - global_position) / maxf(delta, 0.0001)
 	move_and_slide()
 	z_index = DepthSort.z_index_for_y(global_position.y)
-	_try_eat_nearby_mouse()
+	if not is_playfighting:
+		_try_eat_nearby_mouse()
 	if _animator != null:
 		_animator.update_motion(velocity, delta)
 	if MacaroniRules.should_meow(elapsed, next_meow_at):
@@ -54,12 +108,20 @@ func force_meow() -> void:
 	EventBus.macaroni_meowed.emit()
 	if _animator != null:
 		_animator.trigger_meow()
-	if meow_player != null and meow_player.stream != null:
-		# A small seeded pitch shift keeps repeated calls from sounding cloned.
-		meow_player.pitch_scale = 1.0 + float((seed_value % 7) - 3) * 0.025
-		meow_player.play()
+	var idx: int = MacaroniRules.pick_noise_index(seed_value, maxi(1, _noise_streams.size()))
+	_play_noise(idx)
 	seed_value += 1
 	next_meow_at = elapsed + MacaroniRules.meow_interval(seed_value)
+
+func _play_noise(index: int) -> void:
+	last_noise_index = index
+	if meow_player == null:
+		return
+	if index >= 0 and index < _noise_streams.size():
+		meow_player.stream = _noise_streams[index]
+	if meow_player.stream != null:
+		meow_player.pitch_scale = 1.0 + float((seed_value % 7) - 3) * 0.025
+		meow_player.play()
 
 func _try_eat_nearby_mouse() -> bool:
 	if not is_inside_tree():

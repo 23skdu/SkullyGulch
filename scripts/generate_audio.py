@@ -289,6 +289,54 @@ def _scene_music_track(
     return [x / peak * 0.80 for x in wet]
 
 
+def _macaroni_purr(seed: int) -> list[float]:
+    count = int(SAMPLE_RATE * 0.55)
+    out: list[float] = []
+    for i in range(count):
+        t = i / SAMPLE_RATE
+        env = math.sin(math.pi * min(1.0, t / 0.55))
+        rumble = math.sin(2.0 * math.pi * 26.0 * t) * 0.55 + math.sin(2.0 * math.pi * 52.0 * t) * 0.30
+        buzz = math.sin(2.0 * math.pi * 112.0 * t) * (0.5 + 0.5 * math.sin(2.0 * math.pi * 24.0 * t)) * 0.25
+        out.append((rumble + buzz) * env * 0.55)
+    return out
+
+
+def _macaroni_chirp(seed: int) -> list[float]:
+    count = int(SAMPLE_RATE * 0.24)
+    out: list[float] = []
+    for i in range(count):
+        t = i / SAMPLE_RATE
+        env = math.sin(math.pi * min(1.0, t / 0.24))
+        freq = 540.0 + 480.0 * (t / 0.24) + math.sin(t * 95.0) * 38.0
+        tone = math.sin(2.0 * math.pi * freq * t) * 0.5 + math.sin(4.0 * math.pi * freq * t) * 0.2
+        out.append(tone * env * 0.55)
+    return out
+
+
+def _macaroni_mrrp(seed: int) -> list[float]:
+    count = int(SAMPLE_RATE * 0.32)
+    out: list[float] = []
+    for i in range(count):
+        t = i / SAMPLE_RATE
+        env = math.sin(math.pi * min(1.0, t / 0.32))
+        trill = 1.0 + 0.25 * math.sin(2.0 * math.pi * 32.0 * t)
+        freq = (360.0 + 340.0 * (t / 0.32)) * trill
+        out.append(math.sin(2.0 * math.pi * freq * t) * env * 0.50)
+    return out
+
+
+def _macaroni_play_yowl(seed: int) -> list[float]:
+    count = int(SAMPLE_RATE * 0.34)
+    out: list[float] = []
+    for i in range(count):
+        t = i / SAMPLE_RATE
+        env = math.sin(math.pi * min(1.0, t / 0.34))
+        freq = 620.0 + math.sin(t * 24.0) * 165.0
+        tone = math.sin(2.0 * math.pi * freq * t) * 0.45 + math.sin(3.0 * math.pi * freq * t) * 0.18
+        out.append(tone * env * 0.55)
+    return out
+
+
 def generate_all(audio_dir: Path) -> list[Path]:
     specs: dict[str, list[float]] = {
         "sfx_gunshot_pistol.wav": _gunshot(0.22, 16.0, 165.0, 101),
@@ -299,6 +347,10 @@ def generate_all(audio_dir: Path) -> list[Path]:
         "sfx_whip_crack.wav": _whip_crack(1111),
         "sfx_knife_throw.wav": _blade_slash(1212),
         "sfx_tequila_gulp.wav": _tequila_gulp(1313),
+        "sfx_macaroni_purr.wav": _macaroni_purr(1414),
+        "sfx_macaroni_chirp.wav": _macaroni_chirp(1515),
+        "sfx_macaroni_mrrp.wav": _macaroni_mrrp(1616),
+        "sfx_macaroni_play_yowl.wav": _macaroni_play_yowl(1717),
         "sfx_dry_fire.wav": _metallic_click(0.08, 1850.0, 3420.0, 404),
         "sfx_reload_start.wav": _reload_sequence(3, 0.07, 920.0, 505),
         "sfx_reload_finish.wav": _metallic_click(0.10, 1320.0, 2640.0, 606),

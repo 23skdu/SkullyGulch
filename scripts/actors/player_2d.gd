@@ -34,6 +34,13 @@ func _ready() -> void:
 		_ordnance = OrdnanceComponent.new()
 		_ordnance.name = "OrdnanceComponent"
 		add_child(_ordnance)
+	if get_node_or_null("BaseShadow") == null:
+		var shadow := BaseShadow.new()
+		shadow.name = "BaseShadow"
+		shadow.position = Vector2(0.0, 38.0)
+		shadow.radius_x = 34.0
+		shadow.radius_y = 11.0
+		add_child(shadow)
 	if _health != null:
 		_health.configure(GameState.max_health)
 		_health.health = GameState.health

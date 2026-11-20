@@ -12,6 +12,18 @@ const FOLLOW_OFFSET: Vector2 = Vector2(-68.0, 26.0)
 const APPEARANCE_CHANCE: float = 0.55
 const ANGER_DURATION_SEC: float = 5.0
 const TURD_THROW_DAMAGE: int = 15
+const PLAYFIGHT_RANGE: float = 95.0
+const PLAYFIGHT_DURATION_SEC: float = 2.6
+const PLAYFIGHT_COOLDOWN_SEC: float = 12.0
+const PLAYFIGHT_CHANCE: float = 0.45
+
+
+static func should_playfight(distance: float, cooldown: float, seed_value: int) -> bool:
+	if distance > PLAYFIGHT_RANGE or cooldown > 0.0:
+		return false
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	return rng.randf() < PLAYFIGHT_CHANCE
 
 
 static func should_appear(seed_value: int) -> bool:
