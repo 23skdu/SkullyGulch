@@ -82,3 +82,15 @@ func test_github_link_is_available_and_reported_without_opening_a_browser() -> v
 	(menu.get_node("UnlicenseLink") as Button).pressed.emit()
 	assert_eq(menu.last_opened_url, MainMenuScript.UNLICENSE_URL)
 	assert_false(menu.show_info(&"unknown"))
+
+func test_main_menu_has_shaded_3d_desert_diorama() -> void:
+	var container: SubViewportContainer = menu.get_node_or_null("Menu3DContainer") as SubViewportContainer
+	assert_not_null(container)
+	var scene_3d: Node3D = menu.get_node_or_null("Menu3DContainer/SubViewport/Menu3DBackdrop") as Node3D
+	assert_not_null(scene_3d)
+	assert_not_null(scene_3d.get_node_or_null("WorldEnvironment"))
+	assert_not_null(scene_3d.get_node_or_null("DesertDunes"))
+	assert_not_null(scene_3d.get_node_or_null("CowSkull"))
+	assert_not_null(scene_3d.get_node_or_null("SaguaroLeft"))
+	var shade: ColorRect = menu.get_node("Shade") as ColorRect
+	assert_true(shade.material is ShaderMaterial)

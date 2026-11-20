@@ -1,6 +1,7 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/actors/skully.tscn" id="1_skully"]
+[ext_resource type="PackedScene" path="res://scenes/pickups/pickup.tscn" id="18_pickup"]
 [ext_resource type="PackedScene" path="res://scenes/actors/macaroni.tscn" id="2_mac"]
 [ext_resource type="PackedScene" path="res://scenes/actors/wanderer.tscn" id="3_wanderer"]
 [ext_resource type="PackedScene" path="res://scenes/actors/boss.tscn" id="4_boss"]
@@ -112,6 +113,21 @@ seed_value = 331
 [node name="Ironjaw" parent="DepthSorted" instance=ExtResource("4_boss")]
 position = Vector2(4100, 192)
 data = ExtResource("8_ironjaw")
+
+[node name="RoadsideBulletsA" parent="DepthSorted" instance=ExtResource("18_pickup")]
+position = Vector2(1240, 192)
+kind = &"ammo"
+amount = 10
+
+[node name="RoadsideTequilaA" parent="DepthSorted" instance=ExtResource("18_pickup")]
+position = Vector2(2160, 96)
+kind = &"tequila"
+amount = 1
+
+[node name="RoadsideShellsA" parent="DepthSorted" instance=ExtResource("18_pickup")]
+position = Vector2(2980, 0)
+kind = &"shells"
+amount = 6
 
 [node name="TumbleweedA" parent="DepthSorted" instance=ExtResource("5_weed")]
 position = Vector2(-48, 168)

@@ -16,6 +16,7 @@ var current_anim: StringName = &"idle"
 
 var _shoot_timer: float = 0.0
 var _reloading: bool = false
+var _drunk_phase: float = 0.0
 
 func _ready() -> void:
 	_setup_animated_sprite()
@@ -66,6 +67,15 @@ func _build_frames(sheet: Texture2D) -> SpriteFrames:
 	return frames
 
 func update_motion(velocity: Vector2, delta: float) -> void:
+	if anim_sprite != null:
+		if GameState.is_drunk():
+			_drunk_phase += delta
+			anim_sprite.rotation = sin(_drunk_phase * 4.5) * 0.14
+			anim_sprite.modulate = Color(1.0, 0.92, 0.72, 1.0)
+		else:
+			_drunk_phase = 0.0
+			anim_sprite.rotation = 0.0
+			anim_sprite.modulate = Color.WHITE
 	if _shoot_timer > 0.0:
 		_shoot_timer = maxf(0.0, _shoot_timer - delta)
 		if _shoot_timer > 0.0:

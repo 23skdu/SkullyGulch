@@ -44,6 +44,7 @@ func test_combat_and_sidekick_signals_emit() -> void:
 	bus.dynamite_thrown.emit(Vector2(100, 200))
 	bus.dynamite_exploded.emit(Vector2(200, 200), 2)
 	bus.knife_thrown.emit(Vector2(50, 100))
+	bus.tequila_drunk.emit(true)
 	assert_signal_emitted(bus, "revolver_fired")
 	assert_signal_emitted(bus, "revolver_dry_fired")
 	assert_signal_emitted(bus, "revolver_reload_started")
@@ -60,4 +61,5 @@ func test_combat_and_sidekick_signals_emit() -> void:
 	assert_signal_emitted(bus, "dynamite_thrown")
 	assert_signal_emitted(bus, "dynamite_exploded")
 	assert_signal_emitted(bus, "knife_thrown")
+	assert_signal_emitted(bus, "tequila_drunk")
 	assert_eq(get_signal_emit_count(bus, "macaroni_meowed"), 1)

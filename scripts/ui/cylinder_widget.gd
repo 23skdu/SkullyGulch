@@ -8,15 +8,21 @@ extends Control
 
 var loaded: int = Revolver.CAPACITY
 var reload_ratio: float = 0.0
+var infinite_mode: bool = false
 
 func _ready() -> void:
 	custom_minimum_size = Vector2(54.0, 54.0)
 	accessibility_name = "Revolver cylinder"
 	EventBus.chambers_changed.connect(_on_chambers_changed)
+	EventBus.weapon_tier_changed.connect(_on_weapon_tier_changed)
 	EventBus.revolver_dry_fired.connect(_on_dry_fired)
 	EventBus.revolver_reload_started.connect(_on_reload_started)
 	EventBus.revolver_reload_finished.connect(_on_reload_finished)
 	EventBus.state_reset.connect(_on_state_reset)
+	queue_redraw()
+
+func _on_weapon_tier_changed(tier: int) -> void:
+	infinite_mode = not WeaponUpgrades.uses_ammo(tier)
 	queue_redraw()
 
 func set_chambers(count: int, max_count: int = Revolver.CAPACITY) -> void:
@@ -43,6 +49,7 @@ func _on_state_reset() -> void:
 	loaded = Revolver.CAPACITY
 	capacity = Revolver.CAPACITY
 	reload_ratio = 0.0
+	infinite_mode = false
 	queue_redraw()
 
 func _animate_kick(scale_val: float) -> void:
@@ -59,6 +66,11 @@ func _draw() -> void:
 	var radius: float = minf(size.x, size.y) * 0.44
 	draw_circle(center, radius, Color(0.16, 0.13, 0.12, 0.95))
 	draw_arc(center, radius, 0.0, TAU, 24, Color(0.76, 0.56, 0.30, 0.92), 2.2)
+	if infinite_mode:
+		# Steel infinity-loop emblem for Big Bowie Knife / Bullwhip
+		draw_arc(center + Vector2(-radius * 0.28, 0.0), radius * 0.24, 0.0, TAU, 16, Color(0.86, 0.92, 0.98, 0.95), 2.5)
+		draw_arc(center + Vector2(radius * 0.28, 0.0), radius * 0.24, 0.0, TAU, 16, Color(0.86, 0.92, 0.98, 0.95), 2.5)
+		return
 	var ring_r: float = radius * 0.58
 	for i: int in range(capacity):
 		var angle: float = -PI * 0.5 + (float(i) / float(capacity)) * TAU

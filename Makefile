@@ -170,6 +170,9 @@ run: check-godot
 editor: check-godot
 	"$(GODOT)" --editor --path .
 
+lsp: check-godot
+	"$(GODOT)" --headless --editor --lsp-port 6005 --path .
+
 # ==============================================================================
 # Testing
 # ==============================================================================

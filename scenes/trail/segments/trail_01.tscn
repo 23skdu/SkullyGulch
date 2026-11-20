@@ -1,7 +1,7 @@
 [gd_scene load_steps=25 format=3]
 
 [ext_resource type="Script" path="res://scripts/actors/player_2d.gd" id="1_player"]
-[ext_resource type="PackedScene" path="res://scenes/actors/pickup.tscn" id="22_pickup"]
+[ext_resource type="PackedScene" path="res://scenes/pickups/pickup.tscn" id="22_pickup"]
 [ext_resource type="Script" path="res://scripts/actors/macaroni.gd" id="2_mac"]
 [ext_resource type="Script" path="res://scripts/components/revolver_component.gd" id="3_gun"]
 [ext_resource type="Script" path="res://scripts/actors/wanderer.gd" id="4_wanderer"]

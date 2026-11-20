@@ -54,6 +54,7 @@ func _ready() -> void:
 	EventBus.room_entered.connect(_on_room_entered)
 	EventBus.dynamite_exploded.connect(_on_dynamite_exploded)
 	EventBus.knife_thrown.connect(_on_knife_thrown)
+	EventBus.tequila_drunk.connect(_on_tequila_drunk)
 
 func _load_default_streams() -> void:
 	for cue: StringName in DEFAULT_STREAMS.keys():
@@ -116,6 +117,9 @@ func _on_dynamite_exploded(_pos: Vector2, _hits: int) -> void:
 
 func _on_knife_thrown(_pos: Vector2) -> void:
 	play_sfx(&"knife_throw")
+
+func _on_tequila_drunk(_became_drunk: bool) -> void:
+	play_sfx(&"tequila_gulp")
 
 func _on_weapon_tier_changed(tier: int) -> void:
 	_weapon_tier = tier

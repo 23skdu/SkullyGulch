@@ -134,3 +134,39 @@ func test_levels_six_and_seven_instantiate_cleanly() -> void:
 	assert_not_null(lvl7.get_node_or_null("DepthSorted/SunlessWarden"))
 	assert_not_null(lvl7.get_node_or_null("DepthSorted/ShellsPickupA"))
 	assert_not_null(lvl7.get_node_or_null("DepthSorted/TequilaPickupA"))
+
+
+func test_phase9_gaps_resolved() -> void:
+	# Gap 1 & 2: Levels 2-5 have roadside pickups using canonical scenes/pickups/pickup.tscn
+	for path: String in [
+		"res://scenes/trail/segments/level_02.tscn",
+		"res://scenes/trail/segments/level_03.tscn",
+		"res://scenes/trail/segments/level_04.tscn",
+		"res://scenes/trail/segments/level_05.tscn",
+	]:
+		var packed: PackedScene = load(path) as PackedScene
+		var lvl: Node = packed.instantiate()
+		add_child_autofree(lvl)
+		assert_not_null(lvl.get_node_or_null("DepthSorted/RoadsideShellsA"), path)
+		assert_not_null(lvl.get_node_or_null("DepthSorted/RoadsideTequilaA"), path)
+		assert_not_null(lvl.get_node_or_null("DepthSorted/RoadsideBulletsA"), path)
+
+	# Gap 3: Tequila gulp SFX wired through EventBus -> AudioDirector
+	var audio := AudioDirector.new()
+	add_child_autofree(audio)
+	EventBus.tequila_drunk.emit(false)
+	assert_eq(audio.last_sfx_cue, &"tequila_gulp")
+
+	# Gap 4: CylinderWidget switches into infinite_mode for Bowie Knife / Bullwhip
+	var cyl := CylinderWidget.new()
+	add_child_autofree(cyl)
+	EventBus.weapon_tier_changed.emit(WeaponUpgrades.TIER_BOWIE)
+	assert_true(cyl.infinite_mode)
+	EventBus.weapon_tier_changed.emit(WeaponUpgrades.TIER_PISTOL)
+	assert_false(cyl.infinite_mode)
+
+	# Gap 6: TouchControls exposes all 5 action buttons
+	var touch := TouchControls.new()
+	touch.force_visible = true
+	add_child_autofree(touch)
+	assert_eq(touch.action_buttons.size(), 5)

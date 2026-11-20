@@ -29,7 +29,8 @@ func collect() -> bool:
 		LootRules.KIND_SHELLS:
 			GameState.add_shotgun_shells(amount)
 		LootRules.KIND_TEQUILA:
-			GameState.drink_tequila(TequilaRules.HEAL_AMOUNT * amount)
+			var became_drunk: bool = GameState.drink_tequila(TequilaRules.HEAL_AMOUNT * amount)
+			EventBus.tequila_drunk.emit(became_drunk)
 		LootRules.KIND_FLAMING_TURD:
 			GameState.add_flaming_turds(amount)
 		LootRules.KIND_DYNAMITE:

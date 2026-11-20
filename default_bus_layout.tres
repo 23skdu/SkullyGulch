@@ -1,4 +1,4 @@
-[gd_resource type="AudioBusLayout" load_steps=3 format=3]
+[gd_resource type="AudioBusLayout" format=3 uid="uid://dd5uun7jaub3n"]
 
 [sub_resource type="AudioEffectReverb" id="AudioEffectReverb_canyon"]
 resource_name = "CanyonReverb"
@@ -41,4 +41,3 @@ bus/4/volume_db = -2.0
 bus/4/send = &"SFX"
 bus/4/effect/0/effect = SubResource("AudioEffectReverb_interior")
 bus/4/effect/0/enabled = true
-

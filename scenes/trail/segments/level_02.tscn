@@ -1,6 +1,7 @@
-[gd_scene load_steps=24 format=3]
+[gd_scene load_steps=25 format=3]
 
 [ext_resource type="Script" path="res://scripts/actors/player_2d.gd" id="1_player"]
+[ext_resource type="PackedScene" path="res://scenes/pickups/pickup.tscn" id="22_pickup"]
 [ext_resource type="Script" path="res://scripts/actors/macaroni.gd" id="2_mac"]
 [ext_resource type="Script" path="res://scripts/components/revolver_component.gd" id="3_gun"]
 [ext_resource type="Script" path="res://scripts/actors/wanderer.gd" id="4_wanderer"]
@@ -117,6 +118,21 @@ seed_value = 71
 [node name="Sprite2D" type="Sprite2D" parent="DepthSorted/GraveHoundA"]
 texture = ExtResource("8_hound")
 scale = Vector2(0.055, 0.055)
+
+[node name="RoadsideBulletsA" parent="DepthSorted" instance=ExtResource("22_pickup")]
+position = Vector2(1220, 192)
+kind = &"ammo"
+amount = 8
+
+[node name="RoadsideTequilaA" parent="DepthSorted" instance=ExtResource("22_pickup")]
+position = Vector2(2180, 96)
+kind = &"tequila"
+amount = 1
+
+[node name="RoadsideShellsA" parent="DepthSorted" instance=ExtResource("22_pickup")]
+position = Vector2(3020, 0)
+kind = &"shells"
+amount = 4
 
 [node name="CactusGolemB" type="Node2D" parent="DepthSorted"]
 position = Vector2(980, 0)

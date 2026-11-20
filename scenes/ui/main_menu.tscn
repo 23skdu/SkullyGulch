@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1_menu"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/main_menu_background.png" id="2_backdrop"]
@@ -8,6 +8,11 @@
 [ext_resource type="Texture2D" path="res://resources/ui/hud_frame_atlas.tres" id="6_frame_atlas"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/unlicense_logo.png" id="7_unlicense"]
 [ext_resource type="AudioStream" path="res://assets/audio/music_menu_cowboy.wav" id="8_intro_music"]
+[ext_resource type="Script" path="res://scripts/ui/main_menu_3d_backdrop.gd" id="9_menu_3d"]
+[ext_resource type="Shader" path="res://shaders/menu_heat_vignette.gdshader" id="10_vignette_shader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vignette"]
+shader = ExtResource("10_vignette_shader")
 
 [sub_resource type="SystemFont" id="SystemFont_gothic"]
 font_names = PackedStringArray("UnifrakturMaguntia", "Old English Text MT", "Cinzel", "Palatino Linotype", "Book Antiqua", "Georgia", "Liberation Serif", "serif")
@@ -57,6 +62,25 @@ texture = ExtResource("2_backdrop")
 expand_mode = 1
 stretch_mode = 6
 
+[node name="Menu3DContainer" type="SubViewportContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+stretch = true
+
+[node name="SubViewport" type="SubViewport" parent="Menu3DContainer"]
+handle_input_locally = false
+msaa_3d = 1
+size = Vector2i(1280, 720)
+render_target_update_mode = 4
+
+[node name="Menu3DBackdrop" type="Node3D" parent="Menu3DContainer/SubViewport"]
+script = ExtResource("9_menu_3d")
+
 [node name="Tumbleweeds" type="Node2D" parent="."]
 
 [node name="TumbleweedA" type="Node2D" parent="Tumbleweeds"]
@@ -92,6 +116,7 @@ scale = Vector2(0.05, 0.05)
 modulate = Color(0.66, 0.46, 0.32, 0.8)
 
 [node name="Shade" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_vignette")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
