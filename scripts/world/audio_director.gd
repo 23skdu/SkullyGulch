@@ -46,6 +46,7 @@ const SCENE_MUSIC: Dictionary = {
 	&"level_05": "res://assets/audio/music_level_05.wav",
 	&"level_06": "res://assets/audio/music_level_06.wav",
 	&"level_07": "res://assets/audio/music_level_07.wav",
+	&"level_08": "res://assets/audio/music_level_08.wav",
 }
 
 @export var pool_size: int = 8

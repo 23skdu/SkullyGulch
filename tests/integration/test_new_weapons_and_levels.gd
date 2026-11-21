@@ -8,6 +8,7 @@ const PickupScript = preload("res://scripts/actors/pickup.gd")
 const DailyHighScoreStoreScript = preload("res://scripts/world/daily_high_score_store.gd")
 const Level06Scene: PackedScene = preload("res://scenes/trail/segments/level_06.tscn")
 const Level07Scene: PackedScene = preload("res://scenes/trail/segments/level_07.tscn")
+const Level08Scene: PackedScene = preload("res://scenes/trail/segments/level_08.tscn")
 
 
 func before_each() -> void:
@@ -135,6 +136,12 @@ func test_levels_six_and_seven_instantiate_cleanly() -> void:
 	assert_not_null(lvl7.get_node_or_null("DepthSorted/SunlessWarden"))
 	assert_not_null(lvl7.get_node_or_null("DepthSorted/ShellsPickupA"))
 	assert_not_null(lvl7.get_node_or_null("DepthSorted/TequilaPickupA"))
+
+	var lvl8: Node = Level08Scene.instantiate()
+	add_child_autofree(lvl8)
+	assert_not_null(lvl8.get_node_or_null("DepthSorted/ObsidianKing"))
+	assert_not_null(lvl8.get_node_or_null("DepthSorted/ShellsPickupA"))
+	assert_not_null(lvl8.get_node_or_null("DepthSorted/TequilaPickupA"))
 
 
 func test_phase9_gaps_resolved() -> void:
