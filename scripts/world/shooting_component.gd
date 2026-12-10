@@ -27,6 +27,7 @@ var shots_fired: int = 0
 var hits_landed: int = 0
 var last_bullet: Bullet2D = null
 var last_casing: ShellCasing2D = null
+var last_popup: DamagePopup2D = null
 var weapon_tier: int = WeaponUpgrades.TIER_PISTOL
 
 var _shooter: Node2D = null
@@ -139,6 +140,10 @@ func _apply_hit(target: Node2D, raw_damage: int) -> void:
 	)
 	target.call("apply_damage", resolved)
 	hits_landed += 1
+	var popup := DamagePopup2D.new()
+	add_child(popup)
+	popup.show_damage(target.global_position, resolved)
+	last_popup = popup
 	target_hit.emit(target, resolved)
 
 func _spawn_bullet(from: Vector2, to: Vector2) -> void:

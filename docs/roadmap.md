@@ -3,7 +3,7 @@
 **Target Engine:** Godot 4.7.2 stable  
 **Reference Specification:** [`docs/design.md`](design.md)  
 **Latest Release:** `v0.2.2` (2026-11-19)  
-**Status:** Phases 0–10 complete; **100% core unit & fuzz coverage** (all `scripts/core/` modules + Python scripts), **0 orphans**, **26/26 sprites validated**, and green local/GitHub Pages CI.
+**Status:** Phases 0–11 complete; **100% core unit & fuzz coverage** (all `scripts/core/` modules + Python scripts), **0 orphans**, **26/26 sprites validated**, and green local/GitHub Pages CI.
 
 ---
 
@@ -279,6 +279,18 @@ Each phase ends with a green `make check` (0 orphans, 100% core unit coverage, a
 - [x] **Level 8 & Main Menu Polish**: added `level_08.tscn` (**The Obsidian King**, `boss.obsidian_king`, `music_level_08.wav`), `SwingDoorButton` beveled wood + brass hardware + corner scrollwork, and root `README.md`.
 - [x] **100% Core Fuzz & Unit Coverage**: expanded `tests/unit/test_core_fuzz.gd` to fuzz-test `BulletRules`, `DynamiteRules`, `ThrowingKnifeRules`, `TequilaRules`, `ZagreusRules`, and `DailyHighScoreRules`.
 - [x] **Local CI/CD Makefile Parity**: added `check-tools` and `ci-local` (`check-tools check build-web smoke-web`), and updated `lint-docs` to validate `README.md` alongside `docs/*.md`.
+
+### Phase 11 — Quick-Draw Dodge, Floating Damage Popups & 3D Interior Weapon Parity
+
+**Goal:** Deliver tactile combat juice, Skully's quick-draw dodge mechanic, and full weapon-tier parity inside 3D FPS interiors.
+
+- [x] **Quick-Draw Dodge (`DodgeRules`, `Player2D`)**:
+  - Added pure `scripts/core/dodge_rules.gd` (100% unit-tested in `tests/unit/test_dodge_rules.gd` and fuzzed in `tests/unit/test_core_fuzz.gd`).
+  - Added `dodge` input action (`Shift` / Gamepad B) in `project.godot` and wired `Player2D.try_dodge()` with directional dash burst and invulnerability frames.
+- [x] **Floating Damage Popups (`DamagePopup2D`)**:
+  - Added `scripts/actors/damage_popup_2d.gd` spawned by `ShootingComponent._apply_hit()` so every landed shot displays a crisp floating Western damage readout.
+- [x] **3D Interior Weapon Tier Parity (`Player3D`)**:
+  - Connected `Player3D` to `EventBus.weapon_tier_changed` and added 3-ray shotgun spread + tier damage scaling so switching weapons works consistently in 3D interiors.
 
 ---
 

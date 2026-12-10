@@ -76,8 +76,13 @@ func test_shots_hit_the_nearest_lane_reachable_target() -> void:
 	shooting.fire_hitscan()
 	assert_eq(shooting.get("shots_fired"), 1)
 	assert_eq(shooting.get("hits_landed"), 1)
+	assert_not_null(shooting.get("last_popup"), "hit should spawn floating DamagePopup2D")
 	assert_signal_emitted(EventBus, "damage_dealt")
 	assert_signal_emitted(shooting, "target_hit")
+	var skully: Node2D = trail.get_node("DepthSorted/Skully") as Node2D
+	assert_true(skully.call("try_dodge", 1.0, 0))
+	assert_true(skully.call("is_dodging"))
+	assert_eq(skully.call("apply_damage", 10), 0, "Skully must be invulnerable during quick-draw dodge")
 
 func test_gun_tiers_change_firing_cadence() -> void:
 	_make_trail()

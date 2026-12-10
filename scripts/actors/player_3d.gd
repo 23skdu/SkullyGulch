@@ -13,6 +13,7 @@ signal shot_hit_3d(target: Node, damage: int)
 
 var camera: Camera3D = null
 var shots_fired: int = 0
+var weapon_tier: int = WeaponUpgrades.TIER_PISTOL
 
 func _ready() -> void:
 	collision_layer = 2  # bit 2: player
@@ -20,8 +21,13 @@ func _ready() -> void:
 	if weapon_data != null:
 		range_3d = weapon_data.range_3d
 		damage = weapon_data.damage
+		weapon_tier = weapon_data.tier
 	camera = get_node_or_null("Camera3D") as Camera3D
 	EventBus.revolver_fired.connect(_on_revolver_fired)
+	EventBus.weapon_tier_changed.connect(_on_weapon_tier_changed)
+
+func _on_weapon_tier_changed(tier: int) -> void:
+	weapon_tier = tier
 
 func _physics_process(_delta: float) -> void:
 	var forward: float = Input.get_axis(&"lane_down", &"lane_up")
@@ -42,15 +48,28 @@ func fire_hitscan_3d() -> Dictionary:
 	if world == null or world.direct_space_state == null:
 		return {}
 	var from: Vector3 = camera.global_position
-	var to: Vector3 = from - camera.global_transform.basis.z * range_3d
-	var query := PhysicsRayQueryParameters3D.create(from, to, 4)  # bit 3: enemy
-	var hit: Dictionary = world.direct_space_state.intersect_ray(query)
-	if hit.is_empty():
-		return hit
-	var collider: Object = hit.get("collider", null)
-	if collider is Node and (collider as Node).has_method("apply_damage"):
-		var resolved: int = DamageMath.resolve(damage, 1.0, false, 0, 0.0, false)
-		(collider as Node).call("apply_damage", resolved)
-		shot_hit_3d.emit(collider as Node, resolved)
-	return hit
+	var forward: Vector3 = -camera.global_transform.basis.z
+	var right: Vector3 = camera.global_transform.basis.x
+	var pellets: Array[float] = [-0.08, 0.0, 0.08] if weapon_tier == WeaponUpgrades.TIER_SHOTGUN else [0.0]
+	var eff_damage: int = damage
+	if weapon_tier == WeaponUpgrades.TIER_BOWIE:
+		eff_damage = maxi(damage * 2, 8)
+	elif weapon_tier == WeaponUpgrades.TIER_SHOTGUN:
+		eff_damage = maxi(damage - 1, 3)
+	var first_hit: Dictionary = {}
+	for spread_x: float in pellets:
+		var dir: Vector3 = (forward + right * spread_x).normalized()
+		var to: Vector3 = from + dir * range_3d
+		var query := PhysicsRayQueryParameters3D.create(from, to, 4)  # bit 3: enemy
+		var hit: Dictionary = world.direct_space_state.intersect_ray(query)
+		if first_hit.is_empty() and not hit.is_empty():
+			first_hit = hit
+		if hit.is_empty():
+			continue
+		var collider: Object = hit.get("collider", null)
+		if collider is Node and (collider as Node).has_method("apply_damage"):
+			var resolved: int = DamageMath.resolve(eff_damage, 1.0, false, 0, 0.0, false)
+			(collider as Node).call("apply_damage", resolved)
+			shot_hit_3d.emit(collider as Node, resolved)
+	return first_hit
 

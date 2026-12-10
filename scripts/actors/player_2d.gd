@@ -5,6 +5,7 @@ extends Actor2D
 
 signal player_damaged(amount: int, remaining: int)
 signal player_died()
+signal dodged(direction: Vector2)
 
 @export var move_speed: float = 260.0
 @export var lane_change_speed: float = 320.0
@@ -19,6 +20,9 @@ var _health: HealthComponent = null
 var _animator: SkullyAnimator = null
 var _ordnance: OrdnanceComponent = null
 var _drunk_elapsed: float = 0.0
+var _dodge_active: float = 0.0
+var _dodge_cooldown: float = 0.0
+var _dodge_vel: Vector2 = Vector2.ZERO
 
 func _ready() -> void:
 	camera = get_node_or_null(camera_path) as Camera2D
@@ -50,12 +54,21 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	GameState.advance_drunk(delta)
+	_dodge_active = DodgeRules.advance_timer(_dodge_active, delta)
+	_dodge_cooldown = DodgeRules.advance_timer(_dodge_cooldown, delta)
 	var axis: float = Input.get_axis(&"move_left", &"move_right")
+	var lane_delta: int = 0
 	if Input.is_action_just_pressed(&"lane_up"):
 		lane = clampi(lane - 1, 0, lane_count - 1)
+		lane_delta = -1
 	if Input.is_action_just_pressed(&"lane_down"):
 		lane = clampi(lane + 1, 0, lane_count - 1)
-	if _motion != null:
+		lane_delta = 1
+	if Input.is_action_just_pressed(&"dodge"):
+		try_dodge(axis, lane_delta)
+	if _dodge_active > 0.0:
+		velocity = _dodge_vel
+	elif _motion != null:
 		_motion.move_speed = move_speed
 		_motion.lane_change_speed = lane_change_speed
 		_motion.lane_count = lane_count
@@ -74,7 +87,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		_drunk_elapsed = 0.0
 	move_and_slide()
-	if GameState.is_drunk():
+	if _dodge_active > 0.0 or GameState.is_drunk():
 		position.y = clampf(position.y, DepthSort.y_for_lane(0) - 24.0, DepthSort.y_for_lane(lane_count - 1) + 24.0)
 	refresh_depth()
 	if _animator != null:
@@ -84,7 +97,23 @@ func _physics_process(delta: float) -> void:
 			camera.position.x, global_position.x, clampf(delta * 4.0, 0.0, 1.0)
 		)
 
+func try_dodge(axis_x: float = 1.0, lane_delta: int = 0) -> bool:
+	if not DodgeRules.can_dodge(_dodge_active, _dodge_cooldown):
+		return false
+	_dodge_active = DodgeRules.DODGE_DURATION
+	_dodge_cooldown = DodgeRules.DODGE_COOLDOWN
+	_dodge_vel = DodgeRules.dodge_velocity(axis_x, lane_delta)
+	if lane_delta != 0:
+		lane = clampi(lane + lane_delta, 0, lane_count - 1)
+	dodged.emit(_dodge_vel.normalized())
+	return true
+
+func is_dodging() -> bool:
+	return _dodge_active > 0.0
+
 func apply_damage(amount: int) -> int:
+	if is_dodging():
+		return 0
 	if _health != null:
 		return _health.apply_damage(amount)
 	var before: int = GameState.health

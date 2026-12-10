@@ -185,4 +185,11 @@ func test_fuzz_bullets_ordnance_tequila_zagreus_and_daily_scores() -> void:
 		)
 		assert_lte((board.get("entries", []) as Array).size(), DailyHighScoreRulesScript.MAX_ENTRIES)
 
+		var active_t: float = rng.randf_range(-0.5, 1.0)
+		var cd_t: float = rng.randf_range(-0.5, 1.5)
+		assert_eq(DodgeRules.can_dodge(active_t, cd_t), active_t <= 0.0 and cd_t <= 0.0)
+		var dvel: Vector2 = DodgeRules.dodge_velocity(rng.randf_range(-1.0, 1.0), rng.randi_range(-1, 1))
+		assert_almost_eq(dvel.length(), DodgeRules.DODGE_SPEED, 0.2)
+		assert_gte(DodgeRules.advance_timer(active_t, rng.randf_range(-0.5, 1.0)), 0.0)
+
 
