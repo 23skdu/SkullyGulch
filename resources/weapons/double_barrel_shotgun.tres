@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/weapon_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+weapon_id = &"double_barrel_shotgun"
+display_name = "DOUBLE-BARREL SHOTGUN"
+tier = 3
+damage = 3
+fire_interval = 0.42
+automatic = false
+magazine_size = 8
+reload_duration = 1.6
+spread_degrees = 8.0
+range_2d = 760.0
+range_3d = 38.0
+crit_chance = 0.14

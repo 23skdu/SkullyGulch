@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/weapon_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+weapon_id = &"big_bowie_knife"
+display_name = "BIG BOWIE KNIFE"
+tier = 5
+damage = 8
+fire_interval = 0.26
+automatic = false
+magazine_size = 1
+reload_duration = 0.0
+spread_degrees = 0.0
+range_2d = 185.0
+range_3d = 4.0
+crit_chance = 0.25

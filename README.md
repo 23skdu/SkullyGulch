@@ -66,7 +66,7 @@ Useful targets:
 
 ## Project layout
 
-```
+```text
 SkullyGulch/
 ├── project.godot
 ├── Makefile

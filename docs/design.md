@@ -357,7 +357,7 @@ Each monster's `StateMachine` is a `Node` with `State` resources. States are sma
 
 ### 5.6 Bullet flight & shooting
 
-`ShootingComponent` listens to `EventBus.revolver_fired`, resolves the nearest lane-reachable target ahead of Skully via 2D physics raycasting + `DamageMath.resolve()`, and spawns a visible `Bullet2D` projectile that streaks across the screen at high speed from Skully's revolver barrel to the target with a glowing brass slug, hot-core trail, and impact spark burst. The revolver still owns chamber count, cadence, and reserve ammo.
+`ShootingComponent` listens to `EventBus.revolver_fired`, resolves the nearest lane-reachable target ahead of Skully via 2D physics raycasting + `DamageMath.resolve()`, renders a multi-ray muzzle flash and barrel smoke puff, ejects a spinning `ShellCasing2D` brass casing or shotgun hull, and spawns a visible `Bullet2D` projectile driven by `BulletRules` (metallic ogive/spitzer slugs with cannelure grooves and supersonic wake, or buckshot pellets + cardboard wad for the shotgun) with an impact spark burst. The revolver still owns chamber count, cadence, and reserve ammo.
 
 ### 5.7 Weapons, switching, ordnance, tequila & Zagreus
 
@@ -458,18 +458,20 @@ Art direction note: "realistic" here means believable materials, anatomy, and we
 | El Vesper (`boss.el_vesper`) | `level_04.tscn` | x = 4100 | 40 | 5 | `level_05` |
 | The Pale Marshal (`boss.pale_marshal`) | `level_05.tscn` | x = 4100 | 52 | 6 | `level_06` |
 | Big Red (`boss.big_red`) | `level_06.tscn` | x = 4100 | 64 | 7 | `level_07` |
-| The Sunless Warden (`boss.sunless_warden`) | `level_07.tscn` | x = 4100 | 78 | 8 | `main_menu` |
+| The Sunless Warden (`boss.sunless_warden`) | `level_07.tscn` | x = 4100 | 78 | 8 | `level_08` |
+| The Obsidian King (`boss.obsidian_king`) | `level_08.tscn` | x = 4100 | 96 | 9 | `main_menu` |
 
 `tests/integration/test_gameplay_systems.gd` and `tests/integration/test_new_weapons_and_levels.gd` assert that every level boss starts hidden and can be revealed, and that each boss carries the right reward and destination.
 
-### 6.5 Levels 2–7: the Frontier Gauntlet
+### 6.5 Levels 2–8: the Frontier Gauntlet
 
 - **Level 2 (`level_02.tscn` — The Hooch Road):** 3 screens of Grave Hounds and Cactus Golems; unlocks the Bullwhip and Repeater Rifle on entry and the Gatling after two cleared screens; ends with **Hooch** (`boss.hooch`) → `level_03`.
 - **Level 3 (`level_03.tscn` — Iron Mesa):** 3 screens of Dust Devils and Gilded Vultures; ends with **Ironjaw** (`boss.ironjaw`, cursed clockwork locomotive steed) → `level_04`.
 - **Level 4 (`level_04.tscn` — Brimstone Canyon):** 3 screens of Brimstone Scorpions and Cinder Coyotes; unlocks the 8-shot **Double-Barrel Shotgun**; ends with **El Vesper** (`boss.el_vesper`, cathedral bell-wraith gunslinger) → `level_05`.
 - **Level 5 (`level_05.tscn` — Cathedral of Dust):** 3 screens of Clockwork Bandits and Ash Revenants; ends with **The Pale Marshal** (`boss.pale_marshal`, gilded skeleton warlord) → `level_06`.
 - **Level 6 (`level_06.tscn` — Deadwood Quarry):** 3 screens of Obsidian Rattlers and Lantern Jackals with roadside shells, bullets, and tequila; ends with **Big Red** (`boss.big_red`, crimson furnace bull-golem) → `level_07`.
-- **Level 7 (`level_07.tscn` — The Crimson Terminus):** 3 screens of Phantom Outlaws and Brimstone Drakes; ends with **The Sunless Warden** (`boss.sunless_warden`, eclipse-crowned arch-sentinel) → returns to `main_menu`, completing the 7-level campaign.
+- **Level 7 (`level_07.tscn` — The Crimson Terminus):** 3 screens of Phantom Outlaws and Brimstone Drakes; ends with **The Sunless Warden** (`boss.sunless_warden`, eclipse-crowned arch-sentinel) → `level_08`.
+- **Level 8 (`level_08.tscn` — The Obsidian Crown):** 3 screens of Obsidian Rattlers and Lantern Jackals with roadside shells, bullets, and tequila; ends with **The Obsidian King** (`boss.obsidian_king`) → returns to `main_menu`, completing the 8-level campaign.
 
 Interiors (`mine_shaft.tscn`, `mission_house.tscn`, `snek_lair.tscn`) and later trail segments remain routed placeholders for future content; the shipped two-level loop is entirely 2D.
 
@@ -568,11 +570,11 @@ The Makefile is project-specific and exposes:
 
 | Target group | Targets |
 | --- | --- |
-| Verify | `check`, `ci`, `check-godot`, `check-assets`, `check-coverage`, `check-orphans`, `lint`, `deadcode` |
+| Verify | `check`, `ci`, `ci-local`, `check-godot`, `check-tools`, `check-assets`, `check-coverage`, `check-orphans`, `lint`, `deadcode` |
 | Setup | `deps`, `deps-python`, `sprites`, `sprites-force`, `import`, `templates` |
-| Develop | `run`, `editor` |
+| Develop | `run`, `editor`, `godot-lsp`, `lsp` |
 | Test | `test`, `test-unit`, `test-python`, `test-integration` |
-| Build | `build`, `build-web`, `build-linux`, `build-windows`, `build-macos`, `build-all` |
+| Build | `build`, `build-web`, `build-linux`, `build-windows`, `build-macos`, `build-all`, `smoke-web`, `serve-web` |
 | Clean | `clean`, `clean-all` |
 
 `make check` is the single local/CI gate. It verifies Godot 4.7.2, lints GDScript and Python, scans for dead code, validates sprite assets, enforces 100% core unit coverage, runs Python tests, and finally runs the orphan-guarded GUT suite. Export presets are named exactly `Web`, `Linux`, `Windows Desktop`, and `macOS`; binaries are named `SkullyGulch*`.

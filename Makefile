@@ -10,6 +10,8 @@ UNZIP        ?= $(shell command -v unzip 2>/dev/null || echo unzip)
 GDLINT       ?= $(shell command -v gdlint 2>/dev/null || true)
 GDFORMAT     ?= $(shell command -v gdformat 2>/dev/null || true)
 MARKDOWNLINT ?= $(shell command -v markdownlint 2>/dev/null || true)
+SOCAT        ?= $(shell command -v socat 2>/dev/null || true)
+GH           ?= $(shell command -v gh 2>/dev/null || true)
 
 GODOT_VERSION ?= 4.7.2
 GUT_VERSION   ?= 9.7.1
@@ -37,8 +39,8 @@ MACOS_DIR     ?= $(BUILD_DIR)/macos
 
 PYTHON_SCRIPTS := scripts/check_assets.py scripts/check_coverage.py scripts/check_deadcode.py scripts/check_web_export.py scripts/generate_sprites.py scripts/generate_audio.py scripts/generate_ui_atlas.py scripts/generate_skully_sheet.py scripts/generate_snake_sheets.py scripts/generate_macaroni_sheet.py tests/python/test_verification_scripts.py tests/python/test_generate_sprites.py tests/python/test_generate_audio.py tests/python/test_check_web_export.py tests/python/test_generate_ui_atlas.py tests/python/test_generate_skully_sheet.py tests/python/test_generate_snake_sheets.py tests/python/test_generate_macaroni_sheet.py
 
-.PHONY: all help ci check check-godot deps deps-python sprites sprites-force install-gut templates install-templates \
-	build-info prep-build import run editor test test-unit test-integration test-python \
+.PHONY: all help ci ci-local check check-godot check-tools deps deps-python sprites sprites-force install-gut templates install-templates \
+	build-info prep-build import run editor godot-lsp lsp test test-unit test-integration test-python \
 	lint lint-gd lint-python lint-docs fmt fmt-check check-assets check-coverage check-orphans \
 	deadcode build build-web build-linux build-windows build-macos build-all smoke-web serve-web clean clean-all
 
@@ -50,6 +52,7 @@ help:
 	@echo ""
 	@echo "Setup & Dependencies:"
 	@echo "  check-godot       Verify Godot 4.7.2 is installed"
+	@echo "  check-tools       Check local CI/CD and Godot dev tools"
 	@echo "  deps              Install GUT ($(GUT_VERSION)) if missing"
 	@echo "  install-gut       Force (re)install GUT into addons/gut/"
 	@echo "  deps-python       Install Python tooling dependencies (stdlib-only project)"
@@ -61,6 +64,7 @@ help:
 	@echo "Run & Develop:"
 	@echo "  run               Launch the game"
 	@echo "  editor            Open the Godot editor"
+	@echo "  godot-lsp / lsp   Start headless Godot GDScript LSP on port 6005"
 	@echo ""
 	@echo "Testing & Verification:"
 	@echo "  test              Run full GUT suite (unit + integration)"
@@ -72,6 +76,7 @@ help:
 	@echo "  check-orphans     Run the suite with per-test orphan assertions"
 	@echo "  deadcode          Find unreferenced GDScript files"
 	@echo "  check / ci        Run the full verification gate"
+	@echo "  ci-local          Mirror full GitHub Pages CI (check + build-web + smoke-web)"
 	@echo ""
 	@echo "Linting & Formatting:"
 	@echo "  lint              Run Python, GDScript, and Markdown linters (optional tools skipped)"
@@ -105,6 +110,18 @@ check-godot:
 			4.7.2*) echo "Godot $$VERSION" ;; \
 			*) echo "Error: expected Godot 4.7.2, found $$VERSION"; exit 1 ;; \
 		esac
+
+check-tools: check-godot
+	@echo "Checking local CI/CD & Godot development tools..."
+	@command -v "$(PYTHON)" >/dev/null 2>&1 && echo "  python3:       $$($(PYTHON) --version)" || { echo "  python3:       MISSING"; exit 1; }
+	@command -v "$(CURL)" >/dev/null 2>&1 && echo "  curl:          OK" || { echo "  curl:          MISSING"; exit 1; }
+	@command -v "$(UNZIP)" >/dev/null 2>&1 && echo "  unzip:         OK" || { echo "  unzip:         MISSING"; exit 1; }
+	@command -v sha256sum >/dev/null 2>&1 && echo "  sha256sum:     OK" || { echo "  sha256sum:     MISSING"; exit 1; }
+	@if [ -n "$(MARKDOWNLINT)" ]; then echo "  markdownlint:  $$($(MARKDOWNLINT) --version)"; else echo "  markdownlint:  optional (not installed)"; fi
+	@if [ -n "$(GDLINT)" ]; then echo "  gdlint:        OK"; else echo "  gdlint:        optional (not installed)"; fi
+	@if [ -n "$(GDFORMAT)" ]; then echo "  gdformat:      OK"; else echo "  gdformat:      optional (not installed)"; fi
+	@if [ -n "$(SOCAT)" ]; then echo "  socat (LSP):   OK"; else echo "  socat (LSP):   optional (not installed)"; fi
+	@if [ -n "$(GH)" ]; then echo "  gh CLI:        OK"; else echo "  gh CLI:        optional (not installed)"; fi
 
 deps:
 	@if [ ! -f addons/gut/gut_cmdln.gd ]; then $(MAKE) install-gut; else echo "GUT already installed"; fi
@@ -217,7 +234,7 @@ lint-gd:
 
 lint-docs:
 	@if [ -n "$(MARKDOWNLINT)" ]; then \
-		$(MARKDOWNLINT) docs/*.md; \
+		$(MARKDOWNLINT) README.md docs/*.md; \
 	else \
 		echo "markdownlint not found; skipping optional Markdown lint."; \
 	fi
@@ -255,6 +272,11 @@ check: check-godot lint lint-docs deadcode check-coverage check-assets test-pyth
 	@echo "=========================================================="
 
 ci: check
+
+ci-local: check-tools check build-web smoke-web
+	@echo "=========================================================="
+	@echo "  Skully Gulch full local CI/CD pipeline passed!"
+	@echo "=========================================================="
 
 # ==============================================================================
 # Build & Export

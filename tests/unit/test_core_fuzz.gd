@@ -4,6 +4,7 @@ extends GutTest
 ## Uses fixed seeds so failures are 100% reproducible in CI and local runs.
 
 const GameStateScript = preload("res://scripts/core/game_state.gd")
+const DailyHighScoreRulesScript = preload("res://scripts/core/daily_high_score_rules.gd")
 
 func after_each() -> void:
 	assert_no_new_orphans()
@@ -121,4 +122,67 @@ func test_fuzz_loot_save_and_input_router_rules() -> void:
 	# Corrupt/random JSON fuzz inputs must never crash or validate.
 	for bad: String in ["", "{", "}", "null", "42", '"str"', '{"schema":1}', '{"schema":1,"state":null}']:
 		assert_eq(SaveRules.decode(bad), {})
+
+func test_fuzz_bullets_ordnance_tequila_zagreus_and_daily_scores() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 20260106
+	var board: Dictionary = DailyHighScoreRulesScript.empty_board("2026-12-09")
+	for i: int in range(180):
+		var tier: int = rng.randi_range(-3, 8)
+		assert_gt(BulletRules.length_for(tier), 0.0)
+		assert_gt(BulletRules.radius_for(tier), 0.0)
+		assert_gt(BulletRules.speed_for(tier), 0.0)
+		assert_gt(BulletRules.muzzle_flash_radius(tier), 0.0)
+		assert_false(String(BulletRules.caliber_for(tier)).is_empty())
+		assert_false(String(BulletRules.casing_kind_for(tier)).is_empty())
+
+		var pos: Vector2 = DynamiteRules.arc_position(
+			Vector2.ZERO,
+			Vector2(rng.randf_range(50.0, 500.0), rng.randf_range(-100.0, 100.0)),
+			rng.randf_range(-0.5, 1.5),
+			rng.randf_range(-20.0, 200.0)
+		)
+		assert_false(is_nan(pos.x))
+		assert_false(is_nan(pos.y))
+		var blast: int = DynamiteRules.blast_damage(
+			rng.randi_range(-5, 30),
+			rng.randf_range(-10.0, 300.0),
+			rng.randf_range(-10.0, 250.0)
+		)
+		assert_gte(blast, 0)
+
+		var knife_dmg: int = ThrowingKnifeRules.effective_damage(
+			rng.randi_range(-5, 25),
+			rng.randi_range(0, 1) == 1
+		)
+		assert_gte(knife_dmg, 1)
+		var spin: float = ThrowingKnifeRules.spin_angle(rng.randf_range(-10.0, 100.0))
+		assert_gte(spin, 0.0)
+		assert_lt(spin, TAU)
+
+		var drunk_timer: float = TequilaRules.advance_timer(
+			rng.randf_range(-5.0, 70.0),
+			rng.randf_range(-1.0, 10.0)
+		)
+		assert_gte(drunk_timer, 0.0)
+		var drift: int = TequilaRules.drunk_lane_drift(rng.randf_range(0.0, 120.0), i)
+		assert_gte(drift, -1)
+		assert_lte(drift, 1)
+
+		var craft: Dictionary = ZagreusRules.craft_yield(
+			rng.randi_range(-2, 12),
+			rng.randi_range(-1, 8),
+			DynamiteRules.MAX_STICKS
+		)
+		assert_gte(int(craft.get("crafted", 0)), 0)
+		assert_gte(int(craft.get("turds_spent", 0)), 0)
+
+		board = DailyHighScoreRulesScript.record_score(
+			board,
+			rng.randi_range(-10, 500),
+			rng.randi_range(1, 8),
+			"2026-12-09"
+		)
+		assert_lte((board.get("entries", []) as Array).size(), DailyHighScoreRulesScript.MAX_ENTRIES)
+
 

@@ -3,7 +3,7 @@
 **Target Engine:** Godot 4.7.2 stable  
 **Reference Specification:** [`docs/design.md`](design.md)  
 **Latest Release:** `v0.2.2` (2026-11-19)  
-**Status:** Phases 0–6 complete; **115/115 GUT tests** (6,533 asserts, 0 orphans), **100% core coverage** (17/17 core modules + all Python scripts), **67/67 scripts referenced**, **20/20 sprites validated**, and green GitHub Pages CI.
+**Status:** Phases 0–10 complete; **100% core unit & fuzz coverage** (all `scripts/core/` modules + Python scripts), **0 orphans**, **26/26 sprites validated**, and green local/GitHub Pages CI.
 
 ---
 
@@ -265,6 +265,20 @@ Each phase ends with a green `make check` (0 orphans, 100% core unit coverage, a
 - [x] **Gap 7 — Godot 4.7.2 IDE Language Server (LSP) Setup**: add `.vscode/settings.json` (pointing `godotTools.editorPath.godot4` to `/usr/local/bin/godot`, port `6005`, headless LSP), `.vscode/extensions.json` (`geequlim.godot-tools`), and a `make lsp` target in `Makefile`.
 
 **Exit Criteria:** All 7 gaps closed with unit + integration test coverage, `make check` and `make lint-docs` green with 0 orphans and 100% core coverage.
+
+### Phase 10 — Actual Bullet Ballistics, Level 8, Weapon Data & Local CI/CD Parity
+
+**Goal:** Replace laser-like shot tracers with authentic metallic bullets, ejected brass shell casings, complete weapon `.tres` data, Level 8 finale, and full local CI/CD parity.
+
+- [x] **Actual Bullet Projectiles & Shell Casings (`BulletRules`, `Bullet2D`, `ShellCasing2D`)**:
+  - Added pure `scripts/core/bullet_rules.gd` (100% unit-tested in `tests/unit/test_bullet_rules.gd`) defining per-tier calibers, bullet lengths, radii, velocities, casing kinds, and muzzle flash radii.
+  - Upgraded `Bullet2D` to render actual metallic ogive/spitzer brass/copper-jacketed slugs (with cannelure grooves, highlights, and supersonic air wake) or buckshot pellets + cardboard wad for the shotgun, with impact sparks.
+  - Added `ShellCasing2D` (`scripts/actors/shell_casing_2d.gd`) ejecting spinning brass casings and red shotgun hulls from Skully's breech with gravity bounce.
+  - Updated `ShootingComponent._draw()` to render a multi-ray muzzle flash and barrel smoke puff instead of a full-screen laser line.
+- [x] **Complete Weapon `.tres` Data**: added `double_barrel_shotgun.tres`, `bullwhip.tres`, and `big_bowie_knife.tres` under `resources/weapons/`.
+- [x] **Level 8 & Main Menu Polish**: added `level_08.tscn` (**The Obsidian King**, `boss.obsidian_king`, `music_level_08.wav`), `SwingDoorButton` beveled wood + brass hardware + corner scrollwork, and root `README.md`.
+- [x] **100% Core Fuzz & Unit Coverage**: expanded `tests/unit/test_core_fuzz.gd` to fuzz-test `BulletRules`, `DynamiteRules`, `ThrowingKnifeRules`, `TequilaRules`, `ZagreusRules`, and `DailyHighScoreRules`.
+- [x] **Local CI/CD Makefile Parity**: added `check-tools` and `ci-local` (`check-tools check build-web smoke-web`), and updated `lint-docs` to validate `README.md` alongside `docs/*.md`.
 
 ---
 

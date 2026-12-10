@@ -224,6 +224,10 @@ func test_visible_bullet_and_skully_animations() -> void:
 	shooting.fire_hitscan()
 	var bullet: Bullet2D = shooting.get("last_bullet") as Bullet2D
 	assert_not_null(bullet, "firing must spawn a visible Bullet2D projectile")
+	assert_eq(bullet.caliber, BulletRules.CALIBER_REVOLVER)
+	var casing: ShellCasing2D = shooting.get("last_casing") as ShellCasing2D
+	assert_not_null(casing, "firing a firearm must eject a brass ShellCasing2D")
+	assert_eq(casing.casing_kind, BulletRules.CASING_BRASS)
 	var start_x: float = bullet.global_position.x
 	bullet._process(0.05)
 	assert_gt(bullet.global_position.x, start_x, "bullet must fly forward toward target")

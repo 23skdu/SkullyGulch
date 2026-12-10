@@ -26,6 +26,7 @@ const SHOTGUN_SPREAD_Y: Array[float] = [-46.0, 0.0, 46.0]
 var shots_fired: int = 0
 var hits_landed: int = 0
 var last_bullet: Bullet2D = null
+var last_casing: ShellCasing2D = null
 var weapon_tier: int = WeaponUpgrades.TIER_PISTOL
 
 var _shooter: Node2D = null
@@ -83,6 +84,7 @@ func fire_hitscan() -> void:
 				_apply_hit(target, eff_damage)
 			_tracer_to = dest
 			_spawn_bullet(_tracer_from, dest)
+		_eject_casing(_tracer_from - Vector2(14.0, 2.0))
 		queue_redraw()
 		return
 
@@ -94,6 +96,7 @@ func fire_hitscan() -> void:
 	_tracer_to = to
 	if WeaponUpgrades.uses_ammo(weapon_tier):
 		_spawn_bullet(_tracer_from, _tracer_to)
+		_eject_casing(_tracer_from - Vector2(14.0, 2.0))
 	queue_redraw()
 
 func _effective_range() -> float:
@@ -141,8 +144,18 @@ func _apply_hit(target: Node2D, raw_damage: int) -> void:
 func _spawn_bullet(from: Vector2, to: Vector2) -> void:
 	var bullet := Bullet2D.new()
 	add_child(bullet)
-	bullet.launch(from, to, bullet_speed)
+	var spd: float = BulletRules.speed_for(weapon_tier)
+	bullet.launch(from, to, spd, weapon_tier)
 	last_bullet = bullet
+
+func _eject_casing(origin: Vector2) -> void:
+	var kind: StringName = BulletRules.casing_kind_for(weapon_tier)
+	if kind == BulletRules.CASING_NONE:
+		return
+	var casing := ShellCasing2D.new()
+	add_child(casing)
+	casing.eject(origin, kind, shots_fired)
+	last_casing = casing
 
 func _find_target_physics(from: Vector2, eff_range: float) -> Node2D:
 	var world: World2D = get_world_2d()
@@ -237,5 +250,15 @@ func _draw() -> void:
 		draw_arc(slash_center, 46.0, -1.1, 1.1, 14, Color(0.92, 0.96, 1.0, alpha), 5.0)
 		draw_arc(slash_center, 38.0, -0.9, 0.9, 12, Color(0.74, 0.84, 0.95, alpha * 0.7), 3.0)
 	else:
-		draw_line(_tracer_from, _tracer_to, Color(1.0, 0.91, 0.58, alpha), 3.0)
-		draw_circle(_tracer_to, 7.0, Color(1.0, 0.62, 0.24, alpha * 0.8))
+		# Realistic firearm muzzle flash + barrel smoke puff (actual bullets fly via Bullet2D)
+		var flash_r: float = BulletRules.muzzle_flash_radius(_tracer_style) * alpha
+		draw_circle(_tracer_from + Vector2(8.0, -2.0), flash_r * 0.72, Color(0.84, 0.80, 0.72, alpha * 0.32))
+		for ray_angle: float in [-0.48, -0.18, 0.0, 0.18, 0.48]:
+			var ray_len: float = flash_r * (1.25 if absf(ray_angle) < 0.05 else 0.78)
+			draw_line(
+				_tracer_from,
+				_tracer_from + Vector2(cos(ray_angle), sin(ray_angle)) * ray_len,
+				Color(1.0, 0.84, 0.38, alpha * 0.92),
+				2.4
+			)
+		draw_circle(_tracer_from + Vector2(3.0, 0.0), flash_r * 0.34, Color(1.0, 0.96, 0.78, alpha))
