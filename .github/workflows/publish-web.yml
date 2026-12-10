@@ -1,58 +1,42 @@
 name: Publish Web Build
-
 on:
-  push:
-    branches: [main]
-  workflow_dispatch:
-
+  workflow_dispatch: null
 permissions:
   contents: read
   pages: write
   id-token: write
-
 concurrency:
   group: github-pages
   cancel-in-progress: false
-
 jobs:
   build:
     name: Verify and export web build
     runs-on: ubuntu-latest
     steps:
-      - name: Check out source
-        uses: actions/checkout@v7
+    - name: Check out source
+      uses: actions/checkout@v7
+    - name: Install Godot 4.7.2
+      run: "set -euo pipefail\nVERSION=\"4.7.2-stable\"\nBINARY=\"Godot_v${VERSION}_linux.x86_64.zip\"\ncurl -fsSL -o /tmp/godot.zip \\\n  \"https://github.com/godotengine/godot/releases/download/${VERSION}/${BINARY}\"\nunzip -q -o /tmp/godot.zip -d /tmp/godot\nchmod +x \"/tmp/godot/Godot_v${VERSION}_linux.x86_64\"\nsudo mv \"/tmp/godot/Godot_v${VERSION}_linux.x86_64\" /usr/local/bin/godot\ngodot --version\n"
+    - name: Install linters (markdownlint)
+      run: npm install -g markdownlint-cli
+    - name: Verify project and export Web preset
+      run: 'set -euo pipefail
 
-      - name: Install Godot 4.7.2
-        run: |
-          set -euo pipefail
-          VERSION="4.7.2-stable"
-          BINARY="Godot_v${VERSION}_linux.x86_64.zip"
-          curl -fsSL -o /tmp/godot.zip \
-            "https://github.com/godotengine/godot/releases/download/${VERSION}/${BINARY}"
-          unzip -q -o /tmp/godot.zip -d /tmp/godot
-          chmod +x "/tmp/godot/Godot_v${VERSION}_linux.x86_64"
-          sudo mv "/tmp/godot/Godot_v${VERSION}_linux.x86_64" /usr/local/bin/godot
-          godot --version
+        make check
 
-      - name: Install linters (markdownlint)
-        run: npm install -g markdownlint-cli
+        make build-web
 
-      - name: Verify project and export Web preset
-        run: |
-          set -euo pipefail
-          make check
-          make build-web
-          make smoke-web
-          touch build/web/.nojekyll
+        make smoke-web
 
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v6
+        touch build/web/.nojekyll
 
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v5
-        with:
-          path: build/web
-
+        '
+    - name: Configure GitHub Pages
+      uses: actions/configure-pages@v6
+    - name: Upload Pages artifact
+      uses: actions/upload-pages-artifact@v5
+      with:
+        path: build/web
   deploy:
     name: Deploy to GitHub Pages
     needs: build
@@ -61,6 +45,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Deploy Pages artifact
-        id: deployment
-        uses: actions/deploy-pages@v5
+    - name: Deploy Pages artifact
+      id: deployment
+      uses: actions/deploy-pages@v5
