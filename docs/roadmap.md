@@ -1,5 +1,7 @@
 # Skully Gulch — Gap Analysis & Implementation Roadmap
 
+This project is released under the [Unlicense](https://unlicense.org).
+
 **Target Engine:** Godot 4.7.2 stable  
 **Reference Specification:** [`docs/design.md`](design.md)  
 **Latest Release:** `v0.2.2` (2026-11-19)  
