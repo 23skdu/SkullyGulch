@@ -5,7 +5,7 @@ This project is released under the [Unlicense](https://unlicense.org).
 **Target Engine:** Godot 4.7.2 stable  
 **Reference Specification:** [`docs/design.md`](design.md)  
 **Latest Release:** `v0.2.2` (2026-11-19)  
-**Status:** Phases 0–11 complete; **100% core unit & fuzz coverage** (all `scripts/core/` modules + Python scripts), **0 orphans**, **26/26 sprites validated**, and green local/GitHub Pages CI.
+**Status:** Phases 0–11 complete; **100% core unit & fuzz coverage** (all `scripts/core/` modules + Python scripts), **0 orphans**, **26/26 sprites validated**, and green local/GitHub Pages CI. Phase 12 (deep-audit fixes, 10 steps) is planned below; baseline re-verified 2026-12-31: `make check` green, 156 GUT tests / 10,822 asserts passing.
 
 ---
 
@@ -294,6 +294,78 @@ Each phase ends with a green `make check` (0 orphans, 100% core unit coverage, a
 - [x] **3D Interior Weapon Tier Parity (`Player3D`)**:
   - Connected `Player3D` to `EventBus.weapon_tier_changed` and added 3-ray shotgun spread + tier damage scaling so switching weapons works consistently in 3D interiors.
 
+### Phase 12 — Deep-Audit Fixes: Campaign Chain, Boss Pressure, Persistence & Feedback (Post-Phase 11)
+
+**Goal:** Close every load-bearing gap found by the 2026-12-31 deep audit of
+gameplay, code, and docs (baseline: `make check` green, 156 tests). Each step
+below lands as its own commit ending with a green `make check`; this section
+was committed and pushed to `main` before any step was implemented.
+
+| # | Audit evidence (file:line at audit time) |
+| --- | --- |
+| 1 | `scenes/trail/segments/level_07.tscn` sets `TrailDirector.next_scene_key = "main_menu"`, so defeating the Sunless Warden (reward level 8) skips Level 8 entirely; `resources/bosses/hooch.tres` and `sunless_warden.tres` also carry stale `next_scene_key = "main_menu"`; `scripts/ui/hud.gd` `_on_level_changed` has no Level 8 case, so Level 8 wrongly reads "SUNLESS WARDEN AWAITS" |
+| 2 | `scripts/resources/boss_data.gd` exports `attack_damage` / `attack_cooldown` and every `resources/bosses/*.tres` authors them (16–38 dmg), but `scripts/actors/boss.gd` never attacks — bosses are target dummies that only change sprite phase |
+| 3 | `scenes/boot/boot.tscn` mounts `BossHealthBar`, and `hud.gd` fills it on `boss_ready` and zeroes it on `boss_defeated`, but nothing ever updates its value on damage, so it sits at 100% for the whole fight |
+| 4 | `GameState.set_checkpoint()` has no runtime caller (checkpoint is always `trail_01`); `Player2D.respawn_at_checkpoint()` heals to full for free — no bounty penalty, no death counter, boss keeps its damage; `serialize()` omits `deaths`/`tequila_drinks` entirely |
+| 5 | `SaveManager` (`scripts/components/save_manager.gd`) is only ever exercised by `tests/integration/test_phase1_components.gd`: no autosave, no Continue flow, `MainMenu.play()` always calls `GameState.reset()`; `SceneRoute.ADJACENT["main_menu"]` only allows `trail_01`, so a saved Level 5+ checkpoint could not legally resume |
+| 6 | `CylinderWidget` sets `reload_ratio = 0.15` on `revolver_reload_started` and never progresses it: `Revolver` emits `reload_progress` and `RevolverComponent` re-emits it, but no `EventBus` signal carries it and the widget never subscribes — the reload arc is frozen for the whole 1.6 s reload |
+| 7 | `Player2D.player_damaged` / `player_died` have zero listeners anywhere: no HUD reaction and no audio cue when Skully is hurt or dies (enemies get hit sounds and damage popups; the player gets silence) |
+| 8 | The `aim_up` action (Q / gamepad LB) is defined in `project.godot` but read by no script; `Player3D` never advances the drunk timer, applies no drunk aim scatter, and has no `apply_damage` path, so 3D interiors ignore the tequila and damage state that the 2D lens enforces |
+| 9 | Audio buses exist (`Music`, `SFX`, `Ambience`, `InteriorReverb`) but there is no user-facing volume/mute control and nothing persisted — the pause panel is Resume / Exit / Quit only |
+| 10 | Docs drift from the shipped game: roadmap §1–§2 still describe the pre-Phase 0 codebase as current; `docs/design.md` §4.1/§7.1 say 13 sprites and interiors are placeholders, §5.10 lists only 4 HUD labels, §8.2 omits most test files; `README.md` says "seven-level campaign" for an 8-level game; `CONTROLS_TEXT` omits the Phase 11 dodge action; `project.godot` still reports `0.2.2` |
+
+- [ ] **Step 1 — Fix the campaign chain (`level_07` → `level_08`)**: point
+  `level_07.tscn`'s `TrailDirector.next_scene_key` at `level_08`; correct the
+  stale `next_scene_key` values in `hooch.tres` (→ `level_03`) and
+  `sunless_warden.tres` (→ `level_08`); give `HUD._on_level_changed` explicit
+  Level 7/8 boss names; add `tests/integration/test_campaign_chain.gd`
+  asserting the full legal chain `trail_01 → level_02 → … → level_08 →
+  main_menu`, every boss reward level, and every HUD boss label.
+- [ ] **Step 2 — Bosses fight back**: add pure `scripts/core/boss_attack_rules.gd`
+  (telegraph/cooldown/damage scaling per boss phase, 100% unit + fuzz
+  coverage) and wire `Boss` to run a telegraphed, lane-gated attack cycle
+  against the leader using its `BossData` attack stats, counterable by the
+  quick-draw dodge i-frames.
+- [ ] **Step 3 — Live boss HP bar**: `HUD` subscribes to
+  `EventBus.damage_dealt` (and phase changes) and drives `BossHealthBar`
+  from the boss target's `hp_ratio()` for the whole fight.
+- [ ] **Step 4 — Death has teeth**: add pure `scripts/core/death_rules.gd`
+  (bounty penalty), a `deaths` stat + `spend_bounty()` on `GameState`
+  (serialized, backward-compatible), checkpoint stamping by `TrailDirector`
+  on level entry, `Boss.reset_encounter()` + director re-reveal on player
+  death, and the penalty applied in `Player2D.respawn_at_checkpoint()`.
+- [ ] **Step 5 — Save / Continue wired**: `boot.gd` owns a `SaveManager`
+  that autosaves on boss defeat / level change; `MainMenu` gains a Continue
+  button (disabled without a save) that loads and resumes at the saved
+  checkpoint; Play (New Game) deletes the old save; `SceneRoute` allows
+  `main_menu` → any campaign level so Continue is a legal transition.
+- [ ] **Step 6 — Reload arc animates**: add `EventBus.reload_progress`,
+  forward it from `RevolverComponent`, and consume it in `CylinderWidget`
+  so the cylinder reload arc tracks the committed 1.6 s reload.
+- [ ] **Step 7 — Player damage/death feedback**: add `EventBus.player_damaged`
+  / `player_died`, emit them from `Player2D`, flash the HUD health readout
+  and status on death, and play a pitched-down impact cue from
+  `AudioDirector`.
+- [ ] **Step 8 — Input & interior parity**: wire `aim_up` in
+  `ShootingComponent` to aim one lane up; make `Player3D` advance the drunk
+  timer, scatter 3D shots while drunk (`TequilaRules`), and expose
+  `apply_damage()` through `GameState`; document dodge + aim in
+  `CONTROLS_TEXT`.
+- [ ] **Step 9 — Persisted sound settings**: add pure
+  `scripts/core/settings_rules.gd` + `scripts/world/settings_store.gd`
+  (`user://settings.json`, following the daily-scores store pattern), apply
+  bus gain/mute in `AudioDirector`, and add a Sound toggle to the pause
+  panel wired by `HUD`.
+- [ ] **Step 10 — Docs & release sync**: rewrite roadmap §1–§2 against the
+  shipped game, fix the stale `design.md`/`README.md` claims listed in the
+  audit table, bump `project.godot` to `0.3.0`, check every Phase 12 box,
+  and deploy the web build to GitHub Pages (manual `publish-web` dispatch).
+
+**Exit Criteria:** All 10 steps checked, `make check` green (100% core
+coverage including the new modules, 0 orphans), `make build-web` +
+`make smoke-web` pass, and the GitHub Pages deployment of the new `main`
+succeeds.
+
 ---
 
 ## 6. Summary Priority Matrix
@@ -305,3 +377,4 @@ Each phase ends with a green `make check` (0 orphans, 100% core unit coverage, a
 | **P2 (Polish)** | Phase 3 & Phase 4 | Adopts core Godot 4.7.2 visual/UI/input features (`DrawableTexture2D`, `FILL_CONIC`, HDR, `offset_transform_*`, `VirtualJoystick`, landmarks) + shaders & audio |
 | **P3 (Expansion)** | Phase 5 | Delivers 3D FPS interior vignettes with `AreaLight3D` and resolves placeholder scenes |
 | **P4 (Ship)** | Phase 6 | Final painted animations, strict CI linting, and 4-platform release packaging |
+| **P0 (Now)** | Phase 12 Steps 1–2 | Un-skips Level 8 and makes bosses a real threat again |
