@@ -423,6 +423,25 @@ func test_aim_up_aims_one_lane_up() -> void:
 	assert_lt(int(high_rat.get("health")), 50, "aim_up must retarget one lane up")
 
 
+func test_hud_pause_sound_toggle_persists_mute() -> void:
+	var hud: CanvasLayer = _make_hud()
+	var store := SettingsStore.new("user://test_hud_settings_tmp.json")
+	store.delete_settings()
+	hud.set("_settings_store", store)
+	hud.call("_refresh_sound_toggle")
+	var toggle: Button = hud.get_node("PausePanel/Stack/SoundToggle") as Button
+	assert_not_null(toggle)
+	assert_eq(toggle.text, "SOUND: ON")
+	hud.call("_toggle_sound")
+	assert_true(store.is_muted())
+	assert_eq(toggle.text, "SOUND: OFF")
+	hud.call("_toggle_sound")
+	assert_false(store.is_muted())
+	store.delete_settings()
+	# Leave buses neutral for later tests that emit settings changes.
+	EventBus.settings_changed.emit(SettingsRules.default_settings())
+
+
 func test_game_state_reset_broadcasts_event_bus_and_resets_hud() -> void:
 	watch_signals(EventBus)
 	var hud: CanvasLayer = _make_hud()

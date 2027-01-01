@@ -6,6 +6,7 @@ extends CanvasLayer
 const PAUSE_ACTION: StringName = &"pause"
 const DailyHighScoreRulesScript = preload("res://scripts/core/daily_high_score_rules.gd")
 const DailyHighScoreStoreScript = preload("res://scripts/world/daily_high_score_store.gd")
+const SettingsStoreScript = preload("res://scripts/world/settings_store.gd")
 
 var _ammo_label: Label = null
 var _weapon_label: Label = null
@@ -26,6 +27,8 @@ var _boss_state: String = "SNEK AWAITS"
 var _daily_scores: RefCounted = DailyHighScoreStoreScript.new()
 var _daily_best: int = 0
 var _death_flash: bool = false
+var _settings_store: RefCounted = SettingsStoreScript.new()
+var _sound_toggle: Button = null
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -65,9 +68,43 @@ func _ready() -> void:
 	_bind_button("Resume", resume)
 	_bind_button("ExitToMenu", exit_to_menu)
 	_bind_button("Quit", quit_game)
+	_add_sound_toggle()
 
 	_on_state_reset()
 	_on_scene_changed(SceneDirector.current_key)
+
+## Pause-panel sound toggle, created in code (like other HUD children) so
+## the authored boot scene needs no new node: flips the persisted mute
+## flag and broadcasts it for AudioDirector to apply to every bus.
+func _add_sound_toggle() -> void:
+	if _pause_panel == null:
+		return
+	var stack: Node = _pause_panel.find_child("Stack", true, false)
+	if stack == null or not (stack is Container):
+		return
+	_sound_toggle = Button.new()
+	_sound_toggle.name = "SoundToggle"
+	_sound_toggle.custom_minimum_size = Vector2(300.0, 52.0)
+	_sound_toggle.pressed.connect(_toggle_sound)
+	(stack as Container).add_child(_sound_toggle)
+	_refresh_sound_toggle()
+
+
+func _refresh_sound_toggle() -> void:
+	if _sound_toggle == null:
+		return
+	var muted: bool = bool(_settings_store.call("is_muted"))
+	_sound_toggle.text = "SOUND: OFF" if muted else "SOUND: ON"
+	_sound_toggle.accessibility_name = "Toggle sound"
+
+
+func _toggle_sound() -> void:
+	var data: Dictionary = _settings_store.call("load_settings")
+	data["muted"] = not bool(data.get("muted", false))
+	var saved: Dictionary = _settings_store.call("save_settings", data)
+	EventBus.settings_changed.emit(saved)
+	_refresh_sound_toggle()
+
 
 func _configure_accessibility() -> void:
 	if _ammo_label != null:

@@ -68,4 +68,6 @@ func test_combat_and_sidekick_signals_emit() -> void:
 	assert_signal_emitted(bus, "tequila_drunk")
 	assert_signal_emitted(bus, "player_damaged")
 	assert_signal_emitted(bus, "player_died")
+	bus.settings_changed.emit({"volume": 0.5, "muted": true})
+	assert_signal_emitted(bus, "settings_changed")
 	assert_eq(get_signal_emit_count(bus, "macaroni_meowed"), 1)

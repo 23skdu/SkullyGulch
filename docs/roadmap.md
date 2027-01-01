@@ -351,7 +351,7 @@ was committed and pushed to `main` before any step was implemented.
   timer, scatter 3D shots while drunk (`TequilaRules`), and expose
   `apply_damage()` through `GameState`; document dodge + aim in
   `CONTROLS_TEXT`.
-- [ ] **Step 9 — Persisted sound settings**: add pure
+- [x] **Step 9 — Persisted sound settings**: add pure
   `scripts/core/settings_rules.gd` + `scripts/world/settings_store.gd`
   (`user://settings.json`, following the daily-scores store pattern), apply
   bus gain/mute in `AudioDirector`, and add a Sound toggle to the pause

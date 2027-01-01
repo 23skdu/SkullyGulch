@@ -143,6 +143,29 @@ func test_hdr_controller_and_cylinder_widget_and_target3d() -> void:
 	target.apply_damage(8)
 	assert_eq(GameState.bounty, 5)
 
+func test_settings_store_drives_audio_bus_gain_and_mute() -> void:
+	var tmp_path: String = "user://test_settings_tmp.json"
+	var store := SettingsStore.new(tmp_path)
+	store.delete_settings()
+	assert_eq(store.load_settings(), SettingsRules.default_settings())
+	var saved: Dictionary = store.save_settings({"volume": 0.5, "muted": true})
+	assert_true(bool(saved.get("muted")))
+	assert_true(store.is_muted())
+	var audio := AudioDirector.new()
+	add_child_autofree(audio)
+	audio.call("apply_settings", store.load_settings())
+	var sfx_idx: int = AudioServer.get_bus_index("SFX")
+	assert_true(AudioServer.is_bus_muted(sfx_idx))
+	assert_almost_eq(AudioServer.get_bus_volume_db(sfx_idx), linear_to_db(0.5), 0.01)
+	EventBus.settings_changed.emit({"volume": 1.0, "muted": false})
+	assert_false(AudioServer.is_bus_muted(sfx_idx))
+	assert_almost_eq(AudioServer.get_bus_volume_db(sfx_idx), 0.0, 0.01)
+	# Restore neutral bus state for the rest of the suite.
+	EventBus.settings_changed.emit(SettingsRules.default_settings())
+	assert_true(store.delete_settings())
+	assert_false(store.is_muted())
+
+
 func test_player3d_drunk_timer_damage_and_death_parity() -> void:
 	var arena: Node3D = MineShaftScene.instantiate() as Node3D
 	add_child_autofree(arena)

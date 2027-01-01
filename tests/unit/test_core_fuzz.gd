@@ -224,6 +224,25 @@ func test_fuzz_boss_attack_rules_invariants() -> void:
 		)
 
 
+func test_fuzz_settings_rules_invariants() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 20261233
+	for _i: int in range(250):
+		var v: float = rng.randf_range(-2.0, 3.0)
+		var clamped: float = SettingsRules.clamp_volume(v)
+		assert_gte(clamped, 0.0)
+		assert_lte(clamped, 1.0)
+		var pct: int = SettingsRules.volume_percent(v)
+		assert_gte(pct, 0)
+		assert_lte(pct, 100)
+		assert_lte(absf(SettingsRules.percent_to_volume(pct) - clamped), 0.0051)
+		var db: float = SettingsRules.gain_to_db(v)
+		assert_lte(db, 0.0)
+		assert_gte(db, SettingsRules.SILENCE_DB)
+		var round_trip: Dictionary = SettingsRules.decode(SettingsRules.encode({"volume": v, "muted": rng.randi_range(0, 1) == 1}))
+		assert_almost_eq(float(round_trip.get("volume")), clamped, 0.0001)
+
+
 func test_fuzz_death_rules_penalty_invariants() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 20261232

@@ -49,6 +49,8 @@ const SCENE_MUSIC: Dictionary = {
 	&"level_08": "res://assets/audio/music_level_08.wav",
 }
 
+const SettingsStoreScript = preload("res://scripts/world/settings_store.gd")
+
 @export var pool_size: int = 8
 
 var current_music_state: StringName = &"trail"
@@ -61,6 +63,29 @@ var _sfx_pool: Array[AudioStreamPlayer] = []
 var _pool_cursor: int = 0
 var _streams: Dictionary = {}
 var _music_player: AudioStreamPlayer = null
+var _settings_store: RefCounted = SettingsStoreScript.new()
+var _applied_settings: Dictionary = {}
+
+
+## Applies persisted volume/mute to every game bus. Safe to call with
+## garbage input (SettingsRules sanitizes) and before buses exist.
+func apply_settings(settings: Dictionary) -> void:
+	_applied_settings = SettingsRules.sanitize(settings)
+	var gain_db: float = SettingsRules.gain_to_db(float(_applied_settings.get("volume", 0.8)))
+	var muted: bool = bool(_applied_settings.get("muted", false))
+	for bus_name: StringName in [BUS_MUSIC, BUS_SFX, BUS_AMBIENCE, BUS_INTERIOR]:
+		var idx: int = AudioServer.get_bus_index(String(bus_name))
+		if idx >= 0:
+			AudioServer.set_bus_volume_db(idx, gain_db)
+			AudioServer.set_bus_mute(idx, muted)
+
+
+func current_settings() -> Dictionary:
+	return _applied_settings.duplicate()
+
+
+func _on_settings_changed(settings: Dictionary) -> void:
+	apply_settings(settings)
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -81,6 +106,8 @@ func _ready() -> void:
 	EventBus.tequila_drunk.connect(_on_tequila_drunk)
 	EventBus.player_damaged.connect(_on_player_damaged)
 	EventBus.player_died.connect(_on_player_died)
+	EventBus.settings_changed.connect(_on_settings_changed)
+	apply_settings(_settings_store.load_settings())
 	if SceneDirector != null and SceneDirector.has_signal("transition_finished"):
 		SceneDirector.transition_finished.connect(_on_scene_changed)
 
