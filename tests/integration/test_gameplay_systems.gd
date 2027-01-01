@@ -292,6 +292,37 @@ func test_defeating_snek_requests_legal_transition_to_level_two() -> void:
 	assert_eq(GameState.level, 2)
 	SceneDirector.is_transitioning = false
 
+func test_bosses_fight_back_with_telegraph_and_dodge_counterplay() -> void:
+	_make_trail()
+	var director: Node = trail.get_node("TrailDirector")
+	var boss: Node2D = trail.get_node("DepthSorted/Snek") as Node2D
+	var skully: Node2D = trail.get_node("DepthSorted/Skully") as Node2D
+	director.reveal_boss()
+	# Out of range at trail start: no attack.
+	assert_false(boss.call("try_start_attack"))
+	# Step into range (one lane up from the boss, adjacent = interactable).
+	skully.global_position = boss.global_position + Vector2(-200.0, -96.0)
+	assert_true(boss.call("try_start_attack"))
+	assert_true(bool(boss.get("is_telegraphing")))
+	boss.call("_process", 0.2)
+	assert_eq(GameState.health, 100, "telegraph must warn before damage lands")
+	boss.call("_process", 1.0)
+	assert_false(bool(boss.get("is_telegraphing")))
+	assert_eq(GameState.health, 84, "coil-phase Snek strike deals its authored 16 damage")
+	# Cooldown blocks an instant re-attack.
+	assert_false(boss.call("try_start_attack"))
+	# A quick-draw dodge through the telegraphed strike negates it.
+	boss.set("_attack_cooldown_remaining", 0.0)
+	assert_true(boss.call("try_start_attack"))
+	assert_true(bool(skully.call("try_dodge", 1.0, 0)))
+	boss.call("_process", 1.0)
+	assert_eq(GameState.health, 84, "dodging through a boss strike negates its damage")
+	# Two lanes away is never reachable, even point blank.
+	boss.set("_attack_cooldown_remaining", 0.0)
+	skully.global_position = boss.global_position + Vector2(-120.0, -192.0)
+	assert_false(boss.call("try_start_attack"))
+
+
 func test_game_state_reset_broadcasts_event_bus_and_resets_hud() -> void:
 	watch_signals(EventBus)
 	var hud: CanvasLayer = _make_hud()

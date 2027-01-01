@@ -193,3 +193,34 @@ func test_fuzz_bullets_ordnance_tequila_zagreus_and_daily_scores() -> void:
 		assert_gte(DodgeRules.advance_timer(active_t, rng.randf_range(-0.5, 1.0)), 0.0)
 
 
+func test_fuzz_boss_attack_rules_invariants() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 20261231
+	var phases: Array[StringName] = [&"coil", &"burrow", &"lair", &"collapse", &"unknown"]
+	var last_telegraph: float = INF
+	for phase: StringName in phases.slice(0, 4):
+		var tele: float = BossAttackRules.telegraph_for_phase(phase)
+		assert_gt(tele, 0.0)
+		assert_lte(tele, last_telegraph)
+		last_telegraph = tele
+	for _i: int in range(250):
+		var base_dmg: int = rng.randi_range(-5, 60)
+		var base_cd: float = rng.randf_range(-1.0, 3.0)
+		var phase: StringName = phases[rng.randi_range(0, phases.size() - 1)]
+		var tele: float = BossAttackRules.telegraph_for_phase(phase)
+		assert_gt(tele, 0.0)
+		assert_gte(BossAttackRules.cooldown_for_phase(base_cd, phase), BossAttackRules.MIN_COOLDOWN)
+		var dmg: int = BossAttackRules.damage_for_phase(base_dmg, phase)
+		if base_dmg <= 0:
+			assert_eq(dmg, 0)
+		else:
+			assert_gte(dmg, 1)
+		var dist: float = rng.randf_range(-800.0, 800.0)
+		var reach: float = rng.randf_range(-50.0, 800.0)
+		var lanes: bool = rng.randi_range(0, 1) == 1
+		assert_eq(
+			BossAttackRules.attack_reaches(dist, reach, lanes),
+			lanes and reach > 0.0 and absf(dist) <= reach
+		)
+
+

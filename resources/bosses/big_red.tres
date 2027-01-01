@@ -13,6 +13,7 @@ armor = 4
 resist_percent = 0.18
 attack_damage = 30
 attack_cooldown = 1.25
+attack_range = 480.0
 bounty_reward = 375
 reward_level = 7
 next_scene_key = &"level_07"

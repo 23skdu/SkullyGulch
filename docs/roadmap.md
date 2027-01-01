@@ -321,7 +321,7 @@ was committed and pushed to `main` before any step was implemented.
   Level 7/8 boss names; add `tests/integration/test_campaign_chain.gd`
   asserting the full legal chain `trail_01 → level_02 → … → level_08 →
   main_menu`, every boss reward level, and every HUD boss label.
-- [ ] **Step 2 — Bosses fight back**: add pure `scripts/core/boss_attack_rules.gd`
+- [x] **Step 2 — Bosses fight back**: add pure `scripts/core/boss_attack_rules.gd`
   (telegraph/cooldown/damage scaling per boss phase, 100% unit + fuzz
   coverage) and wire `Boss` to run a telegraphed, lane-gated attack cycle
   against the leader using its `BossData` attack stats, counterable by the

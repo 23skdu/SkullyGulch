@@ -10,6 +10,7 @@ extends Resource
 @export var resist_percent: float = 0.0
 @export var attack_damage: int = 16
 @export var attack_cooldown: float = 1.8
+@export var attack_range: float = 520.0
 @export var bounty_reward: int = 50
 @export var reward_level: int = 2
 @export var next_scene_key: StringName = &"level_02"
