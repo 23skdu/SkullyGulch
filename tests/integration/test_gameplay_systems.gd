@@ -377,6 +377,26 @@ func test_death_costs_bounty_resets_boss_and_respawns() -> void:
 	assert_true(bool(boss.get("revealed")))
 
 
+func test_player_damage_and_death_reach_hud_and_audio() -> void:
+	_make_trail()
+	var hud: CanvasLayer = _make_hud()
+	var status_label: Label = hud.get_node("TopBar/Stack/StatusLabel") as Label
+	var audio := AudioDirector.new()
+	add_child_autofree(audio)
+	var skully: Node2D = trail.get_node("DepthSorted/Skully") as Node2D
+	watch_signals(EventBus)
+	skully.call("apply_damage", 10)
+	assert_signal_emitted_with_parameters(EventBus, "player_damaged", [10, 90])
+	assert_eq(audio.last_sfx_cue, &"hit_impact")
+	skully.call("apply_damage", 500)
+	assert_signal_emitted(EventBus, "player_died")
+	assert_eq(get_signal_emit_count(EventBus, "player_died"), 1)
+	assert_string_contains(status_label.text, "SKULLY DOWN")
+	# Clearing the next screen (or a reset) puts the boss status back.
+	EventBus.screen_cleared.emit(1, 5)
+	assert_string_not_contains(status_label.text, "SKULLY DOWN")
+
+
 func test_game_state_reset_broadcasts_event_bus_and_resets_hud() -> void:
 	watch_signals(EventBus)
 	var hud: CanvasLayer = _make_hud()

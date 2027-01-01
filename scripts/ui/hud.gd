@@ -25,6 +25,7 @@ var _weather: StringName = Weather.WEATHER_CLEAR
 var _boss_state: String = "SNEK AWAITS"
 var _daily_scores: RefCounted = DailyHighScoreStoreScript.new()
 var _daily_best: int = 0
+var _death_flash: bool = false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -56,6 +57,8 @@ func _ready() -> void:
 	EventBus.snek_phase_changed.connect(_on_boss_phase_changed)
 	EventBus.day_phase_changed.connect(_on_day_phase_changed)
 	EventBus.weather_changed.connect(_on_weather_changed)
+	EventBus.player_damaged.connect(_on_player_damaged)
+	EventBus.player_died.connect(_on_player_died)
 	EventBus.state_reset.connect(_on_state_reset)
 	SceneDirector.transition_finished.connect(_on_scene_changed)
 
@@ -142,10 +145,11 @@ func _refresh() -> void:
 			if GameState.is_drunk()
 			else ""
 		)
+		var boss_segment: String = "SKULLY DOWN" if _death_flash else _boss_state
 		_status_label.text = "%s   %s   %s%s" % [
 			DayCycle.label_for(_phase),
 			Weather.label_for(_weather),
-			_boss_state,
+			boss_segment,
 			drunk_tag,
 		]
 	if _health_label != null:
@@ -184,9 +188,20 @@ func _on_tier_changed(tier: int) -> void:
 	_weapon_tier = tier
 	_refresh()
 
+func _on_player_damaged(_amount: int, _remaining: int) -> void:
+	pulse_control(_health_label, 1.25)
+
+
+func _on_player_died() -> void:
+	_death_flash = true
+	pulse_control(_health_label, 1.4)
+	_refresh()
+
+
 func _on_screen_cleared(cleared: int, total: int) -> void:
 	_cleared = cleared
 	_total_screens = total
+	_death_flash = false
 	_refresh()
 
 func _on_level_changed(level: int) -> void:
@@ -251,6 +266,7 @@ func _on_weather_changed(kind: StringName) -> void:
 	_refresh()
 
 func _on_state_reset() -> void:
+	_death_flash = false
 	_chambers = Revolver.CAPACITY
 	_weapon_tier = WeaponUpgrades.TIER_PISTOL
 	_cleared = 0

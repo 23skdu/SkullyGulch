@@ -121,20 +121,24 @@ func apply_damage(amount: int) -> int:
 	var applied: int = before - GameState.health
 	if applied > 0:
 		player_damaged.emit(applied, GameState.health)
+		EventBus.player_damaged.emit(applied, GameState.health)
 		if GameState.health <= 0:
 			# Shipped trail scenes inline Skully without a HealthComponent,
 			# so this fallback must respawn too (it previously left Skully
 			# dead at 0 HP forever).
 			player_died.emit()
+			EventBus.player_died.emit()
 			respawn_at_checkpoint()
 	return applied
 
 func _on_health_damaged(amount: int, _remaining: int) -> void:
 	var remaining: int = GameState.apply_damage(amount)
 	player_damaged.emit(amount, remaining)
+	EventBus.player_damaged.emit(amount, remaining)
 
 func _on_health_died() -> void:
 	player_died.emit()
+	EventBus.player_died.emit()
 	respawn_at_checkpoint()
 
 func respawn_at_checkpoint() -> void:

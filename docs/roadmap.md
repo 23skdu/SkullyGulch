@@ -342,7 +342,7 @@ was committed and pushed to `main` before any step was implemented.
 - [x] **Step 6 — Reload arc animates**: add `EventBus.reload_progress`,
   forward it from `RevolverComponent`, and consume it in `CylinderWidget`
   so the cylinder reload arc tracks the committed 1.6 s reload.
-- [ ] **Step 7 — Player damage/death feedback**: add `EventBus.player_damaged`
+- [x] **Step 7 — Player damage/death feedback**: add `EventBus.player_damaged`
   / `player_died`, emit them from `Player2D`, flash the HUD health readout
   and status on death, and play a pitched-down impact cue from
   `AudioDirector`.

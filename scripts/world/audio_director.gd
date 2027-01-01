@@ -79,6 +79,8 @@ func _ready() -> void:
 	EventBus.dynamite_exploded.connect(_on_dynamite_exploded)
 	EventBus.knife_thrown.connect(_on_knife_thrown)
 	EventBus.tequila_drunk.connect(_on_tequila_drunk)
+	EventBus.player_damaged.connect(_on_player_damaged)
+	EventBus.player_died.connect(_on_player_died)
 	if SceneDirector != null and SceneDirector.has_signal("transition_finished"):
 		SceneDirector.transition_finished.connect(_on_scene_changed)
 
@@ -176,6 +178,14 @@ func _on_knife_thrown(_pos: Vector2) -> void:
 
 func _on_tequila_drunk(_became_drunk: bool) -> void:
 	play_sfx(&"tequila_gulp")
+
+
+func _on_player_damaged(_amount: int, _remaining: int) -> void:
+	play_sfx(&"hit_impact", 0.72)
+
+
+func _on_player_died() -> void:
+	play_sfx(&"hit_impact", 0.45)
 
 func _on_weapon_tier_changed(tier: int) -> void:
 	_weapon_tier = tier
