@@ -14,6 +14,9 @@ func test_transition_rules() -> void:
 	assert_true(SceneRoute.can_transition(&"boot", &"main_menu"))
 	assert_true(SceneRoute.can_transition(&"boot", &"trail_01"))
 	assert_true(SceneRoute.can_transition(&"main_menu", &"trail_01"))
+	# Continue may resume at any campaign checkpoint from the menu hub.
+	assert_true(SceneRoute.can_transition(&"main_menu", &"level_05"))
+	assert_true(SceneRoute.can_transition(&"main_menu", &"level_08"))
 	assert_true(SceneRoute.can_transition(&"trail_01", &"level_02"))
 	assert_false(SceneRoute.can_transition(&"main_menu", &"boot"))
 	assert_true(SceneRoute.can_transition(&"trail_02", &"mine_shaft"))

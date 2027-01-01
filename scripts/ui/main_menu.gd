@@ -4,6 +4,7 @@ extends Control
 ## still go through SceneDirector so transition rules stay in one place.
 
 signal play_requested()
+signal continue_requested()
 signal exit_requested()
 signal link_opened(url: String)
 
@@ -57,14 +58,21 @@ var info_panel: PanelContainer = null
 var info_title: Label = null
 var info_body: RichTextLabel = null
 var last_opened_url: String = ""
+var _save_manager: SaveManager = null
+
 
 func _ready() -> void:
+	_save_manager = SaveManager.new()
+	_save_manager.name = "SaveManager"
+	add_child(_save_manager)
 	info_panel = get_node_or_null("%InfoPanel") as PanelContainer
 	if info_panel == null:
 		info_panel = get_node_or_null("InfoPanel") as PanelContainer
 	info_title = get_node_or_null("InfoPanel/Margin/Stack/Title") as Label
 	info_body = get_node_or_null("InfoPanel/Margin/Stack/Body") as RichTextLabel
 	_bind_button("Play", play)
+	_bind_button("Continue", continue_run)
+	_refresh_continue_button()
 	_bind_button("Controls", _on_controls_pressed)
 	_bind_button("Aboot", _on_about_pressed)
 	_bind_button("Exit", request_exit)
@@ -103,8 +111,41 @@ func play() -> void:
 	play_requested.emit()
 	if not start_scene_on_play:
 		return
+	# Play is New Game: any autosaved run is discarded before the reset
+	# (boot's transition autosave will write the fresh Level 1 state).
+	if _save_manager != null:
+		_save_manager.delete_save()
 	GameState.reset()
 	SceneDirector.request_transition(&"trail_01")
+
+
+## Continue resumes the autosaved run at its stamped checkpoint.
+## Returns false (and requests nothing) when there is no save to load.
+func continue_run() -> bool:
+	if _save_manager == null or not _save_manager.has_save():
+		return false
+	if not _save_manager.load_game(GameState):
+		return false
+	continue_requested.emit()
+	if not start_scene_on_play:
+		return true
+	var target: StringName = GameState.checkpoint
+	if target.is_empty() or target == &"main_menu" or target == &"boot" or not SceneRoute.has_route(target):
+		target = &"trail_01"
+	if not SceneRoute.can_transition(SceneDirector.current_key, target):
+		target = &"trail_01"
+	return SceneDirector.request_transition(target)
+
+
+func has_continue_save() -> bool:
+	return _save_manager != null and _save_manager.has_save()
+
+
+func _refresh_continue_button() -> void:
+	var continue_btn: Button = _get_button("Continue")
+	if continue_btn != null:
+		continue_btn.disabled = not has_continue_save()
+		continue_btn.accessibility_name = "Continue saved run"
 
 func request_exit() -> void:
 	exit_requested.emit()

@@ -83,6 +83,44 @@ func test_github_link_is_available_and_reported_without_opening_a_browser() -> v
 	assert_eq(menu.last_opened_url, MainMenuScript.UNLICENSE_URL)
 	assert_false(menu.show_info(&"unknown"))
 
+func _make_menu() -> Control:
+	var m: Control = MainMenuScene.instantiate() as Control
+	m.set("start_scene_on_play", false)
+	m.set("quit_on_exit", false)
+	m.set("open_links", false)
+	add_child_autofree(m)
+	return m
+
+
+func test_continue_button_disabled_without_save_and_resumes_checkpoint() -> void:
+	var mgr := SaveManager.new()
+	add_child_autofree(mgr)
+	mgr.delete_save()
+	var empty_menu: Control = _make_menu()
+	var empty_btn: Button = empty_menu.get_node("Menu/Continue") as Button
+	assert_not_null(empty_btn)
+	assert_true(empty_btn.disabled, "Continue must be disabled with no save")
+	assert_false(bool(empty_menu.call("continue_run")))
+	# Autosave a Level 5 checkpoint run, then wipe live state.
+	GameState.set_level(5)
+	GameState.set_checkpoint(&"level_05")
+	GameState.add_bounty(40)
+	assert_true(mgr.save_game(GameState))
+	GameState.reset()
+	assert_eq(GameState.level, 1)
+	var menu3: Control = _make_menu()
+	watch_signals(menu3)
+	var cont_btn: Button = menu3.get_node("Menu/Continue") as Button
+	assert_false(cont_btn.disabled, "Continue must enable once a save exists")
+	assert_true(bool(menu3.call("continue_run")))
+	assert_signal_emitted(menu3, "continue_requested")
+	assert_eq(GameState.level, 5)
+	assert_eq(GameState.checkpoint, &"level_05")
+	assert_eq(GameState.bounty, 40)
+	assert_true(mgr.delete_save())
+	GameState.reset()
+
+
 func test_main_menu_has_shaded_3d_desert_diorama() -> void:
 	var container: SubViewportContainer = menu.get_node_or_null("Menu3DContainer") as SubViewportContainer
 	assert_not_null(container)

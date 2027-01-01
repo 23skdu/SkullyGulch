@@ -27,7 +27,9 @@ const ROUTES: Dictionary = {
 
 const ADJACENT: Dictionary = {
 	&"boot": [&"main_menu", &"trail_01"],
-	&"main_menu": [&"trail_01"],
+	# The menu is a hub: Play starts at trail_01, Continue may resume at any
+	# campaign checkpoint a TrailDirector stamped into GameState.
+	&"main_menu": [&"trail_01", &"level_02", &"level_03", &"level_04", &"level_05", &"level_06", &"level_07", &"level_08"],
 	&"trail_01": [&"trail_02", &"level_02", &"main_menu"],
 	&"trail_02": [&"trail_03", &"mine_shaft", &"main_menu"],
 	&"mine_shaft": [&"trail_02", &"main_menu"],

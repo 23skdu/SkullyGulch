@@ -334,7 +334,7 @@ was committed and pushed to `main` before any step was implemented.
   (serialized, backward-compatible), checkpoint stamping by `TrailDirector`
   on level entry, `Boss.reset_encounter()` + director re-reveal on player
   death, and the penalty applied in `Player2D.respawn_at_checkpoint()`.
-- [ ] **Step 5 — Save / Continue wired**: `boot.gd` owns a `SaveManager`
+- [x] **Step 5 — Save / Continue wired**: `boot.gd` owns a `SaveManager`
   that autosaves on boss defeat / level change; `MainMenu` gains a Continue
   button (disabled without a save) that loads and resumes at the saved
   checkpoint; Play (New Game) deletes the old save; `SceneRoute` allows
