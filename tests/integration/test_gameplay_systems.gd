@@ -45,6 +45,10 @@ func _make_hud() -> CanvasLayer:
 		pause_stack.add_child(button)
 	pause.add_child(pause_stack)
 	hud.add_child(pause)
+	var boss_bar := ProgressBar.new()
+	boss_bar.name = "BossHealthBar"
+	boss_bar.visible = false
+	hud.add_child(boss_bar)
 	add_child_autofree(hud)
 	return hud
 
@@ -321,6 +325,29 @@ func test_bosses_fight_back_with_telegraph_and_dodge_counterplay() -> void:
 	boss.set("_attack_cooldown_remaining", 0.0)
 	skully.global_position = boss.global_position + Vector2(-120.0, -192.0)
 	assert_false(boss.call("try_start_attack"))
+
+
+func test_boss_health_bar_tracks_damage_live() -> void:
+	_make_trail()
+	var hud: CanvasLayer = _make_hud()
+	var bar: ProgressBar = hud.get_node("BossHealthBar") as ProgressBar
+	var director: Node = trail.get_node("TrailDirector")
+	var boss: Node2D = trail.get_node("DepthSorted/Snek") as Node2D
+	assert_false(bar.visible)
+	director.reveal_boss()
+	assert_true(bar.visible)
+	assert_almost_eq(bar.value, 100.0, 0.1)
+	boss.apply_damage(4)
+	assert_almost_eq(bar.value, 75.0, 0.1, "16 HP boss at 12 HP must read 75%")
+	boss.apply_damage(4)
+	assert_almost_eq(bar.value, 50.0, 0.1)
+	# Non-boss damage must not move the bar.
+	var rat: Node2D = trail.get_node("DepthSorted/SandRatA") as Node2D
+	rat.apply_damage(1)
+	assert_almost_eq(bar.value, 50.0, 0.1)
+	boss.apply_damage(100)
+	assert_false(bar.visible, "boss defeat hides the bar")
+	assert_almost_eq(bar.value, 0.0, 0.1)
 
 
 func test_game_state_reset_broadcasts_event_bus_and_resets_hud() -> void:

@@ -52,6 +52,8 @@ func _ready() -> void:
 	EventBus.screen_cleared.connect(_on_screen_cleared)
 	EventBus.boss_ready.connect(_on_boss_ready)
 	EventBus.boss_defeated.connect(_on_boss_defeated)
+	EventBus.damage_dealt.connect(_on_damage_dealt)
+	EventBus.snek_phase_changed.connect(_on_boss_phase_changed)
 	EventBus.day_phase_changed.connect(_on_day_phase_changed)
 	EventBus.weather_changed.connect(_on_weather_changed)
 	EventBus.state_reset.connect(_on_state_reset)
@@ -211,10 +213,27 @@ func _on_level_changed(level: int) -> void:
 func _on_boss_ready() -> void:
 	_boss_state = "BOSS AWAITS"
 	if _boss_health_bar != null:
-		_boss_health_bar.value = _boss_health_bar.max_value
+		_boss_health_bar.max_value = 100.0
+		_boss_health_bar.step = 0.1
+		_boss_health_bar.value = 100.0
 		_boss_health_bar.visible = true
 		pulse_control(_boss_health_bar, 1.08)
 	_refresh()
+
+
+func _on_damage_dealt(_amount: int, target: Node) -> void:
+	# Only bosses expose hp_ratio(); wanderers/3D targets leave the bar alone.
+	if _boss_health_bar == null or not _boss_health_bar.visible:
+		return
+	if target == null or not target.has_method("hp_ratio"):
+		return
+	_boss_health_bar.max_value = 100.0
+	_boss_health_bar.value = clampf(float(target.call("hp_ratio")) * 100.0, 0.0, 100.0)
+
+
+func _on_boss_phase_changed(_phase: StringName) -> void:
+	if _boss_health_bar != null and _boss_health_bar.visible:
+		pulse_control(_boss_health_bar, 1.14)
 
 func _on_boss_defeated() -> void:
 	_boss_state = "BOSS DOWN"

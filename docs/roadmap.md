@@ -326,7 +326,7 @@ was committed and pushed to `main` before any step was implemented.
   coverage) and wire `Boss` to run a telegraphed, lane-gated attack cycle
   against the leader using its `BossData` attack stats, counterable by the
   quick-draw dodge i-frames.
-- [ ] **Step 3 — Live boss HP bar**: `HUD` subscribes to
+- [x] **Step 3 — Live boss HP bar**: `HUD` subscribes to
   `EventBus.damage_dealt` (and phase changes) and drives `BossHealthBar`
   from the boss target's `hp_ratio()` for the whole fight.
 - [ ] **Step 4 — Death has teeth**: add pure `scripts/core/death_rules.gd`
