@@ -16,6 +16,8 @@ const CONTROLS_TEXT: String = (
 	"[b]MOVE[/b]   A / D or Left / Right — ride the trail\n"
 	+ "[b]LANES[/b]   W / S or Up / Down — shift between three depth lanes\n"
 	+ "[b]DRAW / STRIKE[/b]   Left mouse or Space — fire weapon, lash bullwhip, or slash Bowie knife\n"
+	+ "[b]DODGE[/b]   Shift or gamepad B — quick-draw dash through attacks (brief invulnerability)\n"
+	+ "[b]AIM UP[/b]   Q or gamepad LB (hold) — aim one lane up while firing\n"
 	+ "[b]SWITCH WEAPON[/b]   Tab — cycle unlocked weapons (Peacemaker, Bowie Knife, Bullwhip, Rifle, Gatling, 8-Shot Shotgun)\n"
 	+ "[b]RELOAD[/b]   R — reload bullets or shotgun shells from your reserve\n"
 	+ "[b]DYNAMITE[/b]   G — lob a lit stick of dynamite (AoE blast across lanes)\n"

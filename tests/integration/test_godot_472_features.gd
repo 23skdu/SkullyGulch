@@ -143,6 +143,31 @@ func test_hdr_controller_and_cylinder_widget_and_target3d() -> void:
 	target.apply_damage(8)
 	assert_eq(GameState.bounty, 5)
 
+func test_player3d_drunk_timer_damage_and_death_parity() -> void:
+	var arena: Node3D = MineShaftScene.instantiate() as Node3D
+	add_child_autofree(arena)
+	var player: Node = arena.get_node("Player3D")
+	# Drunk timer advances inside interiors too (2D parity).
+	for _i: int in range(3):
+		GameState.drink_tequila()
+	assert_true(GameState.is_drunk())
+	player.call("_physics_process", 0.5)
+	assert_almost_eq(GameState.drunk_timer, 59.5, 0.01)
+	var cam: Camera3D = player.get_node("Camera3D") as Camera3D
+	assert_ne(cam.h_offset, 0.0, "drunk camera sway must show in 3D")
+	# Drunk shots still fire (with scatter applied internally).
+	player.call("fire_hitscan_3d")
+	assert_eq(int(player.get("shots_fired")), 1)
+	# Interior damage goes through GameState; death pays the DeathRules cost.
+	assert_eq(int(player.call("apply_damage", 30)), 30)
+	assert_eq(GameState.health, 70)
+	GameState.add_bounty(100)
+	player.call("apply_damage", 500)
+	assert_eq(GameState.health, GameState.max_health)
+	assert_eq(GameState.bounty, 75)
+	assert_eq(GameState.deaths, 1)
+
+
 func test_reload_arc_tracks_committed_reload_progress() -> void:
 	var cyl := CylinderWidget.new()
 	add_child_autofree(cyl)

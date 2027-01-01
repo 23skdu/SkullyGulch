@@ -67,6 +67,11 @@ func fire_hitscan() -> void:
 	var drunk: bool = GameState.is_drunk()
 	var drunk_drift: int = TequilaRules.drunk_lane_drift(_elapsed, shots_fired) if drunk else 0
 	var drunk_y: float = TequilaRules.aim_scatter_y(_elapsed, shots_fired) if drunk else 0.0
+	# aim_up (Q / gamepad LB) deliberately aims one lane up; combined with
+	# (and clamped against) drunk drift so tequila still owns the shot.
+	var aim_offset: int = -1 if Input.is_action_pressed(&"aim_up") else 0
+	var lane_offset: int = clampi(drunk_drift + aim_offset, -1, 1)
+	var aim_y: float = float(aim_offset) * DepthSort.LANE_SPACING
 
 	_tracer_from = from + Vector2(22.0, -6.0)
 	_tracer_style = weapon_tier
@@ -75,8 +80,8 @@ func fire_hitscan() -> void:
 	if weapon_tier == WeaponUpgrades.TIER_SHOTGUN:
 		var pellets: int = WeaponUpgrades.pellet_count_for(weapon_tier)
 		for p: int in range(pellets):
-			var spread_y: float = SHOTGUN_SPREAD_Y[mini(p, SHOTGUN_SPREAD_Y.size() - 1)] + drunk_y
-			var lane_off: int = (p - 1) + drunk_drift
+			var spread_y: float = SHOTGUN_SPREAD_Y[mini(p, SHOTGUN_SPREAD_Y.size() - 1)] + drunk_y + aim_y
+			var lane_off: int = clampi((p - 1) + lane_offset, -2, 2)
 			var pellet_from: Vector2 = from + Vector2(0.0, spread_y * 0.35)
 			var target: Node2D = _resolve_target(pellet_from, eff_range, lane_off)
 			var dest: Vector2 = from + Vector2(eff_range, spread_y)
@@ -89,8 +94,8 @@ func fire_hitscan() -> void:
 		queue_redraw()
 		return
 
-	var target: Node2D = _resolve_target(from, eff_range, drunk_drift)
-	var to: Vector2 = from + Vector2(eff_range, drunk_y)
+	var target: Node2D = _resolve_target(from, eff_range, lane_offset)
+	var to: Vector2 = from + Vector2(eff_range, drunk_y + aim_y)
 	if target != null:
 		to = target.global_position
 		_apply_hit(target, eff_damage)

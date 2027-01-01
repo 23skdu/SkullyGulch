@@ -397,6 +397,32 @@ func test_player_damage_and_death_reach_hud_and_audio() -> void:
 	assert_string_not_contains(status_label.text, "SKULLY DOWN")
 
 
+func test_aim_up_aims_one_lane_up() -> void:
+	_make_trail()
+	var shooting: Node2D = trail.get_node("ShootingComponent") as Node2D
+	var skully: Node2D = trail.get_node("DepthSorted/Skully") as Node2D
+	skully.global_position = Vector2(220.0, 96.0)
+	var low_rat: Node2D = trail.get_node("DepthSorted/SandRatA") as Node2D
+	var high_rat: Node2D = trail.get_node("DepthSorted/SandRatB") as Node2D
+	for pair: Array in [[low_rat, 420.0, 192.0], [high_rat, 620.0, 0.0]]:
+		var rat: Node2D = pair[0] as Node2D
+		rat.set("patrol_width", 0.0)
+		rat.set("_origin_x", float(pair[1]))
+		rat.global_position = Vector2(float(pair[1]), float(pair[2]))
+		rat.set("active", true)
+		rat.visible = true
+		rat.set("health", 50)
+	# Unaimed: the nearest interactable varmint (low lane) takes the shot.
+	shooting.fire_hitscan()
+	assert_lt(int(low_rat.get("health")), 50)
+	assert_eq(int(high_rat.get("health")), 50)
+	# Holding aim_up: the lane-two-away low rat is fenced off, high rat hit.
+	Input.action_press(&"aim_up")
+	shooting.fire_hitscan()
+	Input.action_release(&"aim_up")
+	assert_lt(int(high_rat.get("health")), 50, "aim_up must retarget one lane up")
+
+
 func test_game_state_reset_broadcasts_event_bus_and_resets_hud() -> void:
 	watch_signals(EventBus)
 	var hud: CanvasLayer = _make_hud()

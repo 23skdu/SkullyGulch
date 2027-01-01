@@ -346,7 +346,7 @@ was committed and pushed to `main` before any step was implemented.
   / `player_died`, emit them from `Player2D`, flash the HUD health readout
   and status on death, and play a pitched-down impact cue from
   `AudioDirector`.
-- [ ] **Step 8 — Input & interior parity**: wire `aim_up` in
+- [x] **Step 8 — Input & interior parity**: wire `aim_up` in
   `ShootingComponent` to aim one lane up; make `Player3D` advance the drunk
   timer, scatter 3D shots while drunk (`TequilaRules`), and expose
   `apply_damage()` through `GameState`; document dodge + aim in
