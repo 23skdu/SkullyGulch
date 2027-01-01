@@ -350,6 +350,33 @@ func test_boss_health_bar_tracks_damage_live() -> void:
 	assert_almost_eq(bar.value, 0.0, 0.1)
 
 
+func test_death_costs_bounty_resets_boss_and_respawns() -> void:
+	_make_trail()
+	var director: Node = trail.get_node("TrailDirector")
+	var boss: Node2D = trail.get_node("DepthSorted/Snek") as Node2D
+	var skully: Node2D = trail.get_node("DepthSorted/Skully") as Node2D
+	# TrailDirector stamped this trail as the checkpoint on entry.
+	assert_eq(GameState.checkpoint, &"trail_01")
+	GameState.add_bounty(100)
+	director.reveal_boss()
+	boss.apply_damage(8)
+	assert_eq(int(boss.get("health")), 8)
+	# A lethal hit respawns instead of leaving Skully at 0 HP...
+	skully.apply_damage(200)
+	assert_eq(GameState.health, GameState.max_health)
+	# ...at DeathRules cost: 25% of the carried bounty, counted.
+	assert_eq(GameState.bounty, 75)
+	assert_eq(GameState.deaths, 1)
+	# The boss encounter resets to full and hides while the gate re-locks.
+	assert_eq(int(boss.get("health")), 16)
+	assert_false(bool(boss.get("revealed")))
+	assert_false(bool(boss.get("visible")))
+	# With screens already cleared, the next director tick re-reveals it.
+	director.set("cleared_screens", 5)
+	director.call("_process", 0.016)
+	assert_true(bool(boss.get("revealed")))
+
+
 func test_game_state_reset_broadcasts_event_bus_and_resets_hud() -> void:
 	watch_signals(EventBus)
 	var hud: CanvasLayer = _make_hud()

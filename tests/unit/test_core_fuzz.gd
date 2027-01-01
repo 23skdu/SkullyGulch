@@ -224,3 +224,17 @@ func test_fuzz_boss_attack_rules_invariants() -> void:
 		)
 
 
+func test_fuzz_death_rules_penalty_invariants() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 20261232
+	for _i: int in range(250):
+		var bounty: int = rng.randi_range(-100, 100000)
+		var penalty: int = DeathRules.penalty_for_bounty(bounty)
+		if bounty <= 0:
+			assert_eq(penalty, 0)
+		else:
+			assert_gte(penalty, 1)
+			assert_lte(penalty, DeathRules.PENALTY_CAP)
+			assert_lte(penalty, bounty)
+
+

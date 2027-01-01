@@ -40,9 +40,11 @@ func _perform_transition(key: StringName, payload: Dictionary) -> void:
 	for child: Node in host.get_children():
 		child.queue_free()
 	var next: Node = packed.instantiate()
+	# Publish the new key BEFORE _ready runs so scenes entering now (e.g.
+	# TrailDirector stamping its checkpoint) see themselves, not the old scene.
+	current_key = key
 	host.add_child(next)
 	if next.has_method("apply_transition_payload"):
 		next.call("apply_transition_payload", payload)
-	current_key = key
 	is_transitioning = false
 	transition_finished.emit(key)

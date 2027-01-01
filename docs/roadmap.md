@@ -329,7 +329,7 @@ was committed and pushed to `main` before any step was implemented.
 - [x] **Step 3 — Live boss HP bar**: `HUD` subscribes to
   `EventBus.damage_dealt` (and phase changes) and drives `BossHealthBar`
   from the boss target's `hp_ratio()` for the whole fight.
-- [ ] **Step 4 — Death has teeth**: add pure `scripts/core/death_rules.gd`
+- [x] **Step 4 — Death has teeth**: add pure `scripts/core/death_rules.gd`
   (bounty penalty), a `deaths` stat + `spend_bounty()` on `GameState`
   (serialized, backward-compatible), checkpoint stamping by `TrailDirector`
   on level entry, `Boss.reset_encounter()` + director re-reveal on player

@@ -15,6 +15,7 @@ signal knives_changed(current: int)
 signal shotgun_shells_changed(current: int)
 signal flaming_turds_changed(current: int)
 signal drunk_changed(is_drunk: bool, remaining: float)
+signal deaths_changed(total: int)
 
 const DEFAULT_MAX_HEALTH: int = 100
 const DEFAULT_STARTING_AMMO: int = 12  # +6 in cylinder = 18 total starting bullets
@@ -43,6 +44,7 @@ var knives: int = DEFAULT_KNIVES
 var max_knives: int = DEFAULT_MAX_KNIVES
 var tequila_drinks: int = 0
 var drunk_timer: float = 0.0
+var deaths: int = 0
 var bounty: int = 0
 var checkpoint: StringName = DEFAULT_CHECKPOINT
 var markers: Dictionary = {}
@@ -67,6 +69,7 @@ func reset() -> void:
 	knives = DEFAULT_KNIVES
 	tequila_drinks = 0
 	drunk_timer = 0.0
+	deaths = 0
 	bounty = 0
 	checkpoint = DEFAULT_CHECKPOINT
 	markers = {}
@@ -84,6 +87,7 @@ func reset() -> void:
 	dynamite_changed.emit(dynamite)
 	knives_changed.emit(knives)
 	drunk_changed.emit(false, 0.0)
+	deaths_changed.emit(deaths)
 	bounty_changed.emit(bounty)
 	checkpoint_changed.emit(checkpoint)
 	level_changed.emit(level)
@@ -220,6 +224,24 @@ func add_bounty(value: int) -> int:
 	bounty_changed.emit(bounty)
 	return bounty
 
+func spend_bounty(amount: int) -> bool:
+	if amount <= 0 or bounty < amount:
+		return false
+	bounty -= amount
+	bounty_changed.emit(bounty)
+	return true
+
+## Death cost (DeathRules): drop part of the carried bounty and count
+## the death. Returns the bounty actually lost.
+func apply_death_penalty() -> int:
+	var penalty: int = DeathRules.penalty_for_bounty(bounty)
+	deaths += 1
+	deaths_changed.emit(deaths)
+	if penalty > 0:
+		bounty = maxi(0, bounty - penalty)
+		bounty_changed.emit(bounty)
+	return penalty
+
 func set_checkpoint(key: StringName) -> bool:
 	if key.is_empty():
 		return false
@@ -249,6 +271,8 @@ func serialize() -> Dictionary:
 		"flaming_turds": flaming_turds,
 		"dynamite": dynamite,
 		"knives": knives,
+		"deaths": deaths,
+		"tequila_drinks": tequila_drinks,
 		"bounty": bounty,
 		"checkpoint": String(checkpoint),
 		"markers": markers.duplicate(),
@@ -268,6 +292,8 @@ func deserialize(data: Dictionary) -> bool:
 	flaming_turds = clampi(int(data.get("flaming_turds", 0)), 0, max_flaming_turds)
 	dynamite = clampi(int(data.get("dynamite", DEFAULT_DYNAMITE)), 0, max_dynamite)
 	knives = clampi(int(data.get("knives", DEFAULT_KNIVES)), 0, max_knives)
+	deaths = maxi(0, int(data.get("deaths", 0)))
+	tequila_drinks = maxi(0, int(data.get("tequila_drinks", 0)))
 	bounty = maxi(0, int(data.get("bounty", 0)))
 	checkpoint = StringName(String(data.get("checkpoint", String(DEFAULT_CHECKPOINT))))
 	var loaded_markers: Dictionary = data.get("markers", {})
@@ -280,6 +306,7 @@ func deserialize(data: Dictionary) -> bool:
 	flaming_turds_changed.emit(flaming_turds)
 	dynamite_changed.emit(dynamite)
 	knives_changed.emit(knives)
+	deaths_changed.emit(deaths)
 	bounty_changed.emit(bounty)
 	checkpoint_changed.emit(checkpoint)
 	level_changed.emit(level)

@@ -28,6 +28,13 @@ func _ready() -> void:
 	_enemy_parent = get_node_or_null(enemy_parent_path)
 	EventBus.state_reset.connect(_on_state_reset)
 	EventBus.boss_defeated.connect(_on_boss_defeated)
+	if _leader != null and _leader.has_signal("player_died"):
+		_leader.player_died.connect(_on_player_died)
+	# Entering a trail stamps it as the respawn checkpoint (DeathRules cost
+	# applies on death; see Player2D.respawn_at_checkpoint).
+	var entered_key: StringName = SceneDirector.current_key
+	if entered_key != &"boot" and entered_key != &"main_menu" and SceneRoute.has_route(entered_key):
+		GameState.set_checkpoint(entered_key)
 	call_deferred("_collect_enemies")
 	# Zagreus makes a delayed appearance: never on the first screen, only
 	# after Skully has cleared at least one screen of the trail.
@@ -64,6 +71,9 @@ func _process(_delta: float) -> void:
 		_leader.global_position.x = gate_x
 		x = gate_x
 	if cleared_screens >= total_screens:
+		# After a death reset the boss encounter re-opens here.
+		if not boss_is_revealed:
+			reveal_boss()
 		return
 	if int(_remaining.get(cleared_screens, 0)) > 0:
 		return
@@ -98,6 +108,14 @@ func _on_enemy_defeated(_enemy_id: StringName, enemy: Node) -> void:
 		return
 	var index: int = int(enemy.get("screen_index"))
 	_remaining[index] = maxi(0, int(_remaining.get(index, 0)) - 1)
+
+func _on_player_died() -> void:
+	# Death re-locks the boss gate: the boss resets to full and must be
+	# re-revealed (screens already cleared stay cleared).
+	boss_is_revealed = false
+	if _boss != null and is_instance_valid(_boss) and _boss.has_method("reset_encounter"):
+		_boss.call("reset_encounter")
+
 
 func _on_boss_defeated() -> void:
 	if not boss_is_revealed or next_scene_key.is_empty():

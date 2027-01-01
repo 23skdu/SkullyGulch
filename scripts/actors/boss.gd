@@ -168,6 +168,23 @@ func _start_phase_choreography() -> void:
 	_phase_tween.tween_property(self, "modulate", Color(1.25, 0.82, 0.68, 1.0), 0.12)
 	_phase_tween.tween_property(self, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.18)
 
+## Full reset for a player death: HP, phase, telegraph and visibility all
+## return to their pre-reveal state so the fight can be re-earned.
+func reset_encounter() -> void:
+	health = max_health
+	if _health_comp != null:
+		_health_comp.health = health
+	current_phase = EncounterRules.phase_for_hp_ratio(1.0)
+	revealed = false
+	visible = false
+	is_telegraphing = false
+	_telegraph_remaining = 0.0
+	_attack_cooldown_remaining = 0.0
+	modulate = Color(1.0, 1.0, 1.0, 1.0)
+	if _snake_anim != null:
+		_snake_anim.sync_boss_phase(current_phase)
+
+
 func hp_ratio() -> float:
 	return float(health) / float(maxi(1, max_health))
 

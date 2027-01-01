@@ -106,6 +106,28 @@ func test_bounty_never_decreases() -> void:
 	assert_eq(state.add_bounty(-10), 25)
 	assert_signal_emitted(state, "bounty_changed")
 
+func test_spend_bounty_and_death_penalty() -> void:
+	watch_signals(state)
+	assert_false(state.spend_bounty(1))
+	state.add_bounty(100)
+	assert_true(state.spend_bounty(30))
+	assert_eq(state.bounty, 70)
+	assert_false(state.spend_bounty(71))
+	assert_false(state.spend_bounty(0))
+	assert_false(state.spend_bounty(-5))
+	# Death drops a quarter of the carried bounty (DeathRules) and counts.
+	assert_eq(state.apply_death_penalty(), 17)
+	assert_eq(state.bounty, 53)
+	assert_eq(state.deaths, 1)
+	assert_signal_emitted(state, "deaths_changed")
+	# Dying broke still counts, even when there is nothing to lose.
+	state.spend_bounty(53)
+	assert_eq(state.apply_death_penalty(), 0)
+	assert_eq(state.deaths, 2)
+	state.reset()
+	assert_eq(state.deaths, 0)
+
+
 func test_checkpoint_validation_and_markers() -> void:
 	watch_signals(state)
 	assert_false(state.set_checkpoint(&""))
@@ -125,13 +147,16 @@ func test_serialize_deserialize_round_trip() -> void:
 	state.add_marker(&"brass")
 	state.set_level(2)
 	state.note_screen_cleared()
+	state.apply_death_penalty()
 	var saved: Dictionary = state.serialize()
+	assert_eq(saved.get("deaths"), 1)
 	assert_eq(saved.get("health"), 89)
 	assert_eq(saved.get("level"), 2)
 	assert_eq(saved.get("cleared_in_level"), 1)
 	state.reset()
 	assert_true(state.deserialize(saved))
 	assert_eq(state.health, 89)
-	assert_eq(state.bounty, 9)
+	assert_eq(state.bounty, 7, "death penalty took 2 of the 9 bounty before saving")
+	assert_eq(state.deaths, 1)
 	assert_true(state.has_marker(&"brass"))
 	assert_false(state.deserialize({"version": 99}))

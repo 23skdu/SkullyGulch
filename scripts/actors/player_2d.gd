@@ -122,7 +122,11 @@ func apply_damage(amount: int) -> int:
 	if applied > 0:
 		player_damaged.emit(applied, GameState.health)
 		if GameState.health <= 0:
+			# Shipped trail scenes inline Skully without a HealthComponent,
+			# so this fallback must respawn too (it previously left Skully
+			# dead at 0 HP forever).
 			player_died.emit()
+			respawn_at_checkpoint()
 	return applied
 
 func _on_health_damaged(amount: int, _remaining: int) -> void:
@@ -134,6 +138,8 @@ func _on_health_died() -> void:
 	respawn_at_checkpoint()
 
 func respawn_at_checkpoint() -> void:
+	# Death is never free: bounty penalty + death counter (DeathRules).
+	GameState.apply_death_penalty()
 	GameState.heal(GameState.max_health)
 	if _health != null:
 		_health.health = GameState.health
