@@ -339,7 +339,7 @@ was committed and pushed to `main` before any step was implemented.
   button (disabled without a save) that loads and resumes at the saved
   checkpoint; Play (New Game) deletes the old save; `SceneRoute` allows
   `main_menu` → any campaign level so Continue is a legal transition.
-- [ ] **Step 6 — Reload arc animates**: add `EventBus.reload_progress`,
+- [x] **Step 6 — Reload arc animates**: add `EventBus.reload_progress`,
   forward it from `RevolverComponent`, and consume it in `CylinderWidget`
   so the cylinder reload arc tracks the committed 1.6 s reload.
 - [ ] **Step 7 — Player damage/death feedback**: add `EventBus.player_damaged`

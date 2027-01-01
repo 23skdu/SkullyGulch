@@ -143,6 +143,26 @@ func test_hdr_controller_and_cylinder_widget_and_target3d() -> void:
 	target.apply_damage(8)
 	assert_eq(GameState.bounty, 5)
 
+func test_reload_arc_tracks_committed_reload_progress() -> void:
+	var cyl := CylinderWidget.new()
+	add_child_autofree(cyl)
+	EventBus.revolver_reload_started.emit(6)
+	assert_almost_eq(cyl.reload_ratio, 0.0, 0.001)
+	EventBus.reload_progress.emit(0.5)
+	assert_almost_eq(cyl.reload_ratio, 0.5, 0.001, "arc must follow reload progress")
+	EventBus.reload_progress.emit(1.7)
+	assert_almost_eq(cyl.reload_ratio, 1.0, 0.001, "progress clamps to a full arc")
+	EventBus.revolver_reload_finished.emit(6)
+	assert_almost_eq(cyl.reload_ratio, 0.0, 0.001)
+	# And the component forwards real reload ticks onto the bus.
+	var gun_script: GDScript = preload("res://scripts/components/revolver_component.gd")
+	var gun: Node = gun_script.new()
+	add_child_autofree(gun)
+	watch_signals(EventBus)
+	gun.call("_on_reload_progress", 0.25)
+	assert_signal_emitted_with_parameters(EventBus, "reload_progress", [0.25])
+
+
 func test_snek_reference_fight_fits_under_four_minutes() -> void:
 	# §10 Risk Mitigation: assert a reference Snek fight completes well under 240s.
 	var boss_data: BossData = load("res://resources/bosses/snek.tres") as BossData

@@ -115,6 +115,7 @@ func set_tier(value: int) -> void:
 
 func _on_reload_progress(ratio: float) -> void:
 	reload_progress.emit(ratio)
+	EventBus.reload_progress.emit(ratio)
 
 func _on_dry_fired() -> void:
 	EventBus.revolver_dry_fired.emit()

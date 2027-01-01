@@ -18,6 +18,7 @@ func _ready() -> void:
 	EventBus.revolver_dry_fired.connect(_on_dry_fired)
 	EventBus.revolver_reload_started.connect(_on_reload_started)
 	EventBus.revolver_reload_finished.connect(_on_reload_finished)
+	EventBus.reload_progress.connect(_on_reload_progress)
 	EventBus.state_reset.connect(_on_state_reset)
 	queue_redraw()
 
@@ -38,7 +39,12 @@ func _on_dry_fired() -> void:
 	_animate_kick(0.92)
 
 func _on_reload_started(_needed: int) -> void:
-	reload_ratio = 0.15
+	reload_ratio = 0.0
+	queue_redraw()
+
+
+func _on_reload_progress(ratio: float) -> void:
+	reload_ratio = clampf(ratio, 0.0, 1.0)
 	queue_redraw()
 
 func _on_reload_finished(_count: int) -> void:
