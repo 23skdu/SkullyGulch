@@ -83,7 +83,7 @@ func _ready() -> void:
 	if version_label == null:
 		version_label = get_node_or_null("VersionLabel") as Label
 	if version_label != null:
-		var ver: String = String(ProjectSettings.get_setting("application/config/version", "0.2.0"))
+		var ver: String = String(ProjectSettings.get_setting("application/config/version", "0.3.0"))
 		version_label.text = "v%s" % ver
 	var daily_label: Label = get_node_or_null("%DailyBestLabel") as Label
 	if daily_label == null:

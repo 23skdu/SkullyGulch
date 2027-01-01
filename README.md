@@ -12,10 +12,11 @@
 
 ## Features
 
-- Seven-level campaign (Levels 1–7) with themed monsters and bosses
+- Eight-level campaign (Levels 1–8) with themed monsters and bosses
 - Six-shooter resource loop: six chambers, dry-fires, 1.6 s committed reloads
 - Weapon progression: Peacemaker → Repeater Rifle → Gatling → Double-Barrel Shotgun
 - Three depth lanes, lane-gated hits, quick-draw dodge
+- Bosses that fight back (telegraphed phase attacks) with a live HP bar, death penalties, checkpoints, autosave/Continue, and a persisted sound toggle
 - Local-clock day cycle (dawn/day/dusk/night), weather (heat/rain/lightning)
 - Interiors as 3D FPS vignettes sharing the same player state and damage model
 - Deterministic seeded systems, 100% unit coverage on core logic

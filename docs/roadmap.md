@@ -4,21 +4,23 @@ This project is released under the [Unlicense](https://unlicense.org).
 
 **Target Engine:** Godot 4.7.2 stable  
 **Reference Specification:** [`docs/design.md`](design.md)  
-**Latest Release:** `v0.2.2` (2026-11-19)  
-**Status:** Phases 0–11 complete; **100% core unit & fuzz coverage** (all `scripts/core/` modules + Python scripts), **0 orphans**, **26/26 sprites validated**, and green local/GitHub Pages CI. Phase 12 (deep-audit fixes, 10 steps) is planned below; baseline re-verified 2026-12-31: `make check` green, 156 GUT tests / 10,822 asserts passing.
+**Latest Release:** `v0.3.0` (Phase 12)  
+**Status:** Phases 0–12 complete (v0.3.0); **100% core unit & fuzz coverage** (27 `scripts/core/` modules + Python scripts), **0 orphans**, **26/26 sprites validated**, 185 GUT tests passing, and green local/GitHub Pages CI. Phase 12 closed the deep-audit gaps listed in §1.
 
 ---
 
 ## 1. Executive Summary
 
-Skully Gulch has a clean, disciplined vertical slice: 14 pure `scripts/core/` modules at **100% public-API unit coverage**, an orphan-guarded GUT 9.7.1 test suite, a deterministic 13-sprite generator, a playable 2D two-level skeleton (`trail_01.tscn` and `level_02.tscn`), and a working GitHub Pages Web export pipeline.
+Skully Gulch is a complete 8-level campaign (Levels 1–8, Snek → Obsidian King) built on 27 pure `scripts/core/` rule modules at **100% public-API unit coverage**, a 185-test orphan-guarded GUT suite, 26 validated sprites, 3D FPS interior vignettes, and a GitHub Pages web pipeline. Phases 0–11 (below) shipped the architecture, combat loop, rendering/audio features, interiors, and content; Phase 12 (2026-12-31 deep audit) fixed what those phases left behind:
 
-However, a detailed audit of the repository against [`docs/design.md`](design.md) reveals four major categories of gaps:
+1. **Campaign chain bug** — `level_07` skipped straight to the menu, making Level 8 unreachable; BossData destinations for Hooch/Sunless Warden were stale and the HUD misnamed the Level 8 boss (Step 1).
+2. **Passive bosses** — every boss authored attack damage/cooldown/range but never attacked; bosses now run telegraphed, phase-scaled, lane-gated strikes (Step 2).
+3. **Dead feedback loops** — the boss HP bar never moved, the cylinder reload arc was frozen, and player damage/death reached neither HUD nor audio (Steps 3, 6, 7).
+4. **Free, broken death** — checkpoints were never stamped, death healed for free with no penalty, and the shipped Skully (no HealthComponent in trail scenes) never respawned at all (Step 4).
+5. **Unwired persistence & input** — `SaveManager` existed only in tests (no autosave/Continue), `aim_up` was read by no script, and `Player3D` ignored drunk/damage state (Steps 5, 8).
+6. **Silent test-suite shrinkage** — two integration scripts had parse errors (bad GUT/AudioServer API names) and were silently ignored by GUT while `make check` stayed green; the Makefile test target now fails on any script-load error output, and `SwingDoorButton` (also unparseable) was repaired and screenshot-verified (post-Step-9 fix commit).
 
-1. **Five P0 runtime/contract bugs** — including a broken Level 1 → Level 2 transition (`SceneRoute` rejects `trail_01` → `level_02`), a disconnected `EventBus.state_reset` bridge, UTC-instead-of-local time in `DayCycleController`, a misaligned day-cycle distance span, and unwired `DamageMath`.
-2. **Zero Godot 4.7.2 runtime features adopted yet** — all 10 runtime features specified in §2.2 (`DrawableTexture2D`, `GradientTexture2D.FILL_CONIC`, `CollisionShape2D.one_way_collision_direction`, `Control.offset_transform_*`, `Tween.tween_await()`, `AreaLight3D`, `VirtualJoystick`, `InputEvent.device` routing, screen-reader landmarks, and HDR output) are currently unimplemented.
-3. **Missing core gameplay & architecture layers** — no `resources/` (`.tres` data assets), no actor component suite (`HealthComponent`, `HitboxComponent`, `HurtboxComponent`, `MotionComponent`, `LootComponent`, `StateMachine`), no enemy attacks or player damage/death loop, no ammo pickups (risk of ammo soft-lock), no multi-phase boss mechanics, no audio bus/director, no shaders (`shaders/` is empty), and no save-file persistence.
-4. **Unbuilt 3D FPS interiors and placeholder trail segments** — `mine_shaft.tscn`, `mission_house.tscn`, `snek_lair.tscn`, and `trail_02..06.tscn` / `snek_approach.tscn` are empty 3-line `Node2D` stubs.
+§§2–4 below are the historical Phase-0 baseline/audit retained for traceability; every row there was closed by Phases 0–12 (see the checked boxes in §5).
 
 ---
 
@@ -27,17 +29,19 @@ However, a detailed audit of the repository against [`docs/design.md`](design.md
 | Area | Status | Evidence |
 | --- | --- | --- |
 | Engine pinning & CI | Implemented | `project.godot` (`4.7`, `Forward Plus`), `Makefile` (`check-godot` enforces `4.7.2*`), `.github/workflows/publish-web.yml` |
-| Pure core logic & unit tests | Implemented (100% API coverage) | 14 modules in `scripts/core/` mirrored by `tests/unit/test_*.gd`; `scripts/check_coverage.py` passes |
+| Pure core logic & unit tests | Implemented (100% API coverage) | 27 modules in `scripts/core/` mirrored by `tests/unit/test_*.gd` plus a seeded fuzz suite; `scripts/check_coverage.py` passes; 185 GUT tests total |
 | Autoloads & Boot shell | Implemented | `EventBus`, `GameState`, `SceneDirector`; `scenes/boot/boot.tscn` hosts `WorldHost`, `TransitionLayer`, persistent `HUD` + `PausePanel` |
 | Main Menu | Implemented | `scenes/ui/main_menu.tscn` + `scripts/ui/main_menu.gd` (Play, Game Keys, Story, Aboot, Exit, tumbleweeds, InfoPanel) |
-| 2D Crawl Vertical Slice | Partial | `trail_01.tscn` (5 screens + Snek) and `level_02.tscn` (3 screens + Hooch), procedural `Road`, `SkyController`, `WeatherController`, `Macaroni`, `Tumbleweed`, `RevolverComponent` |
-| Asset pipeline | Implemented (stand-ins) | `scripts/generate_sprites.py` produces 13/13 validated 1024×1024 RGBA PNGs (`assets/sprites/manifest.json`); `sfx_macaroni_meow.wav` (CC0) |
+| 2D Crawl Campaign | Implemented | 8 levels (`trail_01` 5 screens + Snek through `level_08` + Obsidian King), procedural `Road`, `SkyController`, `WeatherController`, `Macaroni`, `ZagreusCat`, ordnance, tequila/dodge systems; bosses fight back with telegraphed phase attacks |
+| Asset pipeline | Implemented (stand-ins) | `scripts/generate_sprites.py` produces 26/26 validated 1024×1024 RGBA PNGs (`assets/sprites/manifest.json`); synthesized CC0 SFX/music WAVs via `scripts/generate_audio.py` |
 
 ---
 
 ## 3. Critical Bugs & Contract Violations (P0)
 
-These defects exist in the shipped code today and should be fixed before adding new features:
+All five were fixed in Phase 0 (see §5 checkboxes) and are retained here as the historical record:
+
+These defects existed in the shipped code at the time of the Phase-0 audit:
 
 | ID | Location | Defect | Design Contract Violated |
 | --- | --- | --- | --- |
@@ -50,6 +54,8 @@ These defects exist in the shipped code today and should be fixed before adding 
 ---
 
 ## 4. Detailed Gap Analysis
+
+> Historical Phase-0 audit. Every row was closed by Phases 0–11; Phase 12 (§5) then closed the 10 further gaps found in the 2026-12-31 re-audit.
 
 ### 4.1 Godot 4.7.2 Feature Adoption (§2.1, §2.2, §7.2, §7.4)
 
@@ -356,7 +362,7 @@ was committed and pushed to `main` before any step was implemented.
   (`user://settings.json`, following the daily-scores store pattern), apply
   bus gain/mute in `AudioDirector`, and add a Sound toggle to the pause
   panel wired by `HUD`.
-- [ ] **Step 10 — Docs & release sync**: rewrite roadmap §1–§2 against the
+- [x] **Step 10 — Docs & release sync**: rewrite roadmap §1–§2 against the
   shipped game, fix the stale `design.md`/`README.md` claims listed in the
   audit table, bump `project.godot` to `0.3.0`, check every Phase 12 box,
   and deploy the web build to GitHub Pages (manual `publish-web` dispatch).
@@ -377,4 +383,5 @@ succeeds.
 | **P2 (Polish)** | Phase 3 & Phase 4 | Adopts core Godot 4.7.2 visual/UI/input features (`DrawableTexture2D`, `FILL_CONIC`, HDR, `offset_transform_*`, `VirtualJoystick`, landmarks) + shaders & audio |
 | **P3 (Expansion)** | Phase 5 | Delivers 3D FPS interior vignettes with `AreaLight3D` and resolves placeholder scenes |
 | **P4 (Ship)** | Phase 6 | Final painted animations, strict CI linting, and 4-platform release packaging |
-| **P0 (Now)** | Phase 12 Steps 1–2 | Un-skips Level 8 and makes bosses a real threat again |
+| **P0 (Done)** | Phase 12 Steps 1–2 | Un-skips Level 8 and makes bosses a real threat again |
+| **P1 (Done)** | Phase 12 Steps 3–10 | Live boss bar/reload arc, death/checkpoint/save wiring, feedback, 3D parity, sound settings, docs sync (v0.3.0) |

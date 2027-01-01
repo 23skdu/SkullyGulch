@@ -16,6 +16,9 @@
 **Level 3 finale:** Three cleared screens across Iron Mesa open the gate to **Ironjaw**, a cursed clockwork locomotive steed  
 **Level 4 finale:** Three cleared screens across Brimstone Canyon open the gate to **El Vesper**, a cathedral bell-wraith gunslinger  
 **Level 5 finale:** Three cleared screens across the Cathedral of Dust open the gate to **The Pale Marshal**, a gilded skeleton warlord
+**Level 6 finale:** Three cleared screens across Deadwood Quarry open the gate to **Big Red**, a crimson furnace bull-golem
+**Level 7 finale:** Three cleared screens across the Crimson Terminus open the gate to **The Sunless Warden**, an eclipse-crowned arch-sentinel
+**Level 8 finale:** Three cleared screens across the Obsidian Crown open the gate to **The Obsidian King**, completing the campaign
 
 ---
 
@@ -205,53 +208,46 @@ Tumbleweeds sit on layer 1 (`world`) with no hitbox and no mask: they roll throu
 ```text
 SkullyGulch/
 ├── .github/workflows/
-│   └── publish-web.yml       # verify + export + deploy to GitHub Pages
+│   └── publish-web.yml       # manual-dispatch verify + export + deploy to GitHub Pages
 ├── project.godot
 ├── Makefile
 ├── docs/
-│   └── design.md                 # this document
+│   ├── design.md                 # this document
+│   └── roadmap.md                # gap analysis & phase roadmap (Phases 0–12)
 ├── assets/
 │   ├── sprites/
-│   │   ├── manifest.json         # 13 asset IDs, paths, roles, dimensions
-│   │   ├── characters/skully_gulch.png
-│   │   ├── sidekicks/macaroni.png
-│   │   ├── enemies/{sand_rat,sneklet,dust_devil,grave_hound,cactus_goolem,gilded_vulture}.png
-│   │   ├── environment/tumbleweed.png
-│   │   ├── ui/{main_menu_background,aboot_boot}.png
-│   │   └── boss/{snek,hooch}.png
-│   ├── audio/
-│   │   ├── sfx_macaroni_meow.wav  # CC0 one-shot, see CREDITS.md
-│   │   └── CREDITS.md
+│   │   ├── manifest.json         # 26 asset IDs, paths, roles, dimensions
+│   │   ├── characters/, sidekicks/, enemies/, environment/, boss/
+│   │   └── ui/                   # menu plate, boot icon, app icon, HUD atlas
+│   ├── audio/                    # synthesized CC0 SFX + per-scene music WAVs
+│   └── web/                      # favicon.ico for the web export
 ├── scenes/
 │   ├── boot/boot.tscn            # Main, WorldHost, persistent HUD + pause panel
 │   ├── ui/main_menu.tscn
-│   ├── trail/segments/
-│   │   ├── trail_01.tscn         # Level 1: road, 5 screens, Snek
-│   │   ├── level_02.tscn         # Level 2: road, 3 screens, Hooch
-│   │   ├── trail_02..06.tscn, snek_approach.tscn  # route placeholders
-│   └── interiors/                # mine_shaft, mission_house, snek_lair (placeholders)
+│   ├── trail/segments/           # trail_01 + level_02..level_08 (8-level campaign)
+│   │                             # + trail_02..06 / snek_approach side segments
+│   ├── interiors/                # mine_shaft, mission_house, snek_lair (3D FPS)
+│   ├── actors/                   # skully, macaroni, wanderer, boss, tumbleweed prefabs
+│   ├── pickups/pickup.tscn
+│   └── props/                    # cactus, rubble (Scene Paint Mode props)
+├── resources/                    # typed .tres: weapons, enemies, bosses, loot, rooms, UI
+├── shaders/                      # sand_conic, heat_haze, emissive_flash, menu_* (3D diorama)
 ├── scripts/
-│   ├── boot.gd
+│   ├── boot.gd                   # owns SaveManager autosave-on-level-entry
 │   ├── autoload/scene_director.gd
-│   ├── core/                     # pure rules: event_bus, game_state, scene_route,
-│   │                             # revolver, damage_math, encounter_rules,
-│   │                             # macaroni_rules, depth_sort, tumbleweed_rules,
-│   │                             # day_cycle, trail_progress, weapon_upgrades,
-│   │                             # celestial, weather
-│   ├── actors/                   # player_2d, macaroni, wanderer, tumbleweed, boss
-│   ├── components/               # revolver_component
-│   ├── world/                    # road, shooting_component, trail_director,
-│   │                             # weapon_upgrade_controller, day_cycle_controller,
-│   │                             # sky_controller, weather_controller
-│   ├── ui/                       # main_menu, hud
-│   ├── generate_sprites.py       # deterministic 13-PNG renderer
-│   ├── check_assets.py
-│   ├── check_coverage.py
-│   └── check_deadcode.py
+│   ├── core/                     # 27 pure rule modules (see §3.2), each unit-tested
+│   ├── actors/                   # player_2d/3d, boss, wanderer, macaroni, zagreus, pools
+│   ├── components/               # health, motion, hitbox/hurtbox, loot, revolver, ordnance, save
+│   ├── ai/                       # StateMachine + State
+│   ├── world/                    # road, shooting, trail_director, sky, weather, audio, decals
+│   ├── ui/                       # main_menu, hud, cylinder widget, touch controls, swing doors
+│   ├── resources/                # WeaponData, EnemyData, BossData, LootTable, RoomData
+│   ├── generate_*.py             # deterministic sprite/audio/atlas generators
+│   └── check_*.py                # asset/coverage/deadcode/web-export gates
 └── tests/
-    ├── unit/                     # GUT tests mirroring scripts/core
-    ├── integration/              # scene load / gameplay systems tests
-    ├── python/                   # tests for verification scripts and sprite generator
+    ├── unit/                     # 28 GUT files mirroring scripts/core (+ fuzz suite)
+    ├── integration/              # 9 GUT files: smoke, gameplay, campaign chain, 4.7 features…
+    ├── python/                   # tests for the verification/generator scripts
     └── gut_orphan_guard.gd
 ```
 
@@ -388,6 +384,15 @@ Each monster's `StateMachine` is a `Node` with `State` resources. States are sma
 
 `HUD` lives in `boot.tscn`, outside `WorldHost`, so it survives every scene swap. It shows:
 
+- **AMMO** — loaded chambers / reserve rounds (or `SHELLS x / y`, or `INF` for melee), updated on `chambers_changed` and `ammo_changed`, plus the `CylinderWidget` six-chamber visual whose reload arc tracks `EventBus.reload_progress`.
+- **WEAPON** — the current `WeaponUpgrades.name_for(tier)` plus ordnance counts (`DYN`, `KNV`, `TURDS`, and a `[C]` craft hint).
+- **LEVEL / SCREEN** — progress from `screen_cleared` and `GameState.level`.
+- **STATUS** — day phase, weather label, and boss state (`<BOSS> AWAITS` per level, `BOSS AWAITS`, `BOSS DOWN`, or `SKULLY DOWN` after a death until the next screen clears).
+- **HP / BOUNTY** — health readout (pulsed on `EventBus.player_damaged`) and bounty with the daily-best high score.
+- **BossHealthBar** — a live bar driven by `EventBus.damage_dealt` boss `hp_ratio()` and pulsing on phase changes, visible only during a boss fight.
+
+Esc toggles pause (`PROCESS_MODE_ALWAYS` keeps the HUD responsive while the tree is paused) and opens a panel with **Resume**, a persisted **Sound toggle** (`SOUND: ON/OFF`, applied by `AudioDirector` to every bus), **Exit to Menu**, and **Quit Game**. Exit to Menu clears the tree pause, calls `GameState.reset()`, and routes through `SceneDirector` to `main_menu`, so players can leave a run at any time.
+
 - **AMMO** — loaded chambers / reserve rounds, updated on `chambers_changed` and `ammo_changed`.
 - **WEAPON** — the current `WeaponUpgrades.name_for(tier)`.
 - **LEVEL / SCREEN** — progress from `screen_cleared` and `GameState.level`.
@@ -397,7 +402,7 @@ Esc toggles pause (`PROCESS_MODE_ALWAYS` keeps the HUD responsive while the tree
 
 ### 5.11 Bosses
 
-`Boss` is a shared `Node2D` shell configured by scene exports (`boss_id`, `display_name`, `max_health`, `reward_level`). It starts invisible, joins the `shootable` group, and only accepts damage after `TrailDirector` calls `reveal()`. On death it emits `boss_defeated`, awards bounty, advances `GameState` to the reward level, and frees itself. Snek (`reward_level = 2`) hands the player Level 2 and the rifle; Hooch (`reward_level = 3`) completes the run and returns to the menu.
+`Boss` is a shared `Node2D` shell configured by scene exports (`boss_id`, `display_name`, `max_health`, `reward_level`). It starts invisible, joins the `shootable` group, and only accepts damage after `TrailDirector` calls `reveal()`. On death it emits `boss_defeated`, awards bounty, advances `GameState` to the reward level, and frees itself. Snek (`reward_level = 2`) hands the player Level 2 and the rifle; the Obsidian King (`reward_level = 9`) completes the 8-level campaign and returns to the menu. Once revealed, a boss also fights back: `BossAttackRules` scales its `BossData` attack damage/cooldown by phase, telegraphs each strike (red flash), and only lands it if the player is still in range and an interactable lane — a quick-draw dodge negates it. Player death calls `Boss.reset_encounter()` (full HP/phase, hidden) and re-locks the TrailDirector gate until screens are re-cleared.
 
 ---
 
@@ -473,7 +478,7 @@ Art direction note: "realistic" here means believable materials, anatomy, and we
 - **Level 7 (`level_07.tscn` — The Crimson Terminus):** 3 screens of Phantom Outlaws and Brimstone Drakes; ends with **The Sunless Warden** (`boss.sunless_warden`, eclipse-crowned arch-sentinel) → `level_08`.
 - **Level 8 (`level_08.tscn` — The Obsidian Crown):** 3 screens of Obsidian Rattlers and Lantern Jackals with roadside shells, bullets, and tequila; ends with **The Obsidian King** (`boss.obsidian_king`) → returns to `main_menu`, completing the 8-level campaign.
 
-Interiors (`mine_shaft.tscn`, `mission_house.tscn`, `snek_lair.tscn`) and later trail segments remain routed placeholders for future content; the shipped two-level loop is entirely 2D.
+Interiors (`mine_shaft.tscn`, `mission_house.tscn`, `snek_lair.tscn`) are built 3D FPS vignettes (Player3D + AreaLight3D + Target3D guardians, entered via `Portal2D` from the side trail segments and exited with markers/bounty through the return payload); the side segments `trail_02..06.tscn` / `snek_approach.tscn` are playable prefab-based trails.
 
 ---
 
@@ -481,7 +486,7 @@ Interiors (`mine_shaft.tscn`, `mission_house.tscn`, `snek_lair.tscn`) and later 
 
 ### 7.1 Sprite pipeline
 
-1. `make sprites` runs `scripts/generate_sprites.py`, a dependency-free Python renderer that reads `assets/sprites/manifest.json` and writes 1024×1024 RGBA PNGs for the full cast. `make sprites-force` deterministically rebuilds all thirteen files (Skully, Macaroni, two Level 1 monsters, a tumbleweed, four later-level enemies, Snek, Hooch, the sunset main-menu background plate, and the Aboot boot icon).
+1. `make sprites` runs `scripts/generate_sprites.py`, a dependency-free Python renderer that reads `assets/sprites/manifest.json` and writes 1024×1024 RGBA PNGs for the full cast. `make sprites-force` deterministically rebuilds all 26 manifest assets (the full cast, bosses, menu plate, icons, and HUD atlas).
 2. `assets/sprites/manifest.json` records `id`, `path`, `role`, `expected_width`, `expected_height`, `requires_alpha`, `status`, and the canonical art prompt for each asset. Generated files are committed so the project imports without a generation step.
 3. `make check-assets` runs `scripts/check_assets.py`: verifies every manifest entry exists, is a PNG with alpha (color type 4/6 or `tRNS`), meets 512 px minimum dimensions, and is not suspiciously empty (< 20 KB).
 4. Animators replace the generated stand-ins with painted frames or convert them into atlas sheets using Aseprite; sheets keep the same palette and light direction. Atlas regions are imported as `AtlasTexture` and used with `AnimatedSprite2D`.
@@ -526,31 +531,27 @@ Because every production rule lives in `scripts/core/`, passing the gate means *
 
 ```text
 tests/
-├── unit/
-│   ├── test_game_state.gd
-│   ├── test_scene_route.gd
-│   ├── test_encounter_rules.gd
-│   ├── test_damage_math.gd
-│   ├── test_event_bus.gd
-│   ├── test_revolver.gd          # six-shot fire / dry-fire / timed reload
-│   ├── test_macaroni_rules.gd    # seeded wander + meow cadence
-│   ├── test_depth_sort.gd        # lanes, z-index, interaction gating
-│   ├── test_tumbleweed_rules.gd  # harmless roll / wrap / spin
-│   ├── test_day_cycle.gd         # local clock + progress -> dawn/day/dusk/night
-│   ├── test_trail_progress.gd    # screen bounds, five/three-screen gates, labels
-│   ├── test_weapon_upgrades.gd   # tier unlocks, names, cadence, automatic fire
-│   ├── test_celestial.gd         # sun/moon arcs and horizon position
-│   └── test_weather.gd           # seeded variants, intensity, labels, tints
-├── integration/
-│   ├── test_scene_smoke.gd       # loads every routed scene with zero orphans
-│   ├── test_trail_gameplay.gd    # YSort, reload, Macaroni, tumbleweed scene checks
+├── unit/                     # one test_<module>.gd per scripts/core module (27 modules)
+│   ├── test_game_state.gd, test_scene_route.gd, test_event_bus.gd, test_revolver.gd
+│   ├── test_damage_math.gd, test_encounter_rules.gd, test_depth_sort.gd, test_day_cycle.gd
+│   ├── test_trail_progress.gd, test_weapon_upgrades.gd, test_celestial.gd, test_weather.gd
+│   ├── test_macaroni_rules.gd, test_tumbleweed_rules.gd, test_loot_rules.gd, test_save_rules.gd
+│   ├── test_input_router_rules.gd, test_daily_high_score_rules.gd, test_bullet_rules.gd
+│   ├── test_dynamite_rules.gd, test_throwing_knife_rules.gd, test_tequila_rules.gd
+│   ├── test_zagreus_rules.gd, test_dodge_rules.gd, test_boss_attack_rules.gd
+│   ├── test_death_rules.gd, test_settings_rules.gd
+│   └── test_core_fuzz.gd     # seeded property/fuzz invariants across all core modules
+├── integration/              # 9 files / 185 tests total with unit (0 orphans asserted)
+│   ├── test_scene_smoke.gd       # every routed scene loads
+│   ├── test_campaign_chain.gd    # full 8-level chain, boss rewards, HUD boss names
+│   ├── test_trail_gameplay.gd    # YSort, reload, Macaroni, tumbleweeds
+│   ├── test_gameplay_systems.gd  # hitscan, tiers, screens, bosses, HUD/pause, death/respawn
+│   ├── test_new_weapons_and_levels.gd  # switching, ordnance, tequila, Zagreus, L6–L8
+│   ├── test_phase1_components.gd # resources, prefabs, components, save/load, boss phases
+│   ├── test_godot_472_features.gd# state machines, ledges, decals, shaders, audio, interiors, settings
 │   ├── test_day_cycle.gd         # local-clock tint and sunrise/sunset signals
-│   ├── test_main_menu.gd         # buttons, info panels, GitHub link, sunset backdrop
-│   └── test_gameplay_systems.gd  # road, activation, hitscan, tiers, screens, sky,
-│                                 # weather, HUD/pause/exit, Snek and Hooch bosses
-├── python/
-│   ├── test_verification_scripts.py
-│   └── test_generate_sprites.py
+│   └── test_main_menu.gd         # buttons, info panels, Continue/save flow, 3D diorama
+├── python/                   # verification-script, generator, and web-export tests
 └── gut_orphan_guard.gd
 ```
 
