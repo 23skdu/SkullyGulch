@@ -202,8 +202,10 @@ func _on_level_changed(level: int) -> void:
 			_boss_state = "PALE MARSHAL AWAITS"
 		6:
 			_boss_state = "BIG RED AWAITS"
-		_:
+		7:
 			_boss_state = "SUNLESS WARDEN AWAITS"
+		_:
+			_boss_state = "OBSIDIAN KING AWAITS"
 	_refresh()
 
 func _on_boss_ready() -> void:

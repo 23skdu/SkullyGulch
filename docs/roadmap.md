@@ -314,7 +314,7 @@ was committed and pushed to `main` before any step was implemented.
 | 9 | Audio buses exist (`Music`, `SFX`, `Ambience`, `InteriorReverb`) but there is no user-facing volume/mute control and nothing persisted — the pause panel is Resume / Exit / Quit only |
 | 10 | Docs drift from the shipped game: roadmap §1–§2 still describe the pre-Phase 0 codebase as current; `docs/design.md` §4.1/§7.1 say 13 sprites and interiors are placeholders, §5.10 lists only 4 HUD labels, §8.2 omits most test files; `README.md` says "seven-level campaign" for an 8-level game; `CONTROLS_TEXT` omits the Phase 11 dodge action; `project.godot` still reports `0.2.2` |
 
-- [ ] **Step 1 — Fix the campaign chain (`level_07` → `level_08`)**: point
+- [x] **Step 1 — Fix the campaign chain (`level_07` → `level_08`)**: point
   `level_07.tscn`'s `TrailDirector.next_scene_key` at `level_08`; correct the
   stale `next_scene_key` values in `hooch.tres` (→ `level_03`) and
   `sunless_warden.tres` (→ `level_08`); give `HUD._on_level_changed` explicit
