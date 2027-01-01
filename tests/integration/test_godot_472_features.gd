@@ -155,10 +155,10 @@ func test_settings_store_drives_audio_bus_gain_and_mute() -> void:
 	add_child_autofree(audio)
 	audio.call("apply_settings", store.load_settings())
 	var sfx_idx: int = AudioServer.get_bus_index("SFX")
-	assert_true(AudioServer.is_bus_muted(sfx_idx))
+	assert_true(AudioServer.is_bus_mute(sfx_idx))
 	assert_almost_eq(AudioServer.get_bus_volume_db(sfx_idx), linear_to_db(0.5), 0.01)
 	EventBus.settings_changed.emit({"volume": 1.0, "muted": false})
-	assert_false(AudioServer.is_bus_muted(sfx_idx))
+	assert_false(AudioServer.is_bus_mute(sfx_idx))
 	assert_almost_eq(AudioServer.get_bus_volume_db(sfx_idx), 0.0, 0.01)
 	# Restore neutral bus state for the rest of the suite.
 	EventBus.settings_changed.emit(SettingsRules.default_settings())

@@ -394,7 +394,7 @@ func test_player_damage_and_death_reach_hud_and_audio() -> void:
 	assert_string_contains(status_label.text, "SKULLY DOWN")
 	# Clearing the next screen (or a reset) puts the boss status back.
 	EventBus.screen_cleared.emit(1, 5)
-	assert_string_not_contains(status_label.text, "SKULLY DOWN")
+	assert_false(status_label.text.contains("SKULLY DOWN"))
 
 
 func test_aim_up_aims_one_lane_up() -> void:

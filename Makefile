@@ -199,9 +199,16 @@ lsp: check-godot
 # ==============================================================================
 
 test: check-godot deps import
+	@OUT=$$(mktemp); \
 	"$(GODOT)" --headless -s addons/gut/gut_cmdln.gd \
 		-gdir=res://tests/unit,res://tests/integration \
-		-ginclude_subdirs -gexit -glog=1
+		-ginclude_subdirs -gexit -glog=1 >"$$OUT" 2>&1; STATUS=$$?; \
+	cat "$$OUT"; \
+	if grep -qE "Ignoring script|Parse Error|SCRIPT ERROR" "$$OUT"; then \
+		echo "ERROR: GUT output contained script load errors (a dropped suite would pass silently)." >&2; \
+		rm -f "$$OUT"; exit 1; \
+	fi; \
+	rm -f "$$OUT"; exit $$STATUS
 
 test-unit: check-godot deps import
 	"$(GODOT)" --headless -s addons/gut/gut_cmdln.gd \
